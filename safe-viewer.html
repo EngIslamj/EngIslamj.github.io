@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>العارض الآمن للأطفال</title>
+<style>
+  :root{
+    --bg:#f6f3ef;
+    --card:#ffffff;
+    --ink:#241f1c;
+    --muted:#6f6760;
+    --line:#e9e4de;
+    --teal:#0f766e;
+    --teal-dark:#0b5a54;
+    --red:#c92a2a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.8;
+  }
+
+  /* ===== وضع الإنشاء ===== */
+  .wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(36,31,28,.06);
+    max-width:540px;
+    width:100%;
+    padding:32px 24px;
+  }
+  .badge{font-size:44px;text-align:center;display:block}
+  h1{
+    font-size:26px;
+    text-align:center;
+    margin:8px 0 4px;
+  }
+  .sub{
+    text-align:center;
+    color:var(--muted);
+    font-size:15px;
+    margin-bottom:24px;
+  }
+  label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+  .url-input{
+    width:100%;
+    direction:ltr;
+    text-align:left;
+    font-size:15px;
+    padding:14px 16px;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    background:#fbfaf8;
+    color:var(--ink);
+    font-family:inherit;
+    transition:border-color .15s;
+  }
+  .url-input:focus{outline:none;border-color:var(--teal)}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+  .btn{
+    display:block;
+    width:100%;
+    border:none;
+    border-radius:12px;
+    background:var(--teal);
+    color:#fff;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    padding:14px;
+    margin-top:18px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .btn:hover{background:var(--teal-dark)}
+  .btn.secondary{
+    background:#eef4f3;
+    color:var(--teal-dark);
+    border:1.5px solid #cfe0dd;
+  }
+  .btn.secondary:hover{background:#e2edeb}
+  .btn.ghost{
+    background:transparent;
+    color:var(--muted);
+    border:1.5px solid var(--line);
+  }
+  .error{
+    background:#fdf0f0;
+    border:1px solid #f3caca;
+    color:var(--red);
+    border-radius:12px;
+    padding:12px 16px;
+    font-size:14px;
+    margin-top:16px;
+    display:none;
+  }
+  .result{display:none;margin-top:20px}
+  .result .link-box{
+    direction:ltr;
+    text-align:left;
+    background:#eef4f3;
+    border:1.5px solid #cfe0dd;
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:13px;
+    word-break:break-all;
+    color:var(--teal-dark);
+    max-height:110px;
+    overflow:auto;
+  }
+  .result .row{display:flex;gap:10px;margin-top:12px}
+  .result .row .btn{margin-top:0;font-size:15px;padding:12px}
+  .copied{
+    text-align:center;
+    color:var(--teal);
+    font-size:14px;
+    font-weight:700;
+    margin-top:10px;
+    display:none;
+  }
+  details{
+    margin-top:24px;
+    border-top:1px solid var(--line);
+    padding-top:16px;
+  }
+  summary{
+    cursor:pointer;
+    font-weight:700;
+    font-size:14px;
+    color:var(--teal-dark);
+  }
+  details ul{margin:10px 22px 0 0;font-size:14px;color:var(--muted)}
+  details li{margin-bottom:6px}
+
+  /* ===== وضع العرض ===== */
+  .viewer{display:none;flex-direction:column;height:100vh;height:100dvh}
+  .v-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:10px 16px;
+    font-weight:700;
+    font-size:15px;
+    flex:0 0 auto;
+  }
+  .v-header .lock{font-size:18px}
+  .v-main{
+    flex:1;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:12px;
+  }
+  .frame-video{
+    width:100%;
+    max-width:960px;
+    aspect-ratio:16/9;
+    margin:auto 0;
+  }
+  .frame-video iframe{
+    width:100%;
+    height:100%;
+    border:none;
+    border-radius:12px;
+    background:#000;
+  }
+  .frame-post{
+    width:100%;
+    max-width:640px;
+    flex:1;
+    display:flex;
+  }
+  .frame-post iframe{
+    width:100%;
+    height:100%;
+    min-height:70vh;
+    border:none;
+    border-radius:12px;
+    background:var(--card);
+  }
+  .v-note{
+    flex:0 0 auto;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    padding:8px 16px 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== وضع الإنشاء: لولي الأمر ===== -->
+<div class="wrap" id="generator">
+  <div class="card">
+    <span class="badge">🛡️</span>
+    <h1>العارض الآمن</h1>
+    <p class="sub">الزق رابط يوتيوب أو منشور فيسبوك، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
+
+    <label for="urlInput">رابط الفيديو أو المنشور</label>
+    <input class="url-input" id="urlInput" type="url" inputmode="url"
+           placeholder="https://www.youtube.com/watch?v=..."
+           autocomplete="off" spellcheck="false">
+    <p class="hint">يوتيوب: فيديو، شورت، أو لايف. فيسبوك: منشور عام أو فيديو عام.</p>
+
+    <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
+
+    <div class="error" id="errorBox"></div>
+
+    <div class="result" id="resultBox">
+      <div class="link-box" id="safeLink"></div>
+      <div class="row">
+        <button class="btn" id="copyBtn" type="button">انسخ الرابط</button>
+        <button class="btn secondary" id="waBtn" type="button">واتساب</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="tryBtn" type="button">جرّب الرابط</button>
+        <button class="btn ghost" id="resetBtn" type="button">رابط جديد</button>
+      </div>
+      <p class="copied" id="copiedMsg">تم النسخ ✅</p>
+    </div>
+
+    <details>
+      <summary>إزاي الصفحة بتحمي ولادك؟</summary>
+      <ul>
+        <li>الفيديو أو المنشور بيفتح جوه إطار مغلق (sandbox): ممنوع يفتح نوافذ جديدة أو ينقل المتصفح ليوتيوب أو فيسبوك.</li>
+        <li>مفيش في الصفحة أي روابط خارجية: لا اقتراحات، لا بحث، لا صفحة رئيسية.</li>
+        <li>يوتيوب بيشتغل بنسخة الخصوصية (من غير كوكيز تتبع) ومن غير فيديوهات مقترحة من قنوات تانية.</li>
+        <li>فيسبوك بيشتغل بإضافة العرض الرسمية، والمنشور لازم يكون عام (Public) عشان يظهر.</li>
+        <li>مفيش سيرفر ولا تسجيل دخول: كل حاجة بتحصل على الجهاز نفسه.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- ===== وضع العرض: للطفل ===== -->
+<div class="viewer" id="viewer">
+  <div class="v-header">
+    <span class="lock">🛡️</span>
+    <span>عارض آمن — محتوى اختاره الوالد</span>
+  </div>
+  <div class="v-main" id="viewerMain"></div>
+  <div class="v-note">الصفحة دي بتعرض المحتوى ده فقط، ومفيش طريقة للخروج منها للموقع الأصلي.</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- ترميز الرابط الآمن ---------- */
+  function encodePayload(p){
+    return btoa(JSON.stringify(p)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function decodePayload(s){
+    s = s.replace(/-/g,"+").replace(/_/g,"/");
+    while(s.length % 4) s += "=";
+    return JSON.parse(atob(s));
+  }
+
+  /* ---------- قراءة وتنضيف الروابط ---------- */
+  function validYtId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id); }
+
+  function parseLink(raw){
+    raw = (raw || "").trim();
+    if(!raw) return {err:"empty"};
+    if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw)) raw = "https://" + raw;
+    var u;
+    try { u = new URL(raw); } catch(e){ return {err:"bad"}; }
+    if(u.protocol !== "https:" && u.protocol !== "http:") return {err:"bad"};
+    var host = u.hostname.toLowerCase().replace(/^www\./,"");
+
+    /* يوتيوب */
+    if(host === "youtu.be"){
+      var shortId = u.pathname.split("/")[1] || "";
+      if(validYtId(shortId)) return {v:1, s:"yt", id:shortId};
+      return {err:"yt-noid"};
+    }
+    if(host === "youtube.com" || host === "m.youtube.com" ||
+       host === "music.youtube.com" || host === "youtube-nocookie.com"){
+      var id = null;
+      if(u.pathname === "/watch") id = u.searchParams.get("v");
+      else {
+        var m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,20})/);
+        if(m) id = m[2];
+      }
+      if(validYtId(id)) return {v:1, s:"yt", id:id};
+      return {err:"yt-noid"};
+    }
+
+    /* فيسبوك */
+    if(host === "fb.watch"){
+      var code = u.pathname.split("/")[1] || "";
+      if(code) return {v:1, s:"fb", k:"video", u:"https://fb.watch/" + code + "/"};
+      return {err:"fb-nopost"};
+    }
+    if(host === "facebook.com" || host === "m.facebook.com" || host === "web.facebook.com"){
+      var path = u.pathname;
+      var looksLikePost = /\/(posts|videos|reel|watch|share|photos|permalink\.php|photo\.php|story\.php|groups)\b/.test(path)
+                          || /pfbid/.test(path)
+                          || u.searchParams.get("story_fbid");
+      if(!looksLikePost) return {err:"fb-nopost"};
+      var clean = "https://www.facebook.com" + path;
+      if(/(permalink|photo|story)\.php/.test(path)){
+        var keep = [];
+        ["story_fbid","id"].forEach(function(k){
+          var val = u.searchParams.get(k);
+          if(val) keep.push(k + "=" + encodeURIComponent(val));
+        });
+        if(keep.length) clean += "?" + keep.join("&");
+      }
+      var isVideo = /\/(videos|reel|watch)(\/|$)/.test(path) || /^\/share\/[vr]\//.test(path);
+      return {v:1, s:"fb", k:isVideo ? "video" : "post", u:clean};
+    }
+
+    return {err:"host"};
+  }
+
+  var MESSAGES = {
+    "empty":    "الزق الرابط الأول.",
+    "bad":      "مش قادر أقرا الرابط ده. اتأكد إنه كامل وصحيح.",
+    "host":     "الرابط ده مش من يوتيوب ولا فيسبوك. الصفحة بتقبل الاتنين دول بس.",
+    "yt-noid":  "ده رابط يوتيوب بس مش فيه فيديو واضح. ابعت رابط فيديو أو شورت أو لايف.",
+    "fb-nopost":"ده رابط فيسبوك بس مش منشور واضح. ابعت رابط منشور أو فيديو عام (مش صفحة أو بروفايل)."
+  };
+
+  /* ---------- عناصر ---------- */
+  var generator  = document.getElementById("generator");
+  var viewer     = document.getElementById("viewer");
+  var viewerMain = document.getElementById("viewerMain");
+  var urlInput   = document.getElementById("urlInput");
+  var makeBtn    = document.getElementById("makeBtn");
+  var errorBox   = document.getElementById("errorBox");
+  var resultBox  = document.getElementById("resultBox");
+  var safeLinkEl = document.getElementById("safeLink");
+  var copyBtn    = document.getElementById("copyBtn");
+  var waBtn      = document.getElementById("waBtn");
+  var tryBtn     = document.getElementById("tryBtn");
+  var resetBtn   = document.getElementById("resetBtn");
+  var copiedMsg  = document.getElementById("copiedMsg");
+
+  var currentSafeLink = "";
+
+  function baseUrl(){
+    return location.origin + location.pathname;
+  }
+
+  function showError(code){
+    errorBox.textContent = MESSAGES[code] || MESSAGES.bad;
+    errorBox.style.display = "block";
+    resultBox.style.display = "none";
+  }
+
+  /* ---------- وضع الإنشاء ---------- */
+  function makeSafeLink(){
+    errorBox.style.display = "none";
+    var payload = parseLink(urlInput.value);
+    if(payload.err){ showError(payload.err); return; }
+    currentSafeLink = baseUrl() + "#" + encodePayload(payload);
+    safeLinkEl.textContent = currentSafeLink;
+    resultBox.style.display = "block";
+    copiedMsg.style.display = "none";
+  }
+
+  function copyLink(){
+    var done = function(){
+      copiedMsg.style.display = "block";
+      setTimeout(function(){ copiedMsg.style.display = "none"; }, 2500);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(currentSafeLink).then(done).catch(function(){ fallbackCopy(done); });
+    } else {
+      fallbackCopy(done);
+    }
+  }
+  function fallbackCopy(done){
+    var ta = document.createElement("textarea");
+    ta.value = currentSafeLink;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  makeBtn.addEventListener("click", makeSafeLink);
+  urlInput.addEventListener("keydown", function(e){ if(e.key === "Enter") makeSafeLink(); });
+  copyBtn.addEventListener("click", copyLink);
+  waBtn.addEventListener("click", function(){
+    window.open("https://wa.me/?text=" + encodeURIComponent(currentSafeLink), "_blank", "noopener");
+  });
+  tryBtn.addEventListener("click", function(){
+    window.open(currentSafeLink, "_blank", "noopener");
+  });
+  resetBtn.addEventListener("click", function(){
+    urlInput.value = "";
+    resultBox.style.display = "none";
+    errorBox.style.display = "none";
+    urlInput.focus();
+  });
+
+  /* ---------- وضع العرض ---------- */
+  function renderViewer(payload){
+    generator.style.display = "none";
+    viewer.style.display = "flex";
+    viewerMain.innerHTML = "";
+
+    if(payload.s === "yt"){
+      var vWrap = document.createElement("div");
+      vWrap.className = "frame-video";
+      var vFrame = document.createElement("iframe");
+      vFrame.src = "https://www.youtube-nocookie.com/embed/" + payload.id +
+                   "?rel=0&modestbranding=1&playsinline=1&color=white";
+      vFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+      vFrame.setAttribute("allow", "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");
+      vFrame.setAttribute("allowfullscreen", "");
+      vFrame.setAttribute("title", "فيديو يوتيوب");
+      vWrap.appendChild(vFrame);
+      viewerMain.appendChild(vWrap);
+      document.title = "فيديو آمن — العارض الآمن";
+    } else if(payload.s === "fb"){
+      var pWrap = document.createElement("div");
+      pWrap.className = "frame-post";
+      var pFrame = document.createElement("iframe");
+      var plugin = payload.k === "video" ? "video.php" : "post.php";
+      pFrame.src = "https://www.facebook.com/plugins/" + plugin +
+                   "?href=" + encodeURIComponent(payload.u) +
+                   "&show_text=true&width=500&locale=ar_AR";
+      pFrame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      pFrame.setAttribute("scrolling", "yes");
+      pFrame.setAttribute("title", "منشور فيسبوك");
+      pWrap.appendChild(pFrame);
+      viewerMain.appendChild(pWrap);
+      document.title = "منشور آمن — العارض الآمن";
+    } else {
+      showGenerator();
+    }
+  }
+
+  function showGenerator(){
+    viewer.style.display = "none";
+    generator.style.display = "flex";
+  }
+
+  function route(){
+    var hash = location.hash.replace(/^#/, "");
+    if(!hash){ showGenerator(); return; }
+    var payload;
+    try { payload = decodePayload(hash); } catch(e){ payload = null; }
+    if(payload && payload.v === 1 && (payload.s === "yt" || payload.s === "fb")){
+      if(payload.s === "yt" && !validYtId(payload.id)){ showGenerator(); return; }
+      if(payload.s === "fb" && typeof payload.u !== "string"){ showGenerator(); return; }
+      renderViewer(payload);
+    } else {
+      showGenerator();
+    }
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+<noscript>
+  <p style="text-align:center;padding:40px 20px">الصفحة دي محتاجة JavaScript عشان تشتغل.</p>
+</noscript>
+</body>
+</html>
