@@ -97,7 +97,8 @@
   .new-btn:hover{border-color:var(--teal);background:#e2edeb}
   .new-btn.wide{display:block;width:100%;max-width:none;margin-top:10px;padding:12px;font-size:15px}
   .btn.try{
-    margin-top:12px;
+    margin-top:0;
+    margin-bottom:12px;
     font-size:18px;
     padding:15px;
     background:linear-gradient(135deg,#0f766e,#14a394);
@@ -347,9 +348,12 @@
     <p class="sub">الزق رابط يوتيوب أو فيسبوك أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
 
     <label for="urlInput">رابط الفيديو أو المنشور</label>
-    <input class="url-input" id="urlInput" type="url" inputmode="url"
-           placeholder="https://www.youtube.com/watch?v=..."
-           autocomplete="off" spellcheck="false">
+    <div class="input-row">
+      <input class="url-input" id="urlInput" type="url" inputmode="url"
+             placeholder="https://www.youtube.com/watch?v=..."
+             autocomplete="off" spellcheck="false">
+      <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
+    </div>
     <p class="hint">يوتيوب: فيديو، شورت، لايف، أو قايمة تشغيل (ولو الرابط فيه وقت بداية هيتحفظ). فيسبوك: منشور أو فيديو أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
 
     <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
@@ -357,9 +361,8 @@
     <div class="error" id="errorBox" role="alert"></div>
 
     <div class="result" id="resultBox">
-      <div class="link-box" id="safeLink"></div>
       <button class="btn try" id="tryBtn" type="button">▶ جرّب الرابط</button>
-      <button class="new-btn wide" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
+      <div class="link-box" id="safeLink"></div>
       <div class="row">
         <button class="btn secondary" id="copyBtn" type="button">انسخ الرابط</button>
         <button class="btn share" id="waBtn" type="button">📤 مشاركة</button>
@@ -701,8 +704,30 @@
   window.addEventListener("message", function(e){
     if(!isoFrame || e.source !== isoFrame.contentWindow || e.origin !== PLAYER_ORIGIN) return;
     if(e.data && (e.data.sv === "boot" || e.data.sv === "ready")) isoBooted = true;
+    if(e.data && e.data.sv === "height" && isoDocWrap){
+      var h = Number(e.data.h);
+      if(h > 40 && h < 8000) isoDocWrap.style.height = Math.ceil(h) + "px";
+    }
   });
+  var isoDocWrap = null;
   function renderIsolated(payload){
+    if(payload.s === "fb" && payload.k === "post"){
+      /* منشور: عرض الصفحة، وطوله بييجي من المشغّل على قد المنشور */
+      var doc = makeFrame("doc iso", "منشور فيسبوك", "allow-scripts allow-same-origin allow-presentation");
+      viewerMain.classList.add("doc-mode");
+      isoFrame = doc.frame; isoBooted = false; isoDocWrap = doc.wrap;
+      doc.wrap.style.height = "560px";
+      layoutFn = function(){ doc.wrap.style.width = Math.floor(Math.min(avail().w, 750)) + "px"; };
+      layoutFn();
+      doc.frame.src = PLAYER_URL + "#" + encodePayload(payload);
+      var td = setTimeout(function(){
+        if(isoBooted || isoFrame !== doc.frame) return;
+        teardown();
+        renderLegacyPost(payload);
+      }, 8000);
+      cleanups.push(function(){ clearTimeout(td); isoFrame = null; isoDocWrap = null; });
+      return;
+    }
     var vertical = payload.s === "yt" ? !!payload.vert : /\/reel\//.test(payload.u);
     var iso = makeFrame("media iso" + (vertical ? " vert" : ""),
                         payload.s === "yt" ? "فيديو يوتيوب" : "فيديو فيسبوك",
@@ -773,7 +798,7 @@
     cleanups = [];
     viewerMain.innerHTML = "";
     viewerMain.classList.remove("doc-mode");
-    layoutFn = null; twFrame = null; fbCurrent = null; ytOnReady = null; isoFrame = null;
+    layoutFn = null; twFrame = null; fbCurrent = null; ytOnReady = null; isoFrame = null; isoDocWrap = null;
   }
 
   function renderViewer(payload){
@@ -785,27 +810,9 @@
     /* زرار ملء الشاشة بيغيّر ارتفاع الشريط، فنحدده قبل حساب المقاسات */
     fsBtn.hidden = !(payload.s === "yt" || (payload.s === "fb" && payload.k === "video"));
 
-    if(payload.s === "yt" || (payload.s === "fb" && payload.k === "video")){
+    if(payload.s === "yt" || payload.s === "fb"){
       renderIsolated(payload);
-      document.title = "فيديو آمن - العارض الآمن";
-
-    } else if(payload.s === "fb"){
-      var fb = makeFrame("doc", "منشور فيسبوك", "allow-scripts allow-same-origin");
-      fb.frame.setAttribute("scrolling", "yes");
-      viewerMain.classList.add("doc-mode");
-      var lastW = 0;
-      layoutFn = function(){
-        var a = avail(), w = Math.floor(Math.min(a.w, 750));
-        fb.wrap.style.width = w + "px";
-        fb.wrap.style.height = Math.floor(a.h) + "px";
-        if(Math.abs(w - lastW) > 30){
-          lastW = w;
-          fb.frame.src = "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(payload.u) +
-                         "&width=" + w + "&show_text=true&locale=ar_AR";
-        }
-      };
-      layoutFn();
-      document.title = "منشور آمن - العارض الآمن";
+      document.title = payload.k === "post" ? "منشور آمن - العارض الآمن" : "فيديو آمن - العارض الآمن";
 
     } else if(payload.s === "tw"){
       var tw = makeFrame("doc", "تغريدة", "allow-scripts allow-same-origin allow-presentation");
@@ -824,6 +831,18 @@
       showGenerator();
     }
     syncFsBtn();
+  }
+
+  /* منشور فيسبوك بالطريقة الداخلية (احتياطي): طول كبير ثابت عشان الكلام ما يتقصش */
+  function renderLegacyPost(payload){
+    var fb = makeFrame("doc", "منشور فيسبوك", "allow-scripts allow-same-origin");
+    fb.frame.setAttribute("scrolling", "no");
+    viewerMain.classList.add("doc-mode");
+    var w = Math.floor(Math.min(avail().w, 750));
+    fb.wrap.style.width = w + "px";
+    fb.wrap.style.height = "1000px";
+    fb.frame.src = "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(payload.u) +
+                   "&width=" + w + "&show_text=true&locale=ar_AR";
   }
 
   /* الطريقة الداخلية (احتياطي لو المشغّل المعزول ما اشتغلش) */

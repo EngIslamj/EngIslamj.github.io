@@ -33,6 +33,11 @@
     font-size:17px;font-weight:700;padding:12px 26px;cursor:pointer;min-height:44px;font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif}
   .cover button:hover{background:var(--teal-dark)}
   .cover button[hidden]{display:none}
+  /* منشور فيسبوك: الصفحة بطول المنشور، والعارض بيكبّر الإطار عليه */
+  html.doc,html.doc body{background:transparent;height:auto;overflow:hidden}
+  html.doc #stage{position:static;display:block}
+  html.doc #box{width:100% !important;height:auto !important;background:transparent;min-height:0}
+  html.doc #box .fb-post,html.doc #box .fb-post span,html.doc #box .fb-post iframe{width:100% !important}
 </style>
 </head>
 <body>
@@ -59,8 +64,8 @@
     p = hm ? decodePayload(hm[0]) : null;
   } catch(e){ p = null; }
 
-  function tell(type){
-    try { if(window.parent !== window) window.parent.postMessage({sv: type}, PARENT_ORIGIN); } catch(e){}
+  function tell(type, h){
+    try { if(window.parent !== window) window.parent.postMessage({sv: type, h: h || 0}, PARENT_ORIGIN); } catch(e){}
   }
 
   tell("boot");   // صفحة العارض تعرف إن المشغّل المعزول اشتغل
@@ -98,6 +103,10 @@
   function hideCover(){ cover.classList.remove("show"); }
 
   function fail(text, subText){
+    if(document.documentElement.classList.contains("doc")){
+      box.style.minHeight = "320px";
+      tell("height", 320);
+    }
     box.innerHTML = "";
     box.appendChild(cover);
     showCover(text, subText, "", null);
@@ -237,12 +246,64 @@
     document.body.appendChild(s);
   }
 
+  /* ---------- منشور فيسبوك (صورة + كلام) بطوله الكامل ---------- */
+  function playFbPost(){
+    document.documentElement.classList.add("doc");
+    var w = Math.floor(window.innerWidth) || 500;
+    var v = document.createElement("div");
+    v.className = "fb-post";
+    v.setAttribute("data-href", p.u);
+    v.setAttribute("data-width", String(Math.max(320, Math.min(750, w))));
+    v.setAttribute("data-show-text", "true");
+    box.appendChild(v);
+
+    /* أي تغيير في طول المنشور نبلّغ بيه صفحة العارض */
+    var lastH = 0;
+    function report(){
+      var h = Math.ceil(box.getBoundingClientRect().height);
+      if(h > 40 && Math.abs(h - lastH) > 2){ lastH = h; tell("height", h); }
+    }
+    if(window.ResizeObserver) new ResizeObserver(report).observe(box);
+    var poll = setInterval(report, 700);
+    setTimeout(function(){ clearInterval(poll); }, 20000);
+
+    var done = false;
+    var timer = setTimeout(function(){
+      if(done) return;
+      fail("المنشور ده مش متاح", "ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.");
+    }, 15000);
+    window.fbAsyncInit = function(){
+      FB.init({xfbml: false, version: "v19.0"});
+      FB.Event.subscribe("xfbml.render", function(){ done = true; clearTimeout(timer); report(); });
+      FB.XFBML.parse(box);
+    };
+    var s = document.createElement("script");
+    s.src = "https://connect.facebook.net/ar_AR/sdk.js";
+    s.async = true;
+    s.onerror = function(){
+      if(done) return;
+      done = true; clearTimeout(timer);
+      /* المكتبة ما اتحمّلتش: إضافة فيسبوك العادية بطول ثابت كبير */
+      box.innerHTML = "";
+      var f = document.createElement("iframe");
+      f.title = "منشور فيسبوك";
+      f.setAttribute("scrolling", "no");
+      f.style.height = "900px";
+      f.src = "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(p.u) +
+              "&width=" + Math.max(320, Math.min(750, w)) + "&show_text=true&locale=ar_AR";
+      box.appendChild(f);
+      report();
+    };
+    document.body.appendChild(s);
+  }
+
   /* ---------- البداية ---------- */
   var okYt = p && p.v === 1 && p.s === "yt" && (validYtId(p.id) || (!p.id && validList(p.list)));
-  var okFb = p && p.v === 1 && p.s === "fb" && p.k === "video" && typeof p.u === "string" &&
+  var okFbUrl = p && p.v === 1 && p.s === "fb" && typeof p.u === "string" &&
              p.u.indexOf("https://www.facebook.com/") === 0;
   if(okYt) playYouTube();
-  else if(okFb) playFacebook();
+  else if(okFbUrl && p.k === "video") playFacebook();
+  else if(okFbUrl && p.k === "post") playFbPost();
   else { ratio = 9/16; layout(); fail("الرابط ده مش سليم", "اطلب من بابا أو ماما يبعتوه تاني."); }
 })();
 </script>
