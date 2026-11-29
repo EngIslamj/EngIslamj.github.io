@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "العارض الآمن",
   "short_name": "العارض الآمن",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو إنستجرام أو إكس بضغطة واحدة، يفتح لأطفالك المحتوى ده بس.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -19,7 +19,8 @@
   },
   "permissions": [
     "contextMenus",
-    "activeTab"
+    "activeTab",
+    "scripting"
   ],
   "background": {
     "service_worker": "background.js"
