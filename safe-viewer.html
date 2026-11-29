@@ -268,6 +268,7 @@
         <li>مفيش في الصفحة أي روابط خارجية: لا اقتراحات، لا بحث، لا صفحة رئيسية.</li>
         <li>يوتيوب بيشتغل بنسخة الخصوصية (من غير كوكيز تتبع) ومن غير فيديوهات مقترحة من قنوات تانية.</li>
         <li>فيسبوك بيشتغل بإضافة العرض الرسمية، والمنشور لازم يكون عام (Public) عشان يظهر.</li>
+        <li>روابط مشاركة فيسبوك المختصرة بتتحوّل للرابط الكامل تلقائيًا عن طريق سيرفر صغير خاص بالموقع، وما بيتحفظش فيه أي حاجة.</li>
         <li>تويتر (X) بيشتغل بعرض التغريدة الرسمي من غير تتبّع، وأي رابط جوه التغريدة مقفول.</li>
         <li>مفيش سيرفر ولا تسجيل دخول: كل حاجة بتحصل على الجهاز نفسه.</li>
       </ul>
@@ -376,6 +377,7 @@
     "fb-nopost":"ده رابط فيسبوك بس مش منشور واضح. ابعت رابط منشور أو فيديو عام (مش صفحة أو بروفايل).",
     "tw-short": "ده رابط مختصر (t.co). افتحه وانسخ رابط التغريدة الكامل اللي فيه /status/ والزقه هنا.",
     "tw-notweet":"ده رابط تويتر بس مش تغريدة. ابعت رابط تغريدة فيه /status/ (من زرار المشاركة ← نسخ الرابط).",
+    "fb-share-fail": "ما قدرتش أحوّل رابط المشاركة المختصر ده تلقائيًا. افتحه في المتصفح، واستنى الصفحة تفتح، وبعدين انسخ الرابط الكامل من شريط العنوان (هتلاقي فيه reel أو videos أو posts) والزقه هنا.",
     "fb-share": "ده رابط مشاركة مختصر، وفيسبوك ما بيعرضوش. افتحه في المتصفح، واستنى الصفحة تفتح، وبعدين انسخ الرابط الكامل من شريط العنوان (هتلاقي فيه reel أو videos أو posts) والزقه هنا."
   };
 
@@ -407,9 +409,39 @@
   }
 
   /* ---------- وضع الإنشاء ---------- */
+  /* محوّل روابط فيسبوك المختصرة (سيرفر صغير على Cloudflare) */
+  var RESOLVER = "https://fb-link-resolver.eng-eslam-2006.workers.dev/?u=";
+  function resolveShare(raw){
+    if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw)) raw = "https://" + raw;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 12000);
+    return fetch(RESOLVER + encodeURIComponent(raw), ctrl ? {signal: ctrl.signal} : {})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ clearTimeout(t); return j && j.url ? j.url : null; })
+      .catch(function(){ clearTimeout(t); return null; });
+  }
+
   function makeSafeLink(){
     errorBox.style.display = "none";
-    var payload = parseLink(urlInput.value);
+    var raw = urlInput.value.trim();
+    var payload = parseLink(raw);
+    if(payload.err === "fb-share"){
+      makeBtn.disabled = true;
+      var oldText = makeBtn.textContent;
+      makeBtn.textContent = "بحوّل الرابط المختصر...";
+      resolveShare(raw).then(function(full){
+        makeBtn.disabled = false;
+        makeBtn.textContent = oldText;
+        var p2 = full ? parseLink(full) : {err:"fb-share"};
+        if(p2.err === "fb-share" || !full) p2 = {err:"fb-share-fail"};
+        finishSafeLink(p2);
+      });
+      return;
+    }
+    finishSafeLink(payload);
+  }
+
+  function finishSafeLink(payload){
     if(payload.err){ showError(payload.err); return; }
     currentSafeLink = baseUrl() + "#" + encodePayload(payload);
     safeLinkEl.textContent = currentSafeLink;
