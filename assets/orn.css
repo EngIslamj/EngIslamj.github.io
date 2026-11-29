@@ -1,0 +1,58 @@
+/* العارض الآمن - الزخارف (نفس لغة زخارف موقع «علم الرقية»: شمسة ذهبية، فواصل بخطوط متدرجة، إطار مزدوج، لمعة ذهبية)
+   الذهبي بيكمّل الأخضر الزيتي بتاع العارض، ومن غير ما يغيّر أي ألوان أساسية. */
+:root{--gold:#b8863b;--gold-l:#deb874;--gold-a:rgba(184,134,59,.45)}
+
+/* ===== إطار الكارت: خط ذهبي ورفيع جواه خط منقّط، وشمسة صغيرة على الحافة اللي فوق ===== */
+.orn-card{position:relative;isolation:isolate}
+.orn-card::before,.orn-card::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.orn-card::before{inset:9px;border:1px solid var(--gold-a);border-radius:calc(var(--radius, 18px) - 6px)}
+.orn-card::after{inset:13px;border:1px dashed rgba(184,134,59,.28);border-radius:calc(var(--radius, 18px) - 9px)}
+.orn-top{position:absolute;top:0;left:50%;width:26px;height:26px;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+/* نجوم صغيرة في الأركان */
+.orn-corner{position:absolute;width:14px;height:14px;z-index:1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 0 8.6 4.2 13 2.9 10.2 7 13 11.1 8.6 9.8 7 14 5.4 9.8 1 11.1 3.8 7 1 2.9 5.4 4.2Z' fill='%23b8863b' fill-opacity='.75'/%3E%3Ccircle cx='7' cy='7' r='1.6' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
+.orn-corner.tl{top:16px;left:16px}.orn-corner.tr{top:16px;right:16px}
+.orn-corner.bl{bottom:16px;left:16px}.orn-corner.br{bottom:16px;right:16px}
+
+/* ===== الشمسة حوالين اللوجو ===== */
+.orn-logo{position:relative;width:144px;height:144px;margin:-6px auto -8px;display:grid;place-items:center}
+.orn-logo .logo{position:relative;z-index:1;margin:0}
+.orn-shamsa{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orn-shamsa .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:o-draw 1.6s cubic-bezier(.4,.1,.2,1) forwards}
+.orn-shamsa .ln.b{animation-delay:.35s}
+.orn-shamsa .fl{opacity:0;animation:o-fade .8s ease-out 1.1s forwards}
+.orn-shamsa .ring{transform-origin:24px 24px;animation:o-spin 60s linear infinite}
+@keyframes o-draw{to{stroke-dashoffset:0}}
+@keyframes o-fade{to{opacity:1}}
+@keyframes o-spin{to{transform:rotate(360deg)}}
+
+/* ===== فاصل: خطين متدرجين ونقطتين ومعيّن ===== */
+.orn-div{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 14px}
+.orn-div .ln{flex:0 1 96px;height:1.5px}
+.orn-div .ln.l{background:linear-gradient(to right,transparent,var(--gold));transform-origin:100% 50%}
+.orn-div .ln.r{background:linear-gradient(to left,transparent,var(--gold));transform-origin:0 50%}
+.orn-div .ln{animation:o-grow 1.1s cubic-bezier(.3,.7,.2,1) .3s both}
+.orn-div .dot{width:4px;height:4px;border-radius:1px;background:var(--gold);opacity:.7;transform:rotate(45deg)}
+.orn-div svg{flex:0 0 auto}
+@keyframes o-grow{from{transform:scaleX(0)}to{transform:none}}
+
+/* ===== لمعة ذهبية بتلف على حافة العنصر (الرابط الآمن) ===== */
+.orn-sheen{position:relative}
+.orn-sheen::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 0 42%,rgba(255,236,190,.95) 50%,transparent 58% 100%) 0 0/300% 100% no-repeat;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:o-shine 7s ease-in-out infinite}
+@keyframes o-shine{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+
+/* ===== خط ذهبي تحت الشريط اللي فوق ===== */
+.orn-rule{height:3px;background:linear-gradient(to left,transparent,var(--gold) 20%,var(--gold-l) 50%,var(--gold) 80%,transparent)}
+
+@media (prefers-reduced-motion: reduce){
+  .orn-shamsa .ln,.orn-shamsa .fl,.orn-div .ln{animation:none;stroke-dashoffset:0;opacity:1}
+  .orn-shamsa .ring,.orn-sheen::after{animation:none}
+}
+
+/* شريط القايمة في الصفحة الرئيسية */
+.site-nav::after{content:"";display:block;height:3px;margin-bottom:-1px;
+  background:linear-gradient(to left,transparent,var(--gold) 20%,var(--gold-l) 50%,var(--gold) 80%,transparent)}
