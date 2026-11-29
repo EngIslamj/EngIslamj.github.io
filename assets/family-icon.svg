@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="c"><circle cx="256" cy="256" r="214"/></clipPath>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16807a"/><stop offset="1" stop-color="#0c5f58"/>
+    </linearGradient>
+    <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#f6e6c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#fbf1de"/>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="url(#wall)"/>
+    <!-- نافذة بقوس إسلامي وورقات دهبي (زي أيقونة قعدة حلوة) -->
+    <path d="M150 260 V150 C150 110 196 80 256 54 C316 80 362 110 362 150 V260 Z" fill="#fbeed3"/>
+    <path d="M165 260 V154 C165 120 204 94 256 71 C308 94 347 120 347 154 V260" fill="none" stroke="#c9963f" stroke-width="3"/>
+    <g fill="#c9963f">
+      <path d="M256 82 C245 96 245 114 256 128 C267 114 267 96 256 82Z"/>
+      <path d="M251 128 C236 126 224 116 221 101 C236 105 247 116 251 128Z"/>
+      <path d="M261 128 C276 126 288 116 291 101 C276 105 265 116 261 128Z"/>
+    </g>
+    <!-- الكنبة -->
+    <rect x="20" y="318" width="472" height="240" rx="46" fill="#9c4a29"/>
+    <rect x="20" y="318" width="472" height="30" rx="15" fill="#b35a33"/>
+
+    <!-- الولد (شمال) -->
+    <path d="M78 470 C78 392 100 362 134 356 L164 356 C196 362 214 392 214 470 Z" fill="#d9a441"/>
+    <path d="M118 362 L148 380 L178 362" fill="none" stroke="#b8862e" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="148" cy="314" rx="33" ry="38" fill="#e9a46b"/>
+    <path d="M114 310 C112 278 130 262 149 262 C170 262 186 278 183 306 C176 294 164 288 152 289 C138 289 124 296 114 310Z" fill="#2b1d17"/>
+
+    <!-- الأم بالحجاب الزيتي (في النص) -->
+    <path d="M150 480 C150 360 190 312 234 302 L278 302 C322 312 362 360 362 480 Z" fill="#4f5c2b"/>
+    <path d="M186 226 C186 168 220 138 256 138 C292 138 326 168 326 226 C326 266 312 292 298 308 L214 308 C200 292 186 266 186 226Z" fill="#5d6b33"/>
+    <ellipse cx="256" cy="222" rx="41" ry="49" fill="#e9a46b"/>
+    <path d="M186 226 C186 168 220 138 256 138 C292 138 326 168 326 226 C326 240 323 254 318 266 C314 212 290 171 256 171 C222 171 198 212 194 266 C189 254 186 240 186 226Z" fill="#6f7d40"/>
+    <path d="M212 306 C230 324 282 324 300 306 L332 342 C300 362 212 362 180 342Z" fill="#5d6b33"/>
+
+    <!-- البنت (يمين) بفستان فاتح بورد -->
+    <path d="M298 470 C298 392 320 362 354 356 L384 356 C418 362 436 392 436 470 Z" fill="#f4e6cb"/>
+    <g fill="#b85a32"><circle cx="326" cy="404" r="4"/><circle cx="352" cy="386" r="4"/><circle cx="380" cy="404" r="4"/><circle cx="404" cy="388" r="4"/><circle cx="420" cy="420" r="4"/><circle cx="340" cy="430" r="4"/></g>
+    <path d="M330 322 C320 276 344 250 370 252 C398 252 420 278 410 322 C406 344 398 356 392 360 L386 322 C380 304 358 300 346 310 L342 360 C334 354 332 340 330 322Z" fill="#2b1d17"/>
+    <ellipse cx="368" cy="312" rx="33" ry="38" fill="#e9a46b"/>
+    <path d="M334 302 C338 274 356 264 372 266 C390 268 404 282 402 304 C390 290 378 286 366 290 C354 282 342 288 334 302Z" fill="#2b1d17"/>
+    <circle cx="338" cy="280" r="11" fill="#2b1d17"/><circle cx="352" cy="264" r="12" fill="#2b1d17"/>
+    <circle cx="374" cy="258" r="12" fill="#2b1d17"/><circle cx="394" cy="268" r="11" fill="#2b1d17"/><circle cx="404" cy="288" r="9" fill="#2b1d17"/>
+
+    <!-- التابلت في إيد الأم، والشاشة عليها الدرع وعلامة التشغيل -->
+    <rect x="168" y="344" width="176" height="122" rx="18" fill="#1d2826"/>
+    <rect x="179" y="355" width="154" height="100" rx="10" fill="url(#scr)"/>
+    <path d="M256 364 L287 376 V402 C287 424 273 438 256 446 C239 438 225 424 225 402 V376 Z" fill="#0f766e"/>
+    <path d="M247 389 L271 403 L247 417 Z" fill="#fbeed3"/>
+    <path d="M156 398 C156 386 168 380 180 382 L186 414 C174 420 158 414 156 398Z" fill="#e9a46b"/>
+    <path d="M356 398 C356 386 344 380 332 382 L326 414 C338 420 354 414 356 398Z" fill="#e9a46b"/>
+  </g>
+  <circle cx="256" cy="256" r="222" fill="none" stroke="#0b4f4a" stroke-width="16"/>
+  <circle cx="256" cy="256" r="211" fill="none" stroke="#c9963f" stroke-width="3"/>
+</svg>
