@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/reem-kufi-fun-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <meta name="theme-color" content="#0f766e">
 <style>
   :root{
@@ -24,7 +26,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    font-family:"Readex Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
     background:var(--bg) url("assets/pattern.svg") repeat;
     background-size:120px 120px;
     color:var(--ink);
@@ -102,8 +104,8 @@
     box-shadow:0 8px 20px rgba(15,118,110,.30);
   }
   .btn.try:hover{background:linear-gradient(135deg,#0b5a54,#0f766e)}
-  .btn.wa{background:#128c4a}
-  .btn.wa:hover{background:#0e7a40}
+  .btn.share{background:#0b5a54}
+  .btn.share:hover{background:#08463f}
   .hint{font-size:13px;color:var(--muted);margin-top:6px}
   .btn{
     display:block;
@@ -327,6 +329,12 @@
     font-size:13px;
     padding:8px 16px 12px;
   }
+  /* الخط اللطيف للعناوين والأزرار */
+  h1,h2,label,summary,.btn,.new-btn,.fs-btn,.fs-exit,.v-title,.v-cover .msg,.v-cover button,.bad-link h2,.copied{
+    font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif;
+  }
+  h1{font-size:30px;font-weight:700}
+  .btn{font-weight:700}
 </style>
 </head>
 <body>
@@ -354,7 +362,7 @@
       <button class="new-btn wide" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
       <div class="row">
         <button class="btn secondary" id="copyBtn" type="button">انسخ الرابط</button>
-        <button class="btn wa" id="waBtn" type="button">واتساب</button>
+        <button class="btn share" id="waBtn" type="button">📤 مشاركة</button>
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite">تم النسخ ✅</p>
     </div>
@@ -363,6 +371,7 @@
       <summary>إزاي الصفحة بتحمي ولادك؟</summary>
       <ul>
         <li>الفيديو أو المنشور بيفتح جوه إطار مغلق (sandbox): ممنوع يفتح نوافذ جديدة أو ينقل المتصفح ليوتيوب أو فيسبوك.</li>
+        <li>فيديوهات يوتيوب وفيسبوك بتشتغل في مشغّل معزول على دومين منفصل، فالمتصفح نفسه بيمنع أي حاجة جواه تفتح نافذة أو تطلّع الطفل برّه.</li>
         <li>مفيش في الصفحة أي روابط خارجية: لا اقتراحات، لا بحث، لا صفحة رئيسية.</li>
         <li>يوتيوب بيشتغل بنسخة الخصوصية (من غير كوكيز تتبع) ومن غير فيديوهات مقترحة من قنوات تانية.</li>
         <li>فيسبوك بيشتغل بإضافة العرض الرسمية، والمنشور لازم يكون عام (Public) عشان يظهر.</li>
@@ -646,7 +655,13 @@
   urlInput.addEventListener("keydown", function(e){ if(e.key === "Enter") makeSafeLink(); });
   copyBtn.addEventListener("click", copyLink);
   waBtn.addEventListener("click", function(){
-    openTab("https://wa.me/?text=" + encodeURIComponent(currentSafeLink));
+    /* قايمة المشاركة بتاعة الموبايل (واتساب، تليجرام، رسايل...)؛ ولو مش متاحة نفتح واتساب */
+    if(navigator.share){
+      navigator.share({title: "العارض الآمن", text: "اتفرج على ده في العارض الآمن:", url: currentSafeLink})
+        .catch(function(){});
+    } else {
+      openTab("https://wa.me/?text=" + encodeURIComponent(currentSafeLink));
+    }
   });
   tryBtn.addEventListener("click", function(){
     openTab(currentSafeLink);
