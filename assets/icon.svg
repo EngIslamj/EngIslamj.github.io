@@ -1,5 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0f766e"/>
-  <path d="M32 9 L51 16.5 V30.5 C51 43 42.5 51.5 32 56 C21.5 51.5 13 43 13 30.5 V16.5 Z" fill="#ffffff"/>
-  <path d="M27 22.5 L42 32 L27 41.5 Z" fill="#0f766e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#159086"/><stop offset=".55" stop-color="#0e6f67"/><stop offset="1" stop-color="#0a4a44"/>
+    </linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f4e3c1"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0cf86"/><stop offset=".5" stop-color="#c9963f"/><stop offset="1" stop-color="#9c6e26"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d4703f"/><stop offset="1" stop-color="#a9461f"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="sq"><rect width="512" height="512" rx="116"/></clipPath>
+    <filter id="ds" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#04302c" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <!-- الخلفية -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- نجمة ثمانية خفيفة (خاتم) -->
+  <g transform="translate(256 262)" fill="none" stroke="#e9c77f" stroke-opacity=".16" stroke-width="6">
+    <rect x="-150" y="-150" width="300" height="300"/>
+    <rect x="-150" y="-150" width="300" height="300" transform="rotate(45)"/>
+    <circle r="196" stroke-width="3" stroke-dasharray="4 10"/>
+  </g>
+  <rect width="512" height="300" fill="url(#gloss)" clip-path="url(#sq)"/>
+  <!-- الدرع -->
+  <g filter="url(#ds)">
+    <path d="M256 78 L398 130 V238 C398 334 336 402 256 438 C176 402 114 334 114 238 V130 Z" fill="url(#rim)"/>
+    <path d="M256 98 L380 144 V240 C380 324 326 384 256 416 C186 384 132 324 132 240 V144 Z" fill="url(#sh)"/>
+  </g>
+  <!-- ورقات دهبي فوق -->
+  <g fill="#c9963f">
+    <path d="M256 120 C247 131 247 145 256 156 C265 145 265 131 256 120Z"/>
+    <path d="M251 156 C239 155 229 147 227 135 C239 138 248 146 251 156Z"/>
+    <path d="M261 156 C273 155 283 147 285 135 C273 138 264 146 261 156Z"/>
+  </g>
+  <!-- علامة التشغيل بزوايا ناعمة -->
+  <path d="M226 206 C226 192 241 184 253 191 L330 238 C342 245 342 263 330 270 L253 317 C241 324 226 316 226 302 Z" fill="url(#play)"/>
+  <path d="M236 214 C236 206 244 202 251 206 L300 236" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
 </svg>
