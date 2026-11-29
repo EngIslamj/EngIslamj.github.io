@@ -11,7 +11,8 @@ const SUPPORTED = [
   "*://*.youtube.com/*", "*://youtu.be/*", "*://*.youtube-nocookie.com/*",
   "*://*.facebook.com/*", "*://fb.watch/*",
   "*://*.x.com/*", "*://x.com/*", "*://*.twitter.com/*", "*://twitter.com/*", "*://t.co/*",
-  "*://*.instagram.com/*", "*://instagram.com/*"
+  "*://*.instagram.com/*", "*://instagram.com/*",
+  "*://t.me/*", "*://telegram.me/*"
 ];
 
 function openViewer(url, fromPage) {

@@ -214,6 +214,7 @@
   .hint-list b.fb{background:#e8f0fe;color:#1d4ed8}
   .hint-list b.ig{background:#fbeaf3;color:#a3236b}
   .hint-list b.tw{background:#ececec;color:#1f1f1f}
+  .hint-list b.tg{background:#e5f4fc;color:#0b6fa4}
   .trust{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted)}
   ::selection{background:#f3e2b8;color:#3b2a0e}
   .tips-link{display:block;margin-top:12px;font-size:14px;font-weight:700;color:var(--teal-dark);text-decoration:none;
@@ -338,6 +339,7 @@
   .frame.doc iframe{background:var(--card)}
   /* المنشورات والتغريدات تبدأ من فوق وتسكرول */
   .v-main.doc-mode .frame{margin:0 auto}
+  .tg-down{margin:40px auto;max-width:420px;padding:22px;border-radius:14px;background:#fff;color:#44403c;text-align:center;font-size:16px;line-height:1.8}
   .bad-link{
     margin:auto;max-width:420px;background:var(--card);border:1px solid var(--line);
     border-radius:var(--radius);box-shadow:0 10px 30px rgba(36,31,28,.06);
@@ -418,7 +420,7 @@
     <h1 data-en="Safe Viewer">العارض الآمن</h1>
     <p class="orn-tagline" data-en-html="You choose what your kids watch&lt;br&gt;and shut out everything else">اختر لأولادك ما يشاهدون<br>وأغلق عنهم ما سواه</p>
     <div class="orn-div" aria-hidden="true"><span class="ln l"></span><span class="dot"></span><svg width="18" height="18" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="#b8863b" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#b8863b"/></svg><span class="dot"></span><span class="ln r"></span></div>
-    <p class="sub" data-en="Paste a YouTube, Facebook, Instagram or X (Twitter) link and get a safe link to send your kids. It opens that content only, with no way out to the site itself.">الزق رابط يوتيوب أو فيسبوك أو إنستجرام أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
+    <p class="sub" data-en="Paste a YouTube, Facebook, Instagram, X (Twitter) or Telegram link and get a safe link to send your kids. It opens that content only, with no way out to the site itself.">الزق رابط يوتيوب أو فيسبوك أو إنستجرام أو تويتر أو تليجرام (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
 
     <label for="urlInput" data-en="Video or post link">رابط الفيديو أو المنشور</label>
     <div class="input-row">
@@ -431,6 +433,7 @@
       <li data-en-html="&lt;b class=&quot;fb&quot;&gt;Facebook&lt;/b&gt; public video, reel or post"><b class="fb">فيسبوك</b> فيديو أو ريلز أو منشور عام</li>
       <li data-en-html="&lt;b class=&quot;ig&quot;&gt;Instagram&lt;/b&gt; public reel or post"><b class="ig">إنستجرام</b> ريلز أو منشور عام</li>
       <li data-en-html="&lt;b class=&quot;tw&quot;&gt;X&lt;/b&gt; a post with a video or photos"><b class="tw">إكس</b> تغريدة فيها فيديو أو صور</li>
+      <li data-en-html="&lt;b class=&quot;tg&quot;&gt;Telegram&lt;/b&gt; a post from a public channel"><b class="tg">تليجرام</b> منشور من قناة عامة</li>
     </ul>
 
     <p class="making" id="makeStatus" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span> بعمل الرابط الآمن...</p>
@@ -462,7 +465,7 @@
         </ol>
         <p data-en="If you added it before and it doesn't show up when sharing: remove it from the home screen, open this page again and reinstall it.">لو كنت ضايفه قبل كده ومش ظاهر في المشاركة: امسحه من الشاشة الرئيسية، وافتح الصفحة دي تاني، وثبّته من جديد.</p>
       </div>
-      <p class="install-note" data-en="After installing, from any video on Facebook, YouTube, Instagram or X: tap “Share”, then “More” or “Share via…”, and pick “العارض الآمن” (Safe Viewer).">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إنستجرام أو إكس: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
+      <p class="install-note" data-en="After installing, from any video on Facebook, YouTube, Instagram, X or Telegram: tap “Share”, then “More” or “Share via…”, and pick “العارض الآمن” (Safe Viewer).">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إنستجرام أو إكس أو تليجرام: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
     </div>
     <p class="install-done" id="installDone" hidden data-en="✅ The viewer is installed. From any video: “Share” → “More” → “العارض الآمن” (Safe Viewer).">✅ العارض متثبّت. من أي فيديو: «مشاركة» ← «المزيد» ← «العارض الآمن».</p>
 
@@ -517,6 +520,8 @@
   /* ---------- قراءة وتنضيف الروابط ---------- */
   function validYtId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id); }
   function validIgId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{5,40}$/.test(id); }
+  function validTgChan(c){ return typeof c === "string" && /^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(c); }
+  function validTgMsg(m){ return typeof m === "string" && /^[0-9]{1,10}$/.test(m) && m !== "0"; }
   function validTwId(id){ return typeof id === "string" && /^[0-9]{5,25}$/.test(id); }
   /* قايمة تشغيل ثابتة (مش «ميكس» يوتيوب اللي بيكمّل لوحده بلا نهاية) */
   function validList(l){ return typeof l === "string" && /^[A-Za-z0-9_-]{10,64}$/.test(l) && !/^RD/.test(l); }
@@ -542,7 +547,7 @@
   }
 
   /* الرابط ممكن ييجي وسط كلام ("شوف ده https://...") أو في آخره نقطة أو قوس */
-  var KNOWN_HOST = /^(?:(?:www|m|mobile|music|web|mbasic)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|t\.co|instagram\.com|instagr\.am)(?:[\/?#]|$)/i;
+  var KNOWN_HOST = /^(?:(?:www|m|mobile|music|web|mbasic)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|t\.co|instagram\.com|instagr\.am|t\.me|telegram\.me|telegram\.dog)(?:[\/?#]|$)/i;
   function extractLink(raw){
     raw = (raw || "").trim();
     var m = raw.match(/https?:\/\/[^\s<>"'«»]+/i);
@@ -641,6 +646,19 @@
       return {err:"ig-nopost"};
     }
 
+    /* تليجرام: منشورات القنوات العامة بس */
+    if(host === "t.me" || host === "telegram.me" || host === "telegram.dog"){
+      var tp = u.pathname;
+      if(/^\/(c|joinchat)\//.test(tp) || /^\/\+/.test(tp) || /^\/%2B/i.test(tp)) return {err:"tg-private"};
+      var tgm = tp.match(/^\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})\/([0-9]{1,10})\/?$/);
+      if(tgm && validTgMsg(tgm[2])){
+        var tgp = {v:1, s:"tg", c:tgm[1], m:tgm[2]};
+        if(u.searchParams.has("single")) tgp.one = 1;
+        return tgp;
+      }
+      return {err:"tg-nopost"};
+    }
+
     return {err:"host"};
   }
 
@@ -677,6 +695,12 @@
       if(!validIgId(p.id) || (p.k !== "p" && p.k !== "reel")) return null;
       return {v:1, s:"ig", k:p.k, id:p.id};
     }
+    if(p.s === "tg"){
+      if(!validTgChan(p.c) || !validTgMsg(p.m)) return null;
+      var t = {v:1, s:"tg", c:p.c, m:p.m};
+      if(p.one) t.one = 1;
+      return t;
+    }
     return null;
   }
   /* رابط آمن معمول قبل كده (اتبعت لولي الأمر واتشارك تاني للعارض): نستخدمه زي ما هو */
@@ -690,7 +714,9 @@
   var MESSAGES = {
     "empty":    "الزق الرابط الأول.",
     "bad":      "مش قادر أقرا الرابط ده. اتأكد إنه كامل وصحيح.",
-    "host":     "الرابط ده مش من يوتيوب ولا فيسبوك ولا تويتر (X) ولا إنستجرام. الصفحة بتقبل الأربعة دول بس.",
+    "host":     "الرابط ده مش من يوتيوب ولا فيسبوك ولا تويتر (X) ولا إنستجرام ولا تليجرام. الصفحة بتقبل الخمسة دول بس.",
+    "tg-private":"ده رابط محادثة أو قناة خاصة في تليجرام، وتليجرام ما بيسمحش بعرضها برّه التطبيق. ابعت رابط منشور من قناة عامة.",
+    "tg-nopost":"ده رابط تليجرام بس مش منشور. افتح المنشور في القناة، واختار «نسخ الرابط» (Copy Link) والزقه هنا.",
     "ig-share": "ده رابط مشاركة مختصر من إنستجرام. افتحه في المتصفح، وانسخ الرابط الكامل اللي فيه /p/ أو /reel/ والزقه هنا.",
     "ig-nopost":"ده رابط إنستجرام بس مش منشور أو ريلز. ابعت رابط منشور أو ريلز عام (مش صفحة الحساب).",
     "yt-noid":  "ده رابط يوتيوب بس مش فيه فيديو واضح. ابعت رابط فيديو أو شورت أو لايف أو قايمة تشغيل.",
@@ -705,7 +731,9 @@
   var MESSAGES_EN = {
     "empty":    "Paste a link first.",
     "bad":      "I can't read this link. Make sure it's complete and correct.",
-    "host":     "This link isn't from YouTube, Facebook, X (Twitter) or Instagram. The page only accepts these four.",
+    "host":     "This link isn't from YouTube, Facebook, X (Twitter), Instagram or Telegram. The page only accepts these five.",
+    "tg-private":"This is a link to a private chat or channel on Telegram, and Telegram doesn't allow showing those outside the app. Send a post link from a public channel.",
+    "tg-nopost":"This is a Telegram link, but not a post. Open the post in the channel, choose “Copy Link”, and paste it here.",
     "ig-share": "This is a short Instagram share link. Open it in the browser, copy the full link that has /p/ or /reel/ in it, and paste it here.",
     "ig-nopost":"This is an Instagram link, but not a post or reel. Send a link to a public post or reel (not a profile page).",
     "yt-noid":  "This is a YouTube link, but it doesn't point to a video. Send a link to a video, Short, live stream or playlist.",
@@ -945,16 +973,17 @@
   });
   var isoDocWrap = null, isoRatioFn = null;
   function renderIsolated(payload){
-    if(payload.s === "fb" && payload.k === "post"){
+    if((payload.s === "fb" && payload.k === "post") || payload.s === "tg"){
       /* منشور: عرض الصفحة، وطوله بييجي من المشغّل على قد المنشور */
-      var doc = makeFrame("doc iso", L("منشور فيسبوك", "Facebook post"), "allow-scripts allow-same-origin allow-presentation");
+      var isTg = payload.s === "tg";
+      var doc = makeFrame("doc iso", isTg ? L("منشور تليجرام", "Telegram post") : L("منشور فيسبوك", "Facebook post"), "allow-scripts allow-same-origin allow-presentation");
       viewerMain.classList.add("doc-mode");
       isoFrame = doc.frame; isoBooted = false; isoDocWrap = doc.wrap;
       doc.wrap.style.height = "560px";
-      layoutFn = function(){ doc.wrap.style.width = Math.floor(Math.min(avail().w, 750)) + "px"; };
+      layoutFn = function(){ doc.wrap.style.width = Math.floor(Math.min(avail().w, isTg ? 560 : 750)) + "px"; };
       layoutFn();
       doc.frame.src = PLAYER_URL + "#" + encodePayload(payload);
-      watchBoot(doc.frame, function(){ renderLegacyPost(payload); });
+      watchBoot(doc.frame, function(){ if(isTg) renderTgDown(); else renderLegacyPost(payload); });
       return;
     }
     var vertical = payload.s === "yt" ? !!payload.vert : /\/reel\//.test(payload.u);
@@ -1066,9 +1095,9 @@
     /* زرار ملء الشاشة بيغيّر ارتفاع الشريط، فنحدده قبل حساب المقاسات */
     fsBtn.hidden = !(payload.s === "yt" || (payload.s === "fb" && payload.k === "video"));
 
-    if(payload.s === "yt" || payload.s === "fb"){
+    if(payload.s === "yt" || payload.s === "fb" || payload.s === "tg"){
       renderIsolated(payload);
-      document.title = payload.k === "post" ? L("منشور آمن - العارض الآمن", "Safe post - Safe Viewer") : L("فيديو آمن - العارض الآمن", "Safe video - Safe Viewer");
+      document.title = (payload.k === "post" || payload.s === "tg") ? L("منشور آمن - العارض الآمن", "Safe post - Safe Viewer") : L("فيديو آمن - العارض الآمن", "Safe video - Safe Viewer");
 
     } else if(payload.s === "tw"){
       var tw = makeFrame("doc", L("تغريدة", "Post on X"), "allow-scripts allow-same-origin allow-presentation");
@@ -1101,6 +1130,15 @@
       showGenerator();
     }
     syncFsBtn();
+  }
+
+  /* تليجرام محتاج السيرفر بتاعنا؛ لو واقع بنقول كده بهدوء */
+  function renderTgDown(){
+    viewerMain.classList.add("doc-mode");
+    var d = document.createElement("div");
+    d.className = "tg-down";
+    d.textContent = L("المنشور ده مش متاح دلوقتي. جرّب تاني بعد شوية.", "This post isn't available right now. Try again in a little while.");
+    viewerMain.appendChild(d);
   }
 
   /* منشور فيسبوك بالطريقة الداخلية (احتياطي): طول كبير ثابت عشان الكلام ما يتقصش */
@@ -1409,7 +1447,7 @@
   window.addEventListener("hashchange", route);
   route();
 
-  /* جاي من زرار «مشاركة» في تطبيق فيسبوك أو يوتيوب أو إنستجرام أو إكس (بعد إضافة الموقع للشاشة الرئيسية)،
+  /* جاي من زرار «مشاركة» في تطبيق فيسبوك أو يوتيوب أو إنستجرام أو إكس أو تليجرام (بعد إضافة الموقع للشاشة الرئيسية)،
      أو من رابط فيه ?url= : نحط الرابط ونعمل الرابط الآمن على طول */
   (function(){
     if(location.hash) return;
@@ -1422,7 +1460,7 @@
     /* جاي من إضافة كروم وهي ما لقيتش فيديو أو منشور في الصفحة (الصفحة الرئيسية مثلًا) */
     if(q.get("from") === "ext"){
       var pe = parseLink(urlInput.value).err;
-      if(pe === "fb-nopost" || pe === "yt-noid" || pe === "tw-notweet" || pe === "ig-nopost"){
+      if(pe === "fb-nopost" || pe === "yt-noid" || pe === "tw-notweet" || pe === "ig-nopost" || pe === "tg-nopost"){
         urlInput.value = "";
         sharedFlow = false;
         showError("ext-feed");

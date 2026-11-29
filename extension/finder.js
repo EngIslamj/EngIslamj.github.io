@@ -13,7 +13,9 @@ function findSafeTarget(mode, testUrl) {
     "youtube.com": [/\/watch\?(?:.*&)?v=[\w-]{6,}/, /\/shorts\/[\w-]{6,}/, /\/live\/[\w-]{6,}/],
     "x.com": [/\/[A-Za-z0-9_]{1,30}\/status\/\d{5,}/],
     "twitter.com": [/\/[A-Za-z0-9_]{1,30}\/status\/\d{5,}/],
-    "instagram.com": [/\/(?:p|reel|reels|tv)\/[\w-]{5,}/]
+    "instagram.com": [/\/(?:p|reel|reels|tv)\/[\w-]{5,}/],
+    "t.me": [/^\/(?:s\/)?[A-Za-z]\w{3,31}\/\d+/],
+    "telegram.me": [/^\/(?:s\/)?[A-Za-z]\w{3,31}\/\d+/]
   };
   var pats = PATTERNS[host];
   if (!pats) return "";

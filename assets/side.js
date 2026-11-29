@@ -44,7 +44,7 @@
   /* ---------- أضف العارض لجهازك ---------- */
   function installBody(){
     var wrap = el("div");
-    var intro = el("p", {text: L("ضيف العارض لجهازك مرة واحدة، وبعد كده تعمل الرابط الآمن من زرار «مشاركة» في فيسبوك أو يوتيوب أو إنستجرام أو إكس على طول.", "Add the viewer to your device once, and from then on you can make a safe link straight from the “Share” button on Facebook, YouTube, Instagram or X.")});
+    var intro = el("p", {text: L("ضيف العارض لجهازك مرة واحدة، وبعد كده تعمل الرابط الآمن من زرار «مشاركة» في فيسبوك أو يوتيوب أو إنستجرام أو إكس أو تليجرام على طول.", "Add the viewer to your device once, and from then on you can make a safe link straight from the “Share” button on Facebook, YouTube, Instagram, X or Telegram.")});
     intro.style.margin = "0 0 12px";
     wrap.appendChild(intro);
 
