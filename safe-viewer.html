@@ -283,6 +283,14 @@
   .frame.doc iframe{background:var(--card)}
   /* المنشورات والتغريدات تبدأ من فوق وتسكرول */
   .v-main.doc-mode .frame{margin:0 auto}
+  .bad-link{
+    margin:auto;max-width:420px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:0 10px 30px rgba(36,31,28,.06);
+    padding:32px 24px;text-align:center;
+  }
+  .bad-link .bad-ic{font-size:44px}
+  .bad-link h2{font-size:22px;margin:8px 0}
+  .bad-link p{color:var(--muted);font-size:15px}
   .v-cover{
     position:absolute;
     inset:0;
@@ -336,7 +344,7 @@
              autocomplete="off" spellcheck="false">
       <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
     </div>
-    <p class="hint">يوتيوب: فيديو، شورت، أو لايف. فيسبوك: منشور أو فيديو أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
+    <p class="hint">يوتيوب: فيديو، شورت، لايف، أو قايمة تشغيل (ولو الرابط فيه وقت بداية هيتحفظ). فيسبوك: منشور أو فيديو أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
 
     <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
 
@@ -396,6 +404,28 @@
   /* ---------- قراءة وتنضيف الروابط ---------- */
   function validYtId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id); }
   function validTwId(id){ return typeof id === "string" && /^[0-9]{5,25}$/.test(id); }
+  /* قايمة تشغيل ثابتة (مش «ميكس» يوتيوب اللي بيكمّل لوحده بلا نهاية) */
+  function validList(l){ return typeof l === "string" && /^[A-Za-z0-9_-]{10,64}$/.test(l) && !/^RD/.test(l); }
+  /* وقت البداية: 90 أو 90s أو 1m30s أو 1h2m3s */
+  function parseStart(t){
+    if(!t) return 0;
+    t = String(t).trim();
+    if(/^\d+s?$/.test(t)) return Math.min(86400, parseInt(t, 10));
+    var m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+    if(!m || !(m[1] || m[2] || m[3])) return 0;
+    return Math.min(86400, (parseInt(m[1]||0,10))*3600 + (parseInt(m[2]||0,10))*60 + parseInt(m[3]||0,10));
+  }
+  function ytPayload(id, u, vert){
+    var p = {v:1, s:"yt"};
+    if(id) p.id = id;
+    if(vert) p.vert = 1;
+    var list = u.searchParams.get("list");
+    if(validList(list)) p.list = list;
+    var hashT = (u.hash.match(/[#&]t=([^&]+)/) || [])[1];
+    var st = parseStart(u.searchParams.get("t") || u.searchParams.get("start") || hashT);
+    if(st && id) p.st = st;
+    return p;
+  }
 
   /* الرابط ممكن ييجي وسط كلام ("شوف ده https://...") أو في آخره نقطة أو قوس */
   var KNOWN_HOST = /^(?:(?:www|m|mobile|music|web|mbasic)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|t\.co)(?:[\/?#]|$)/i;
@@ -426,7 +456,7 @@
     /* يوتيوب */
     if(host === "youtu.be"){
       var shortId = u.pathname.split("/")[1] || "";
-      if(validYtId(shortId)) return {v:1, s:"yt", id:shortId};
+      if(validYtId(shortId)) return ytPayload(shortId, u, false);
       return {err:"yt-noid"};
     }
     if(host === "youtube.com" || host === "m.youtube.com" ||
@@ -437,7 +467,12 @@
         var m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,20})/);
         if(m){ id = m[2]; vert = m[1] === "shorts"; }
       }
-      if(validYtId(id)) return vert ? {v:1, s:"yt", id:id, vert:1} : {v:1, s:"yt", id:id};
+      if(validYtId(id)) return ytPayload(id, u, vert);
+      if((u.pathname === "/playlist" || u.pathname === "/playlist/")){
+        var pl = u.searchParams.get("list");
+        if(validList(pl)) return {v:1, s:"yt", list:pl};
+        if(pl && /^RD/.test(pl)) return {err:"yt-mix"};
+      }
       return {err:"yt-noid"};
     }
 
@@ -489,7 +524,8 @@
     "empty":    "الزق الرابط الأول.",
     "bad":      "مش قادر أقرا الرابط ده. اتأكد إنه كامل وصحيح.",
     "host":     "الرابط ده مش من يوتيوب ولا فيسبوك ولا تويتر (X). الصفحة بتقبل التلاتة دول بس.",
-    "yt-noid":  "ده رابط يوتيوب بس مش فيه فيديو واضح. ابعت رابط فيديو أو شورت أو لايف.",
+    "yt-noid":  "ده رابط يوتيوب بس مش فيه فيديو واضح. ابعت رابط فيديو أو شورت أو لايف أو قايمة تشغيل.",
+    "yt-mix":   "ده «ميكس» يوتيوب، وبيكمّل لوحده بفيديوهات ما اخترتهاش. ابعت رابط فيديو، أو قايمة تشغيل عملتها بنفسك.",
     "fb-nopost":"ده رابط فيسبوك بس مش منشور واضح. ابعت رابط منشور أو فيديو عام (مش صفحة أو بروفايل).",
     "tw-short": "ده رابط مختصر (t.co). افتحه وانسخ رابط التغريدة الكامل اللي فيه /status/ والزقه هنا.",
     "tw-notweet":"ده رابط تويتر بس مش تغريدة. ابعت رابط تغريدة فيه /status/ (من زرار المشاركة ← نسخ الرابط).",
@@ -643,6 +679,40 @@
   });
 
   /* ---------- وضع العرض ---------- */
+  /* المشغّل المعزول: صفحة player.html معروضة من دومين تاني جوه إطار مقفول.
+     أي حاجة جواها (حتى مكتبات يوتيوب وفيسبوك) ما تقدرش تفتح نوافذ ولا تنقل صفحتنا. */
+  var PLAYER_ORIGIN = "https://fb-link-resolver.eng-eslam-2006.workers.dev";
+  var PLAYER_URL = PLAYER_ORIGIN + "/player";
+  var isoFrame = null, isoBooted = false;
+  window.addEventListener("message", function(e){
+    if(!isoFrame || e.source !== isoFrame.contentWindow || e.origin !== PLAYER_ORIGIN) return;
+    if(e.data && (e.data.sv === "boot" || e.data.sv === "ready")) isoBooted = true;
+  });
+  function renderIsolated(payload){
+    var vertical = payload.s === "yt" ? !!payload.vert : /\/reel\//.test(payload.u);
+    var iso = makeFrame("media iso" + (vertical ? " vert" : ""),
+                        payload.s === "yt" ? "فيديو يوتيوب" : "فيديو فيسبوك",
+                        "allow-scripts allow-same-origin allow-presentation");
+    isoFrame = iso.frame; isoBooted = false;
+    var ratio = vertical ? 16/9 : 9/16;
+    layoutFn = function(){
+      var d = fit(ratio, 1200);
+      iso.wrap.style.width = d.w + "px";
+      iso.wrap.style.height = d.h + "px";
+    };
+    layoutFn();
+    iso.frame.src = PLAYER_URL + "#" + encodePayload(payload);
+    /* لو المشغّل المعزول ما اشتغلش (السيرفر واقع مثلًا)، نرجع للطريقة الداخلية */
+    var t = setTimeout(function(){
+      if(isoBooted || isoFrame !== iso.frame) return;
+      teardown();
+      fsBtn.hidden = false;
+      renderLegacy(payload);
+      syncFsBtn();
+    }, 8000);
+    cleanups.push(function(){ clearTimeout(t); isoFrame = null; });
+  }
+
   var layoutFn = null;   // بيتنده عند تغيير حجم الشاشة أو لفّها
   var twFrame = null;    // إطار تويتر الحالي (لضبط ارتفاعه)
 
@@ -689,7 +759,7 @@
     cleanups = [];
     viewerMain.innerHTML = "";
     viewerMain.classList.remove("doc-mode");
-    layoutFn = null; twFrame = null; fbCurrent = null; ytOnReady = null;
+    layoutFn = null; twFrame = null; fbCurrent = null; ytOnReady = null; isoFrame = null;
   }
 
   function renderViewer(payload){
@@ -701,25 +771,8 @@
     /* زرار ملء الشاشة بيغيّر ارتفاع الشريط، فنحدده قبل حساب المقاسات */
     fsBtn.hidden = !(payload.s === "yt" || (payload.s === "fb" && payload.k === "video"));
 
-    if(payload.s === "yt"){
-      var yt = makeFrame("media", "فيديو يوتيوب", "allow-scripts allow-same-origin allow-presentation");
-      yt.frame.id = "ytFrame";
-      yt.frame.src = "https://www.youtube-nocookie.com/embed/" + payload.id +
-                     "?rel=0&modestbranding=1&playsinline=1&color=white&fs=0" +
-                     "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
-      var ytRatio = payload.vert ? 16/9 : 9/16;   // الشورتس طولي
-      if(payload.vert) yt.wrap.classList.add("vert");
-      layoutFn = function(){
-        var d = fit(ytRatio, 1200);
-        yt.wrap.style.width = d.w + "px";
-        yt.wrap.style.height = d.h + "px";
-      };
-      layoutFn();
-      setupCover(yt.wrap);
-      document.title = "فيديو آمن - العارض الآمن";
-
-    } else if(payload.s === "fb" && payload.k === "video"){
-      renderFbVideo(payload.u, /\/reel\//.test(payload.u));
+    if(payload.s === "yt" || (payload.s === "fb" && payload.k === "video")){
+      renderIsolated(payload);
       document.title = "فيديو آمن - العارض الآمن";
 
     } else if(payload.s === "fb"){
@@ -757,6 +810,34 @@
       showGenerator();
     }
     syncFsBtn();
+  }
+
+  /* الطريقة الداخلية (احتياطي لو المشغّل المعزول ما اشتغلش) */
+  function ytSrc(payload){
+    var list = validList(payload.list) ? payload.list : "";
+    var st = payload.id ? Math.max(0, Math.min(86400, parseInt(payload.st, 10) || 0)) : 0;
+    return "https://www.youtube-nocookie.com/embed/" + (payload.id || "videoseries") +
+           "?rel=0&modestbranding=1&playsinline=1&color=white&fs=0&iv_load_policy=3" +
+           "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) +
+           (list ? "&list=" + list : "") + (st ? "&start=" + st : "");
+  }
+  function renderLegacy(payload){
+    if(payload.s === "yt"){
+      var yt = makeFrame("media", "فيديو يوتيوب", "allow-scripts allow-same-origin allow-presentation");
+      yt.frame.id = "ytFrame";
+      yt.frame.src = ytSrc(payload);
+      var ytRatio = payload.vert ? 16/9 : 9/16;   // الشورتس طولي
+      if(payload.vert) yt.wrap.classList.add("vert");
+      layoutFn = function(){
+        var d = fit(ytRatio, 1200);
+        yt.wrap.style.width = d.w + "px";
+        yt.wrap.style.height = d.h + "px";
+      };
+      layoutFn();
+      setupCover(yt.wrap, payload);
+    } else {
+      renderFbVideo(payload.u, /\/reel\//.test(payload.u));
+    }
   }
 
   /* تويتر بيبعت ارتفاع التغريدة الحقيقي، فنظبط الإطار عليه */
@@ -860,6 +941,12 @@
         ended = isEnd;
         msg.textContent = isEnd ? "خلص الفيديو 👏" : "الفيديو واقف";
         btn.textContent = isEnd ? "شوفه تاني ↻" : "كمّل ▶";
+        btn.hidden = false;
+        cover.classList.add("show");
+      },
+      error: function(text){
+        msg.textContent = text;
+        btn.hidden = true;
         cover.classList.add("show");
       },
       hide: function(){ cover.classList.remove("show"); }
@@ -868,18 +955,39 @@
 
   /* يوتيوب: واجهة التحكم الرسمية (بتتحمّل مرة واحدة، وبتتربط بالفيديو المعروض دلوقتي بس) */
   var ytOnReady = null, ytRequested = false;
-  function setupCover(wrap){
+  var YT_ERR_TEXT = {
+    2: "الرابط ده فيه مشكلة. اطلب من بابا أو ماما يبعتوه تاني.",
+    5: "الفيديو ده مش بيشتغل على الجهاز ده.",
+    100: "الفيديو ده اتشال أو بقى خاص.",
+    101: "صاحب الفيديو مانع عرضه برّه يوتيوب، فمش هينفع يتعرض هنا.",
+    150: "صاحب الفيديو مانع عرضه برّه يوتيوب، فمش هينفع يتعرض هنا."
+  };
+  function setupCover(wrap, payload){
     var player = null;
+    var list = payload && validList(payload.list);
+    var st = payload && payload.id ? (parseInt(payload.st, 10) || 0) : 0;
     var cover = makeCover(wrap,
       function(){ if(player) player.playVideo(); },
-      function(){ if(player){ player.seekTo(0, true); player.playVideo(); } });
+      function(){
+        if(!player) return;
+        if(list) player.playVideoAt(0);
+        else { player.seekTo(st, true); player.playVideo(); }
+      });
+    function lastInList(){
+      try { var pl = player.getPlaylist(), i = player.getPlaylistIndex(); return !pl || i >= pl.length - 1; }
+      catch(e){ return true; }
+    }
     function attach(){
       player = new YT.Player("ytFrame", {
         events: {
           onStateChange: function(e){
-            if(e.data === 0) cover.show(true);        // انتهى
+            if(e.data === 0){ if(list && !lastInList()) return; cover.show(true); }   // انتهى
             else if(e.data === 2) cover.show(false);  // متوقف
             else if(e.data === 1) cover.hide();       // شغال
+          },
+          onError: function(e){
+            if(list && e.data !== 2 && e.data !== 5 && !lastInList()){ try { player.nextVideo(); return; } catch(err){} }
+            cover.error(YT_ERR_TEXT[e.data] || "الفيديو ده مش متاح دلوقتي.");
           }
         }
       });
@@ -1037,6 +1145,24 @@
     generator.style.display = "flex";
   }
 
+  /* رابط آمن باظ أو ناقص: رسالة للطفل من غير ما يوصل لصفحة عمل الروابط */
+  function showBadLink(){
+    teardown();
+    generator.style.display = "none";
+    viewer.style.display = "flex";
+    fsBtn.hidden = true;
+    var card = document.createElement("div");
+    card.className = "bad-link";
+    card.setAttribute("role", "alert");
+    var ic = document.createElement("div"); ic.className = "bad-ic"; ic.textContent = "🔗";
+    var h = document.createElement("h2"); h.textContent = "الرابط ده مش سليم";
+    var t = document.createElement("p");
+    t.textContent = "ممكن يكون اتقص أو اتغيّر وهو بيتبعت. اطلب من بابا أو ماما يبعتوه تاني.";
+    card.appendChild(ic); card.appendChild(h); card.appendChild(t);
+    viewerMain.appendChild(card);
+    document.title = "رابط مش سليم - العارض الآمن";
+  }
+
   function route(){
     /* بعض التطبيقات بتلزق نقطة أو قوس في آخر الرابط؛ الحروف المسموحة في الترميز بس */
     var hm = location.hash.replace(/^#/, "").match(/^[A-Za-z0-9_-]+/);
@@ -1045,13 +1171,13 @@
     var payload;
     try { payload = decodePayload(hash); } catch(e){ payload = null; }
     if(payload && payload.v === 1 && (payload.s === "yt" || payload.s === "fb" || payload.s === "tw")){
-      if(payload.s === "yt" && !validYtId(payload.id)){ showGenerator(); return; }
+      if(payload.s === "yt" && !(validYtId(payload.id) || (!payload.id && validList(payload.list)))){ showBadLink(); return; }
       if(payload.s === "fb" && (typeof payload.u !== "string" ||
-         payload.u.indexOf("https://www.facebook.com/") !== 0)){ showGenerator(); return; }
-      if(payload.s === "tw" && !validTwId(payload.id)){ showGenerator(); return; }
+         payload.u.indexOf("https://www.facebook.com/") !== 0)){ showBadLink(); return; }
+      if(payload.s === "tw" && !validTwId(payload.id)){ showBadLink(); return; }
       renderViewer(payload);
     } else {
-      showGenerator();
+      showBadLink();
     }
   }
 
