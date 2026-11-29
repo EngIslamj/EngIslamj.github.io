@@ -332,13 +332,11 @@
     }
 
     /* فيسبوك */
-    if(host === "fb.watch"){
-      var code = u.pathname.split("/")[1] || "";
-      if(code) return {v:1, s:"fb", k:"video", u:"https://fb.watch/" + code + "/"};
-      return {err:"fb-nopost"};
-    }
+    if(host === "fb.watch") return {err:"fb-share"};
     if(host === "facebook.com" || host === "m.facebook.com" || host === "web.facebook.com"){
       var path = u.pathname;
+      /* روابط المشاركة المختصرة ما بتشتغلش في إضافة فيسبوك */
+      if(/^\/share\//.test(path)) return {err:"fb-share"};
       var looksLikePost = /\/(posts|videos|reel|watch|share|photos|permalink\.php|photo\.php|story\.php|groups)\b/.test(path)
                           || /pfbid/.test(path)
                           || u.searchParams.get("story_fbid");
@@ -352,6 +350,9 @@
         });
         if(keep.length) clean += "?" + keep.join("&");
       }
+      if(/^\/watch\/?$/.test(path) && u.searchParams.get("v")){
+        clean = "https://www.facebook.com/watch/?v=" + encodeURIComponent(u.searchParams.get("v"));
+      }
       var isVideo = /\/(videos|reel|watch)(\/|$)/.test(path) || /^\/share\/[vr]\//.test(path);
       return {v:1, s:"fb", k:isVideo ? "video" : "post", u:clean};
     }
@@ -364,7 +365,8 @@
     "bad":      "مش قادر أقرا الرابط ده. اتأكد إنه كامل وصحيح.",
     "host":     "الرابط ده مش من يوتيوب ولا فيسبوك. الصفحة بتقبل الاتنين دول بس.",
     "yt-noid":  "ده رابط يوتيوب بس مش فيه فيديو واضح. ابعت رابط فيديو أو شورت أو لايف.",
-    "fb-nopost":"ده رابط فيسبوك بس مش منشور واضح. ابعت رابط منشور أو فيديو عام (مش صفحة أو بروفايل)."
+    "fb-nopost":"ده رابط فيسبوك بس مش منشور واضح. ابعت رابط منشور أو فيديو عام (مش صفحة أو بروفايل).",
+    "fb-share": "ده رابط مشاركة مختصر، وفيسبوك ما بيعرضوش. افتحه في المتصفح، واستنى الصفحة تفتح، وبعدين انسخ الرابط الكامل من شريط العنوان (هتلاقي فيه reel أو videos أو posts) والزقه هنا."
   };
 
   /* ---------- عناصر ---------- */
