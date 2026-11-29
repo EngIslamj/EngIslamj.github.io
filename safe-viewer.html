@@ -180,6 +180,35 @@
     border-radius:12px;
     background:#000;
   }
+  .frame-video{position:relative}
+  .v-cover{
+    position:absolute;
+    inset:0;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    background:#0b1f1d;
+    border-radius:12px;
+    color:#fff;
+    text-align:center;
+    padding:16px;
+    z-index:2;
+  }
+  .v-cover.show{display:flex}
+  .v-cover .msg{font-size:18px;font-weight:700}
+  .v-cover button{
+    border:none;
+    border-radius:12px;
+    background:var(--teal);
+    color:#fff;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    padding:12px 26px;
+    cursor:pointer;
+  }
   .frame-post{
     width:100%;
     max-width:640px;
@@ -424,14 +453,17 @@
       var vWrap = document.createElement("div");
       vWrap.className = "frame-video";
       var vFrame = document.createElement("iframe");
+      vFrame.id = "ytFrame";
       vFrame.src = "https://www.youtube-nocookie.com/embed/" + payload.id +
-                   "?rel=0&modestbranding=1&playsinline=1&color=white";
+                   "?rel=0&modestbranding=1&playsinline=1&color=white" +
+                   "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
       vFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
       vFrame.setAttribute("allow", "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");
       vFrame.setAttribute("allowfullscreen", "");
       vFrame.setAttribute("title", "فيديو يوتيوب");
       vWrap.appendChild(vFrame);
       viewerMain.appendChild(vWrap);
+      setupCover(vWrap);
       document.title = "فيديو آمن — العارض الآمن";
     } else if(payload.s === "fb"){
       var pWrap = document.createElement("div");
@@ -450,6 +482,51 @@
     } else {
       showGenerator();
     }
+  }
+
+  /* ---------- غطاء يخفي اقتراحات يوتيوب عند الإيقاف والانتهاء ---------- */
+  function setupCover(wrap){
+    var cover = document.createElement("div");
+    cover.className = "v-cover";
+    var msg = document.createElement("div");
+    msg.className = "msg";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    cover.appendChild(msg);
+    cover.appendChild(btn);
+    wrap.appendChild(cover);
+
+    var player = null, ended = false;
+    function show(isEnd){
+      ended = isEnd;
+      msg.textContent = isEnd ? "خلص الفيديو 👏" : "الفيديو واقف";
+      btn.textContent = isEnd ? "شوفه تاني ↻" : "كمّل ▶";
+      cover.classList.add("show");
+    }
+    btn.addEventListener("click", function(){
+      cover.classList.remove("show");
+      if(!player) return;
+      if(ended) player.seekTo(0, true);
+      player.playVideo();
+    });
+
+    function attach(){
+      player = new YT.Player("ytFrame", {
+        events: {
+          onStateChange: function(e){
+            if(e.data === 0) show(true);        // انتهى
+            else if(e.data === 2) show(false);  // متوقف
+            else if(e.data === 1) cover.classList.remove("show"); // شغال
+          }
+        }
+      });
+    }
+    if(window.YT && window.YT.Player){ attach(); return; }
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function(){ if(prev) prev(); attach(); };
+    var s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
   }
 
   function showGenerator(){
