@@ -211,12 +211,22 @@
     display:flex;align-items:center;justify-content:center;
   }
   .frame.pseudo-fs{position:fixed;inset:0;height:100dvh !important;z-index:50}
-  .frame:fullscreen iframe,.frame.pseudo-fs iframe,
-  .frame:fullscreen .fb-video, .frame:fullscreen .fb-video span,
-  .frame.pseudo-fs .fb-video, .frame.pseudo-fs .fb-video span{
-    width:100% !important;height:100% !important;border-radius:0;
+  /* المحتوى يتكبّر بنسبته الأصلية (من غير قص) وفي النص */
+  .frame:fullscreen,.frame.pseudo-fs{
+    --fw:min(100vw, calc(100vh * 16 / 9));
+    --fh:min(100vh, calc(100vw * 9 / 16));
   }
-  .frame:fullscreen > div:not(.v-cover), .frame.pseudo-fs > div:not(.v-cover){width:100%;height:100%}
+  .frame.vert:fullscreen,.frame.vert.pseudo-fs{
+    --fw:min(100vw, calc(100vh * 9 / 16));
+    --fh:min(100vh, calc(100vw * 16 / 9));
+  }
+  .frame:fullscreen > iframe,.frame.pseudo-fs > iframe,
+  .frame:fullscreen > div:not(.v-cover),.frame.pseudo-fs > div:not(.v-cover){
+    width:var(--fw) !important;height:var(--fh) !important;border-radius:0;flex:0 0 auto;
+  }
+  .frame:fullscreen > div:not(.v-cover) *,.frame.pseudo-fs > div:not(.v-cover) *{
+    width:100% !important;height:100% !important;
+  }
   .fs-exit{
     display:none;position:absolute;top:10px;left:10px;z-index:3;
     border:none;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;
