@@ -56,3 +56,15 @@
 /* شريط القايمة في الصفحة الرئيسية */
 .site-nav::after{content:"";display:block;height:3px;margin-bottom:-1px;
   background:linear-gradient(to left,transparent,var(--gold) 20%,var(--gold-l) 50%,var(--gold) 80%,transparent)}
+
+/* ===== سطر دهبي بيلمع تحت العنوان ===== */
+.orn-tagline{display:block;width:fit-content;margin:2px auto 0;text-align:center;
+  font-family:"Readex Pro",Tahoma,sans-serif;font-weight:600;font-size:17px;line-height:1.75;letter-spacing:0;text-wrap:balance;
+  color:#a87a2e;
+  background:linear-gradient(100deg,#8a611f 0%,#a87a2e 30%,#d9b464 44%,#f0d892 50%,#d9b464 56%,#a87a2e 70%,#8a611f 100%);
+  background-size:250% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(131,96,31,.18));
+  animation:o-gold 5s ease-in-out infinite}
+@keyframes o-gold{0%,30%{background-position:100% 0}70%,100%{background-position:0 0}}
+@media (prefers-reduced-motion: reduce){.orn-tagline{animation:none;background-position:50% 0}}
