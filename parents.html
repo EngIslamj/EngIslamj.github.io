@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>حماية زيادة لأجهزة ولادك - العارض الآمن</title>
+<title data-en="Extra protection for your kids&#x27; devices - Safe Viewer">حماية زيادة لأجهزة ولادك - العارض الآمن</title>
+<script src="assets/i18n.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,8 +27,8 @@
   .sub{text-align:center;color:var(--muted);font-size:15px;margin-bottom:18px}
   h2{font-family:"Reem Kufi Fun","Readex Pro",sans-serif;font-size:19px;margin:22px 0 10px;color:var(--teal-dark)}
   ol.steps{list-style:none;counter-reset:s}
-  ol.steps li{counter-increment:s;position:relative;padding:12px 52px 12px 12px;margin-bottom:10px;background:#f7faf9;border:1px solid #dde9e7;border-radius:14px;font-size:15px}
-  ol.steps li::before{content:counter(s);position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;
+  ol.steps li{counter-increment:s;position:relative;padding-block:12px;padding-inline:52px 12px;margin-bottom:10px;background:#f7faf9;border:1px solid #dde9e7;border-radius:14px;font-size:15px}
+  ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:12px;top:12px;width:28px;height:28px;border-radius:50%;
     background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
   code,.mono{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#eef4f3;border-radius:6px;padding:0 6px;line-height:1.8}
   .copybox{display:flex;gap:8px;margin:8px 0}
@@ -40,19 +41,20 @@
   .sec h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:21px;margin-top:0;line-height:1.6}
   .tag{white-space:nowrap;font-family:"Readex Pro",sans-serif;font-size:12px;font-weight:700;color:#83601f;background:#f8efdc;border:1px solid #ecd9b0;border-radius:999px;padding:1px 10px}
   ul.gets{list-style:none;margin:6px 0 12px}
-  ul.gets li{position:relative;padding:4px 26px 4px 0;font-size:15px}
-  ul.gets li::before{content:"✓";position:absolute;right:2px;top:4px;color:var(--teal);font-weight:700}
+  ul.gets li{position:relative;padding-block:4px;padding-inline:26px 0;font-size:15px}
+  ul.gets li::before{content:"✓";position:absolute;inset-inline-start:2px;top:4px;color:var(--teal);font-weight:700}
   .btn.store{display:flex;align-items:center;justify-content:center;gap:8px}
   .warn{font-size:14px;margin-top:10px;background:#fdf1f1;border:1px solid #f1caca;border-radius:12px;padding:10px 12px;color:#7a2222}
+  .nav-end{display:flex;align-items:center;gap:8px}
 </style>
-<link rel="stylesheet" href="assets/side.css?v=3">
-<link rel="stylesheet" href="assets/orn.css?v=4">
+<link rel="stylesheet" href="assets/side.css?v=4">
+<link rel="stylesheet" href="assets/orn.css?v=7">
 </head>
 <body>
 <nav class="site-nav" aria-label="قائمة الموقع">
   <div class="nav-inner">
-    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28"> العارض الآمن</a>
-    <a class="back" href="safe-viewer.html">افتح العارض</a>
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28"> <span data-en="Safe Viewer">العارض الآمن</span></a>
+    <div class="nav-end"><button class="nav-lang" type="button" data-lang-toggle>English</button><a class="back" href="safe-viewer.html" data-en="Open viewer">افتح العارض</a></div>
   </div>
 </nav>
 <main><div class="card orn-card">
@@ -70,49 +72,49 @@
       </svg>
       <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
     </div>
-  <h1>حماية زيادة لأجهزة ولادك</h1>
+  <h1 data-en="Extra protection for your kids&#x27; devices">حماية زيادة لأجهزة ولادك</h1>
   <div class="orn-div" aria-hidden="true"><span class="ln l"></span><span class="dot"></span><svg width="18" height="18" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="#b8863b" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#b8863b"/></svg><span class="dot"></span><span class="ln r"></span></div>
-  <p class="sub">العارض بيحمي الفيديو اللي إنت بتبعته. الخطوتين دول بيحموا الموبايل أو التابلت نفسه، وبياخدوا حوالي ٥ دقايق مرة واحدة بس.</p>
+  <p class="sub" data-en="Safe Viewer protects the video you send. These two steps protect the phone or tablet itself, and take about 5 minutes, just once.">العارض بيحمي الفيديو اللي إنت بتبعته. الخطوتين دول بيحموا الموبايل أو التابلت نفسه، وبياخدوا حوالي ٥ دقايق مرة واحدة بس.</p>
 
   <section class="sec">
-    <h2>⏱️ التحكم في الوقت والتطبيقات <span class="tag">Family Link</span></h2>
-    <p>تطبيق مجاني من جوجل، بيربط جهاز ابنك بموبايلك إنت، ومن موبايلك تقدر:</p>
+    <h2 data-en-html="⏱️ Screen time and apps &lt;span class=&quot;tag&quot;&gt;Family Link&lt;/span&gt;">⏱️ التحكم في الوقت والتطبيقات <span class="tag">Family Link</span></h2>
+    <p data-en="A free app from Google that links your child&#x27;s device to your phone. From your phone you can:">تطبيق مجاني من جوجل، بيربط جهاز ابنك بموبايلك إنت، ومن موبايلك تقدر:</p>
     <ul class="gets">
-      <li>تحدد عدد ساعات الجهاز في اليوم، ومعاد نوم بيقفل فيه لوحده.</li>
-      <li>توافق على أي تطبيق أو لعبة قبل ما تتنزل، وتقفل أو تحدد وقت لأي تطبيق.</li>
-      <li>تفلتر المحتوى في جوجل بلاي وكروم على قد سن ابنك.</li>
-      <li>تعرف مكان الجهاز، وتقفله من بعيد لو احتجت.</li>
+      <li data-en="Set daily screen time, and a bedtime when the device locks by itself.">تحدد عدد ساعات الجهاز في اليوم، ومعاد نوم بيقفل فيه لوحده.</li>
+      <li data-en="Approve every app or game before it&#x27;s installed, and block or time-limit any app.">توافق على أي تطبيق أو لعبة قبل ما تتنزل، وتقفل أو تحدد وقت لأي تطبيق.</li>
+      <li data-en="Filter content in Google Play and Chrome to suit your child&#x27;s age.">تفلتر المحتوى في جوجل بلاي وكروم على قد سن ابنك.</li>
+      <li data-en="See where the device is, and lock it remotely if needed.">تعرف مكان الجهاز، وتقفله من بعيد لو احتجت.</li>
     </ul>
-    <a class="btn big store" href="https://play.google.com/store/apps/details?id=com.google.android.apps.kids.familylink" target="_blank" rel="noopener">⬇️ نزّل Family Link من جوجل بلاي</a>
+    <a data-en="⬇️ Get Family Link on Google Play" class="btn big store" href="https://play.google.com/store/apps/details?id=com.google.android.apps.kids.familylink" target="_blank" rel="noopener">⬇️ نزّل Family Link من جوجل بلاي</a>
     <ol class="steps">
-      <li>نزّل التطبيق على <b>موبايلك إنت</b> (فيه نسخة لأندرويد وللآيفون)، وافتحه واختار إنك <b>ولي الأمر</b>.</li>
-      <li>التطبيق هيطلب حساب جوجل لابنك: استخدم حسابه لو عنده، أو اعمله حساب جديد من التطبيق نفسه.</li>
-      <li>على <b>جهاز ابنك</b>: افتح الإعدادات ← <b>Google</b> ← <b>أدوات الرقابة الأبوية</b> <span class="en">(Parental controls)</span>، وكمّل الخطوات ووافق من موبايلك.</li>
-      <li>من موبايلك: حدد وقت الشاشة اليومي ومعاد النوم، وخلّي تنزيل التطبيقات محتاج موافقتك.</li>
+      <li data-en-html="Install the app on &lt;b&gt;your own phone&lt;/b&gt; (it&#x27;s on Android and iPhone), open it, and choose that you&#x27;re the &lt;b&gt;parent&lt;/b&gt;.">نزّل التطبيق على <b>موبايلك إنت</b> (فيه نسخة لأندرويد وللآيفون)، وافتحه واختار إنك <b>ولي الأمر</b>.</li>
+      <li data-en="It will ask for your child&#x27;s Google account: use theirs if they have one, or create one from the app.">التطبيق هيطلب حساب جوجل لابنك: استخدم حسابه لو عنده، أو اعمله حساب جديد من التطبيق نفسه.</li>
+      <li data-en-html="On &lt;b&gt;your child&#x27;s device&lt;/b&gt;: open Settings → &lt;b&gt;Google&lt;/b&gt; → &lt;b&gt;Parental controls&lt;/b&gt;, follow the steps, and approve from your phone.">على <b>جهاز ابنك</b>: افتح الإعدادات ← <b>Google</b> ← <b>أدوات الرقابة الأبوية</b> <span class="en">(Parental controls)</span>، وكمّل الخطوات ووافق من موبايلك.</li>
+      <li data-en="From your phone: set daily screen time and bedtime, and require your approval for app downloads.">من موبايلك: حدد وقت الشاشة اليومي ومعاد النوم، وخلّي تنزيل التطبيقات محتاج موافقتك.</li>
     </ol>
-    <p class="note">💡 جهاز ابنك لازم يكون <b>أندرويد</b>. لو آيفون أو آيباد، استخدم <b>مدة استخدام الجهاز</b> <span class="en">(Screen Time)</span> اللي جوه الإعدادات، وهي بتعمل نفس الحاجات تقريبًا. وأي فلتر مهما كان كويس ممكن تعدي منه حاجة، فالمتابعة والكلام مع ابنك لسه أهم خطوة.</p>
+    <p class="note" data-en-html="💡 Your child&#x27;s device must be &lt;b&gt;Android&lt;/b&gt;. For an iPhone or iPad, use &lt;b&gt;Screen Time&lt;/b&gt; in Settings, which does nearly the same. No filter is perfect, so staying involved and talking with your child is still the most important step.">💡 جهاز ابنك لازم يكون <b>أندرويد</b>. لو آيفون أو آيباد، استخدم <b>مدة استخدام الجهاز</b> <span class="en">(Screen Time)</span> اللي جوه الإعدادات، وهي بتعمل نفس الحاجات تقريبًا. وأي فلتر مهما كان كويس ممكن تعدي منه حاجة، فالمتابعة والكلام مع ابنك لسه أهم خطوة.</p>
   </section>
 
   <section class="sec">
-    <h2>🚫 منع الإعلانات والمواقع السيئة <span class="tag">DNS عائلي</span></h2>
-    <p>إعداد واحد جوه الجهاز، من غير ما تنزّل أي تطبيق. بيشتغل على النت كله: المتصفحات والتطبيقات والألعاب.</p>
+    <h2 data-en-html="🚫 Block ads and bad websites &lt;span class=&quot;tag&quot;&gt;Family DNS&lt;/span&gt;">🚫 منع الإعلانات والمواقع السيئة <span class="tag">DNS عائلي</span></h2>
+    <p data-en="One setting on the device, no app to install. It works across the whole internet: browsers, apps and games.">إعداد واحد جوه الجهاز، من غير ما تنزّل أي تطبيق. بيشتغل على النت كله: المتصفحات والتطبيقات والألعاب.</p>
     <ul class="gets">
-      <li>بيمنع أغلب الإعلانات، حتى اللي جوه الألعاب والتطبيقات.</li>
-      <li>بيقفل المواقع الإباحية والمواقع الضارة.</li>
-      <li>بيشغّل «البحث الآمن» في جوجل و«الوضع المقيّد» في يوتيوب على قد ما يقدر.</li>
+      <li data-en="Blocks most ads, even inside games and apps.">بيمنع أغلب الإعلانات، حتى اللي جوه الألعاب والتطبيقات.</li>
+      <li data-en="Blocks adult and harmful websites.">بيقفل المواقع الإباحية والمواقع الضارة.</li>
+      <li data-en="Turns on SafeSearch in Google and Restricted Mode in YouTube where it can.">بيشغّل «البحث الآمن» في جوجل و«الوضع المقيّد» في يوتيوب على قد ما يقدر.</li>
     </ul>
-    <h3 style="font-family:'Reem Kufi Fun','Readex Pro',sans-serif;font-size:16px;margin:12px 0 6px">على أندرويد (اعملها على جهاز ابنك)</h3>
+    <h3 style="font-family:'Reem Kufi Fun','Readex Pro',sans-serif;font-size:16px;margin:12px 0 6px" data-en="On Android (do this on your child&#x27;s device)">على أندرويد (اعملها على جهاز ابنك)</h3>
     <ol class="steps">
-      <li>افتح <b>الإعدادات</b>، واكتب في خانة البحث <span class="mono">DNS</span>، وافتح <b>DNS خاص</b> <span class="en">(Private DNS)</span>.
+      <li data-en-html="Open &lt;b&gt;Settings&lt;/b&gt;, type &lt;span class=&quot;mono&quot;&gt;DNS&lt;/span&gt; in the search box, and open &lt;b&gt;Private DNS&lt;/b&gt;.&lt;br&gt;&lt;span class=&quot;en&quot;&gt;On Samsung: Connections → More connection settings → Private DNS.&lt;/span&gt;">افتح <b>الإعدادات</b>، واكتب في خانة البحث <span class="mono">DNS</span>، وافتح <b>DNS خاص</b> <span class="en">(Private DNS)</span>.
         <br><span class="en">في سامسونج: الاتصالات ← إعدادات اتصال أخرى ← DNS خاص.</span></li>
-      <li>اختار <b>اسم مضيف موفّر DNS الخاص</b> <span class="en">(Private DNS provider hostname)</span>.</li>
-      <li>انسخ العنوان ده والزقه في الخانة، ودوس <b>حفظ</b>:
-        <div class="copybox"><input id="dns" readonly value="family.adguard-dns.com"><button class="btn" type="button" data-copy="dns">انسخ</button></div>
+      <li data-en-html="Choose &lt;b&gt;Private DNS provider hostname&lt;/b&gt;.">اختار <b>اسم مضيف موفّر DNS الخاص</b> <span class="en">(Private DNS provider hostname)</span>.</li>
+      <li><span data-en-html="Copy this address, paste it into the box, and tap &lt;b&gt;Save&lt;/b&gt;:">انسخ العنوان ده والزقه في الخانة، ودوس <b>حفظ</b>:</span>
+        <div class="copybox"><input id="dns" readonly value="family.adguard-dns.com"><button class="btn" type="button" data-copy="dns" data-en="Copy">انسخ</button></div>
       </li>
-      <li>افتح أي موقع: لو النت شغال عادي، يبقى خلاص اشتغل.</li>
+      <li data-en="Open any website: if the internet works normally, you&#x27;re done.">افتح أي موقع: لو النت شغال عادي، يبقى خلاص اشتغل.</li>
     </ol>
-    <p class="warn">⚠️ لو النت وقف بعد الحفظ، يبقى العنوان اتكتب غلط. ارجع لنفس الإعداد وانسخه تاني من هنا بالظبط.</p>
-    <p class="note">💡 إعلانات يوتيوب نفسها غالبًا مش هتتمنع، لأنها جاية من نفس سيرفرات الفيديو. وابقى بص على الإعداد ده كل فترة، لأن الطفل الشاطر ممكن يرجّعه.</p>
+    <p class="warn" data-en="⚠️ If the internet stops after saving, the address was typed wrong. Go back to the same setting and copy it again from here exactly.">⚠️ لو النت وقف بعد الحفظ، يبقى العنوان اتكتب غلط. ارجع لنفس الإعداد وانسخه تاني من هنا بالظبط.</p>
+    <p class="note" data-en-html="💡 YouTube&#x27;s own ads usually won&#x27;t be blocked, because they come from the same servers as the videos. And check this setting now and then, since a clever kid may switch it back.">💡 إعلانات يوتيوب نفسها غالبًا مش هتتمنع، لأنها جاية من نفس سيرفرات الفيديو. وابقى بص على الإعداد ده كل فترة، لأن الطفل الشاطر ممكن يرجّعه.</p>
   </section>
 </div></main>
 <script>
@@ -125,6 +127,6 @@ document.querySelectorAll("[data-copy]").forEach(function(b){
   });
 });
 </script>
-<script src="assets/side.js?v=3" defer></script>
+<script src="assets/side.js?v=4" defer></script>
 </body>
 </html>

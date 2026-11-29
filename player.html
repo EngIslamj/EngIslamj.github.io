@@ -80,6 +80,11 @@
     p = hm ? decodePayload(hm[0]) : null;
   } catch(e){ p = null; }
 
+  /* لغة الرسايل = لغة الرابط الآمن (l:"en" لو ولي الأمر بيستخدم الإنجليزي) */
+  var EN = !!(p && p.l === "en");
+  if(EN){ document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+  function L(ar, en){ return EN ? en : ar; }
+
   function tell(type, h){
     try { if(window.parent !== window) window.parent.postMessage({sv: type, h: h || 0}, PARENT_ORIGIN); } catch(e){}
   }
@@ -146,6 +151,15 @@
     152: ["صاحب الفيديو مانع عرضه برّه يوتيوب", "فمش هينفع يتعرض هنا. اطلب فيديو تاني."],
     153: ["الفيديو ده مش راضي يشتغل هنا", "جرّب تقفل الصفحة وتفتح الرابط تاني."]
   };
+  if(EN) YT_ERRORS = {
+    2:   ["Something is wrong with this link", "Ask Mom or Dad to send it again."],
+    5:   ["This video doesn't play on this device", "Try another device or browser."],
+    100: ["This video was removed or made private", "Its owner removed or locked it, so it's not available now."],
+    101: ["The owner doesn't allow this video outside YouTube", "So it can't play here. Ask for another video."],
+    150: ["The owner doesn't allow this video outside YouTube", "So it can't play here. Ask for another video."],
+    152: ["The owner doesn't allow this video outside YouTube", "So it can't play here. Ask for another video."],
+    153: ["This video won't play here", "Try closing the page and opening the link again."]
+  };
   function playYouTube(){
     ratio = p.vert ? 16/9 : 9/16;
     layout();
@@ -158,7 +172,7 @@
               (start && p.id ? "&start=" + start : "");
     var f = document.createElement("iframe");
     f.id = "yt";
-    f.title = "فيديو يوتيوب";
+    f.title = L("فيديو يوتيوب", "YouTube video");
     f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
     f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     f.src = src;
@@ -185,15 +199,15 @@
           onStateChange: function(e){
             if(e.data === 0){                       // انتهى
               if(list && !isLastInList()) return;   // لسه فيه فيديو بعده في القايمة
-              showCover("خلص الفيديو 👏", "", "شوفه تاني ↻", restart);
+              showCover(L("خلص الفيديو 👏", "All done 👏"), "", L("شوفه تاني ↻", "Watch again ↻"), restart);
             } else if(e.data === 2){                // متوقف
-              showCover("الفيديو واقف", "", "كمّل ▶", function(){ player.playVideo(); });
+              showCover(L("الفيديو واقف", "Paused"), "", L("كمّل ▶", "Play ▶"), function(){ player.playVideo(); });
             } else if(e.data === 1){
               hideCover();
             }
           },
           onError: function(e){
-            var m = YT_ERRORS[e.data] || ["الفيديو ده مش متاح دلوقتي", "جرّب تاني بعد شوية."];
+            var m = YT_ERRORS[e.data] || [L("الفيديو ده مش متاح دلوقتي", "This video isn't available right now"), L("جرّب تاني بعد شوية.", "Try again in a little while.")];
             if(list && (e.data === 100 || e.data === 101 || e.data === 150)){
               /* فيديو واحد في القايمة ممنوع: نعدّيه للي بعده */
               try { if(!isLastInList()){ player.nextVideo(); return; } } catch(err){}
@@ -234,7 +248,7 @@
     var done = false, corrected = false;
     var timer = setTimeout(function(){
       if(done) return;
-      fail("الفيديو ده مش متاح", "ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.");
+      fail(L("الفيديو ده مش متاح", "This video isn't available"), L("ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.", "It may not be public, its owner may have removed it, or the internet is slow."));
     }, 15000);
 
     /* المقاس اللي فيسبوك حطه للإطار (حتى لو إحنا مكبّرينه) بيقول شكل الفيديو الحقيقي */
@@ -269,10 +283,10 @@
         tell("ready");
         player.subscribe("startedPlaying", hideCover);
         player.subscribe("finishedPlaying", function(){
-          showCover("خلص الفيديو 👏", "", "شوفه تاني ↻", function(){ player.seek(0); player.play(); });
+          showCover(L("خلص الفيديو 👏", "All done 👏"), "", L("شوفه تاني ↻", "Watch again ↻"), function(){ player.seek(0); player.play(); });
         });
         player.subscribe("error", function(){
-          showCover("الفيديو ده مش متاح", "ممكن يكون مش عام (Public)، أو صاحبه شاله.", "", null);
+          showCover(L("الفيديو ده مش متاح", "This video isn't available"), L("ممكن يكون مش عام (Public)، أو صاحبه شاله.", "It may not be public, or its owner removed it."), "", null);
         });
         /* فيسبوك ممكن يظبط المقاس بعد الجاهزية بشوية */
         if(!corrected){
@@ -286,7 +300,7 @@
       FB.XFBML.parse(box);
     };
     var s = document.createElement("script");
-    s.src = "https://connect.facebook.net/ar_AR/sdk.js";
+    s.src = "https://connect.facebook.net/" + L("ar_AR", "en_US") + "/sdk.js";
     s.async = true;
     s.onerror = function(){
       if(done) return;
@@ -294,13 +308,13 @@
       /* المكتبة ما اتحمّلتش: نعرض إضافة فيسبوك العادية (برضه جوه الإطار المقفول) */
       box.innerHTML = "";
       var f = document.createElement("iframe");
-      f.title = "فيديو فيسبوك";
+      f.title = L("فيديو فيسبوك", "Facebook video");
       f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
       f.setAttribute("scrolling", "no");
       f.src = "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(p.u) +
               "&width=" + Math.floor(parseFloat(box.style.width) || 500) +
               "&height=" + Math.floor(parseFloat(box.style.height) || 280) +
-              "&show_text=false&allowfullscreen=false&locale=ar_AR";
+              "&show_text=false&allowfullscreen=false&locale=" + L("ar_AR", "en_US");
       box.appendChild(f);
       addShields();
       box.appendChild(cover);
@@ -340,7 +354,7 @@
     });
     function pluginSrc(){
       return "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(p.u) +
-             "&width=" + w + "&show_text=true&locale=ar_AR";
+             "&width=" + w + "&show_text=true&locale=" + L("ar_AR", "en_US");
     }
 
     /* أي تغيير في طول المنشور نبلّغ بيه صفحة العارض */
@@ -357,7 +371,7 @@
     var timer = setTimeout(function(){
       if(done) return;
       mode = "failed";
-      fail("المنشور ده مش متاح", "ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.");
+      fail(L("المنشور ده مش متاح", "This post isn't available"), L("ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.", "It may not be public, its owner may have removed it, or the internet is slow."));
     }, 15000);
     window.fbAsyncInit = function(){
       FB.init({xfbml: false, version: "v19.0"});
@@ -365,7 +379,7 @@
       FB.XFBML.parse(box);
     };
     var s = document.createElement("script");
-    s.src = "https://connect.facebook.net/ar_AR/sdk.js";
+    s.src = "https://connect.facebook.net/" + L("ar_AR", "en_US") + "/sdk.js";
     s.async = true;
     s.onerror = function(){
       if(done) return;
@@ -374,7 +388,7 @@
       /* المكتبة ما اتحمّلتش: إضافة فيسبوك العادية بطول ثابت كبير */
       box.innerHTML = "";
       var f = document.createElement("iframe");
-      f.title = "منشور فيسبوك";
+      f.title = L("منشور فيسبوك", "Facebook post");
       f.setAttribute("scrolling", "no");
       f.style.height = "900px";
       f.src = pluginSrc();
@@ -391,7 +405,7 @@
   if(okYt) playYouTube();
   else if(okFbUrl && p.k === "video") playFacebook();
   else if(okFbUrl && p.k === "post") playFbPost();
-  else { ratio = 9/16; layout(); fail("الرابط ده مش سليم", "اطلب من بابا أو ماما يبعتوه تاني."); }
+  else { ratio = 9/16; layout(); fail(L("الرابط ده مش سليم", "This link isn't valid"), L("اطلب من بابا أو ماما يبعتوه تاني.", "Ask Mom or Dad to send it again.")); }
 })();
 </script>
 </body>

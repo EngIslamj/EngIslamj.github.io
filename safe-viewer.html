@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>العارض الآمن للأطفال</title>
+<title data-en="Safe Viewer for Kids">العارض الآمن للأطفال</title>
+<script src="assets/i18n.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -112,7 +113,7 @@
   .btn.share-big{margin-top:0;font-size:20px;padding:16px;background:linear-gradient(135deg,#0b5a54,#0f766e);box-shadow:0 8px 20px rgba(15,118,110,.30)}
   .install-manual{margin-top:10px;background:#f7faf9;border:1px solid #d7e6e3;border-radius:12px;
     padding:10px 14px;font-size:14px;color:var(--ink)}
-  .install-manual ol{margin:6px 22px 6px 0}
+  .install-manual ol{margin-block:6px;margin-inline:22px 0}
   .install-manual li{margin-bottom:4px}
   .install-note,.install-done{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
   .install-done{color:var(--teal-dark);font-weight:700;margin-top:16px}
@@ -161,7 +162,7 @@
     35%{box-shadow:0 0 0 10px rgba(15,118,110,.18);transform:scale(1)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
   .making{margin-top:14px;text-align:center;color:var(--teal-dark);font-weight:700;font-size:15px}
   .making[hidden]{display:none}
-  .making .spin{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-left:6px;border:3px solid #cfe5e2;
+  .making .spin{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;border:3px solid #cfe5e2;
     border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){.result.fresh{animation:none}.making .spin{animation:none}}
@@ -195,7 +196,7 @@
   .orn-div-sep{margin:24px auto 10px}
   .hint-list{list-style:none;margin:10px 0 0;display:grid;gap:4px}
   .hint-list li{font-size:13px;color:var(--muted);line-height:1.7}
-  .hint-list b{display:inline-block;min-width:66px;margin-left:6px;font-size:12px;font-weight:700;text-align:center;
+  .hint-list b{display:inline-block;min-width:66px;margin-inline-end:6px;font-size:12px;font-weight:700;text-align:center;
     border-radius:999px;padding:0 8px;background:#f2efe9;color:#5b524b}
   .hint-list b.yt{background:#fdecec;color:#b42318}
   .hint-list b.fb{background:#e8f0fe;color:#1d4ed8}
@@ -212,7 +213,7 @@
     font-size:14px;
     color:var(--teal-dark);
   }
-  details ul{margin:10px 22px 0 0;font-size:14px;color:var(--muted)}
+  details ul{margin-block:10px 0;margin-inline:22px 0;font-size:14px;color:var(--muted)}
   details li{margin-bottom:6px}
 
   /* ===== وضع العرض ===== */
@@ -375,44 +376,49 @@
   h1{font-size:30px;font-weight:700}
   .btn{font-weight:700}
 </style>
-<link rel="stylesheet" href="assets/side.css?v=3">
-<link rel="stylesheet" href="assets/orn.css?v=4">
+<link rel="stylesheet" href="assets/side.css?v=4">
+<link rel="stylesheet" href="assets/orn.css?v=7">
 </head>
 <body>
 
 <!-- ===== وضع الإنشاء: لولي الأمر ===== -->
 <div class="wrap" id="generator">
   <div class="card orn-card">
+    <button class="lang-btn" type="button" data-lang-toggle>English</button>
     <svg class="orn-top" viewBox="0 0 22 22" aria-hidden="true"><rect x="5" y="5" width="12" height="12" fill="#f6efe2" stroke="#b8863b" stroke-width="1.3"/><rect x="5" y="5" width="12" height="12" fill="#f6efe2" stroke="#b8863b" stroke-width="1.3" transform="rotate(45 11 11)"/><circle cx="11" cy="11" r="2.2" fill="#b8863b"/></svg>
     <i class="orn-corner tl" aria-hidden="true"></i><i class="orn-corner tr" aria-hidden="true"></i><i class="orn-corner bl" aria-hidden="true"></i><i class="orn-corner br" aria-hidden="true"></i>
-    <div class="orn-logo">
-      <svg class="orn-shamsa" viewBox="0 0 48 48" aria-hidden="true">
-        <g class="fl" fill="rgba(184,134,59,.10)"><path d="M9.5 9.5H38.5V38.5H9.5Z"/><path d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/></g>
-        <g fill="none" stroke="#b8863b" stroke-linejoin="round">
-          <path class="ln" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z"/>
-          <path class="ln b" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/>
-          <circle class="ring" cx="24" cy="24" r="23.4" stroke-width=".45" stroke-dasharray=".7 1.5" opacity=".85"/>
-        </g>
-        <g class="fl" fill="#b8863b"><circle cx="24" cy="3.5" r="1.1"/><circle cx="38.5" cy="9.5" r="1.1"/><circle cx="44.5" cy="24" r="1.1"/><circle cx="38.5" cy="38.5" r="1.1"/><circle cx="24" cy="44.5" r="1.1"/><circle cx="9.5" cy="38.5" r="1.1"/><circle cx="3.5" cy="24" r="1.1"/><circle cx="9.5" cy="9.5" r="1.1"/></g>
-      </svg>
-      <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
+    <div class="orn-head">
+      <div class="orn-cal r" aria-hidden="true"><span>فَاعْمَلْ</span><span>لِرَبِّكَ</span></div>
+  <div class="orn-logo">
+        <svg class="orn-shamsa" viewBox="0 0 48 48" aria-hidden="true">
+          <g class="fl" fill="rgba(184,134,59,.10)"><path d="M9.5 9.5H38.5V38.5H9.5Z"/><path d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/></g>
+          <g fill="none" stroke="#b8863b" stroke-linejoin="round">
+            <path class="ln" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z"/>
+            <path class="ln b" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/>
+            <circle class="ring" cx="24" cy="24" r="23.4" stroke-width=".45" stroke-dasharray=".7 1.5" opacity=".85"/>
+          </g>
+          <g class="fl" fill="#b8863b"><circle cx="24" cy="3.5" r="1.1"/><circle cx="38.5" cy="9.5" r="1.1"/><circle cx="44.5" cy="24" r="1.1"/><circle cx="38.5" cy="38.5" r="1.1"/><circle cx="24" cy="44.5" r="1.1"/><circle cx="9.5" cy="38.5" r="1.1"/><circle cx="3.5" cy="24" r="1.1"/><circle cx="9.5" cy="9.5" r="1.1"/></g>
+        </svg>
+        <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
+      </div>
+      <div class="orn-cal l" aria-hidden="true"><span>إِنْ أَرَدْتَ</span><span>سَعَادَةً</span></div>
     </div>
-    <h1>العارض الآمن</h1>
-    <p class="orn-tagline">اختر لأولادك ما يشاهدون<br>وأغلق عنهم ما سواه</p>
+    <h1 data-en="Safe Viewer">العارض الآمن</h1>
+    <p class="orn-tagline" data-en-html="You choose what your kids watch&lt;br&gt;and shut out everything else">اختر لأولادك ما يشاهدون<br>وأغلق عنهم ما سواه</p>
     <div class="orn-div" aria-hidden="true"><span class="ln l"></span><span class="dot"></span><svg width="18" height="18" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="#b8863b" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#b8863b"/></svg><span class="dot"></span><span class="ln r"></span></div>
-    <p class="sub">الزق رابط يوتيوب أو فيسبوك أو إنستجرام أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
+    <p class="sub" data-en="Paste a YouTube, Facebook, Instagram or X (Twitter) link and get a safe link to send your kids. It opens that content only, with no way out to the site itself.">الزق رابط يوتيوب أو فيسبوك أو إنستجرام أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
 
-    <label for="urlInput">رابط الفيديو أو المنشور</label>
+    <label for="urlInput" data-en="Video or post link">رابط الفيديو أو المنشور</label>
     <div class="input-row">
       <input class="url-input" id="urlInput" type="url" inputmode="url"
              autocomplete="off" spellcheck="false">
-      <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
+      <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة" data-en-title="Clear the old link and paste the one you copied" data-en="📋 Paste new link">📋 لصق رابط جديد</button>
     </div>
-    <ul class="hint-list" aria-label="الروابط اللي العارض بيقبلها">
-      <li><b class="yt">يوتيوب</b> فيديو أو شورت أو لايف أو قايمة تشغيل، ووقت البداية بيتحفظ</li>
-      <li><b class="fb">فيسبوك</b> فيديو أو ريلز أو منشور عام</li>
-      <li><b class="ig">إنستجرام</b> ريلز أو منشور عام</li>
-      <li><b class="tw">إكس</b> تغريدة فيها فيديو أو صور</li>
+    <ul class="hint-list" aria-label="الروابط اللي العارض بيقبلها" data-en-aria-label="Links the viewer accepts">
+      <li data-en-html="&lt;b class=&quot;yt&quot;&gt;YouTube&lt;/b&gt; video, Short, live or playlist; the start time is kept"><b class="yt">يوتيوب</b> فيديو أو شورت أو لايف أو قايمة تشغيل، ووقت البداية بيتحفظ</li>
+      <li data-en-html="&lt;b class=&quot;fb&quot;&gt;Facebook&lt;/b&gt; public video, reel or post"><b class="fb">فيسبوك</b> فيديو أو ريلز أو منشور عام</li>
+      <li data-en-html="&lt;b class=&quot;ig&quot;&gt;Instagram&lt;/b&gt; public reel or post"><b class="ig">إنستجرام</b> ريلز أو منشور عام</li>
+      <li data-en-html="&lt;b class=&quot;tw&quot;&gt;X&lt;/b&gt; a post with a video or photos"><b class="tw">إكس</b> تغريدة فيها فيديو أو صور</li>
     </ul>
 
     <p class="making" id="makeStatus" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span> بعمل الرابط الآمن...</p>
@@ -421,50 +427,50 @@
 
     <div class="result" id="resultBox">
       <div class="share-now" id="shareNow" hidden>
-        <p class="share-now-msg">✅ الرابط الآمن جاهز واتنسخ</p>
-        <button class="btn share-big" id="shareNowBtn" type="button">📤 ابعته دلوقتي</button>
+        <p class="share-now-msg" data-en="✅ Your safe link is ready and copied">✅ الرابط الآمن جاهز واتنسخ</p>
+        <button class="btn share-big" id="shareNowBtn" type="button" data-en="📤 Send it now">📤 ابعته دلوقتي</button>
       </div>
-      <button class="btn try" id="tryBtn" type="button">▶ جرّب الرابط</button>
+      <button class="btn try" id="tryBtn" type="button" data-en="▶ Try the link">▶ جرّب الرابط</button>
       <div class="link-box orn-sheen" id="safeLink"></div>
       <div class="row">
-        <button class="btn secondary" id="copyBtn" type="button">انسخ الرابط</button>
-        <button class="btn share" id="waBtn" type="button">📤 مشاركة</button>
+        <button class="btn secondary" id="copyBtn" type="button" data-en="Copy link">انسخ الرابط</button>
+        <button class="btn share" id="waBtn" type="button" data-en="📤 Share">📤 مشاركة</button>
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite"></p>
     </div>
 
     <div class="install-box" id="installBox" hidden>
-      <button class="btn secondary" id="installBtn" type="button" aria-controls="installManual">📲 ثبّت العارض كتطبيق على الموبايل</button>
+      <button class="btn secondary" id="installBtn" type="button" aria-controls="installManual" data-en="📲 Install the viewer as a phone app">📲 ثبّت العارض كتطبيق على الموبايل</button>
       <div class="install-manual" id="installManual" hidden>
-        <p>المتصفح لسه ما عرضش التثبيت لوحده، فثبّته بإيدك:</p>
+        <p data-en="Your browser hasn't offered to install it yet, so install it by hand:">المتصفح لسه ما عرضش التثبيت لوحده، فثبّته بإيدك:</p>
         <ol>
-          <li>دوس على قايمة المتصفح (⋮) اللي فوق.</li>
-          <li>اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية»، وبعدين «تثبيت».</li>
-          <li>لو ظهرلك اختيار «اختصار» (Shortcut) ما تختاروش، لأن الاختصار ما بيظهرش في قايمة المشاركة.</li>
+          <li data-en="Tap the browser menu (⋮) at the top.">دوس على قايمة المتصفح (⋮) اللي فوق.</li>
+          <li data-en="Choose “Install app” or “Add to Home screen”, then “Install”.">اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية»، وبعدين «تثبيت».</li>
+          <li data-en="If you see a “Shortcut” option, don't pick it: shortcuts don't appear in the share menu.">لو ظهرلك اختيار «اختصار» (Shortcut) ما تختاروش، لأن الاختصار ما بيظهرش في قايمة المشاركة.</li>
         </ol>
-        <p>لو كنت ضايفه قبل كده ومش ظاهر في المشاركة: امسحه من الشاشة الرئيسية، وافتح الصفحة دي تاني، وثبّته من جديد.</p>
+        <p data-en="If you added it before and it doesn't show up when sharing: remove it from the home screen, open this page again and reinstall it.">لو كنت ضايفه قبل كده ومش ظاهر في المشاركة: امسحه من الشاشة الرئيسية، وافتح الصفحة دي تاني، وثبّته من جديد.</p>
       </div>
-      <p class="install-note">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إنستجرام أو إكس: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
+      <p class="install-note" data-en="After installing, from any video on Facebook, YouTube, Instagram or X: tap “Share”, then “More” or “Share via…”, and pick “العارض الآمن” (Safe Viewer).">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إنستجرام أو إكس: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
     </div>
-    <p class="install-done" id="installDone" hidden>✅ العارض متثبّت. من أي فيديو: «مشاركة» ← «المزيد» ← «العارض الآمن».</p>
+    <p class="install-done" id="installDone" hidden data-en="✅ The viewer is installed. From any video: “Share” → “More” → “العارض الآمن” (Safe Viewer).">✅ العارض متثبّت. من أي فيديو: «مشاركة» ← «المزيد» ← «العارض الآمن».</p>
 
     <div class="orn-div orn-div-sep" aria-hidden="true"><span class="ln l"></span><span class="dot"></span><svg width="18" height="18" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="#b8863b" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#b8863b"/></svg><span class="dot"></span><span class="ln r"></span></div>
     <details>
-      <summary>إزاي الصفحة بتحمي ولادك؟</summary>
+      <summary data-en="How does this page protect your kids?">إزاي الصفحة بتحمي ولادك؟</summary>
       <ul>
-        <li>الفيديو أو المنشور بيفتح جوه إطار مغلق (sandbox): ممنوع يفتح نوافذ جديدة أو ينقل المتصفح ليوتيوب أو فيسبوك.</li>
-        <li>فيديوهات يوتيوب وفيسبوك بتشتغل في مشغّل معزول على دومين منفصل، فالمتصفح نفسه بيمنع أي حاجة جواه تفتح نافذة أو تطلّع الطفل برّه.</li>
-        <li>مفيش في الصفحة أي روابط خارجية: لا اقتراحات، لا بحث، لا صفحة رئيسية.</li>
-        <li>يوتيوب بيشتغل بنسخة الخصوصية (من غير كوكيز تتبع) ومن غير فيديوهات مقترحة من قنوات تانية.</li>
-        <li>فيسبوك بيشتغل بإضافة العرض الرسمية، والمنشور لازم يكون عام (Public) عشان يظهر.</li>
-        <li>روابط مشاركة فيسبوك المختصرة بتتحوّل للرابط الكامل تلقائيًا عن طريق سيرفر صغير خاص بالموقع، وما بيتحفظش فيه أي حاجة.</li>
-        <li>تويتر (X) بيشتغل بعرض التغريدة الرسمي من غير تتبّع، وأي رابط جوه التغريدة مقفول.</li>
-        <li>مفيش تسجيل دخول، والموقع ما بيحفظش أي روابط ولا بيانات.</li>
-        <li>ملء الشاشة بيكبّر الفيديو جوه العارض نفسه، فالغطاء والقفل بيفضلوا شغالين.</li>
+        <li data-en="The video or post opens inside a sealed frame (sandbox): it can&#x27;t open new windows or send the browser to YouTube or Facebook.">الفيديو أو المنشور بيفتح جوه إطار مغلق (sandbox): ممنوع يفتح نوافذ جديدة أو ينقل المتصفح ليوتيوب أو فيسبوك.</li>
+        <li data-en="YouTube and Facebook videos play in an isolated player on a separate domain, so the browser itself stops anything inside from opening a window or taking your child out.">فيديوهات يوتيوب وفيسبوك بتشتغل في مشغّل معزول على دومين منفصل، فالمتصفح نفسه بيمنع أي حاجة جواه تفتح نافذة أو تطلّع الطفل برّه.</li>
+        <li data-en="There are no outside links on the page: no suggestions, no search, no home page.">مفيش في الصفحة أي روابط خارجية: لا اقتراحات، لا بحث، لا صفحة رئيسية.</li>
+        <li data-en="YouTube plays in privacy mode (no tracking cookies) and without suggested videos from other channels.">يوتيوب بيشتغل بنسخة الخصوصية (من غير كوكيز تتبع) ومن غير فيديوهات مقترحة من قنوات تانية.</li>
+        <li data-en="Facebook plays through its official embed, and the post must be Public to show.">فيسبوك بيشتغل بإضافة العرض الرسمية، والمنشور لازم يكون عام (Public) عشان يظهر.</li>
+        <li data-en="Short Facebook share links are expanded automatically by a small server of our own, which stores nothing.">روابط مشاركة فيسبوك المختصرة بتتحوّل للرابط الكامل تلقائيًا عن طريق سيرفر صغير خاص بالموقع، وما بيتحفظش فيه أي حاجة.</li>
+        <li data-en="X (Twitter) uses the official post embed without tracking, and every link inside the post is locked.">تويتر (X) بيشتغل بعرض التغريدة الرسمي من غير تتبّع، وأي رابط جوه التغريدة مقفول.</li>
+        <li data-en="There&#x27;s no sign-in, and the site doesn&#x27;t store any links or data.">مفيش تسجيل دخول، والموقع ما بيحفظش أي روابط ولا بيانات.</li>
+        <li data-en="Full screen enlarges the video inside the viewer itself, so the cover and the lock keep working.">ملء الشاشة بيكبّر الفيديو جوه العارض نفسه، فالغطاء والقفل بيفضلوا شغالين.</li>
       </ul>
     </details>
-    <a class="tips-link" href="parents.html">🛡️ حماية زيادة لأجهزة ولادك: التحكم في الوقت ومنع الإعلانات ←</a>
-    <p class="trust">🔒 مجاني ومن غير تسجيل، والرابط الآمن بيتعمل على جهازك وما بنحفظوش.</p>
+    <a class="tips-link" href="parents.html" data-en="🛡️ Extra protection for your kids' devices: screen time and ad blocking →">🛡️ حماية زيادة لأجهزة ولادك: التحكم في الوقت ومنع الإعلانات ←</a>
+    <p class="trust" data-en="🔒 Free, no sign-up. The safe link is made on your device and we never store it.">🔒 مجاني ومن غير تسجيل، والرابط الآمن بيتعمل على جهازك وما بنحفظوش.</p>
   </div>
 </div>
 
@@ -472,17 +478,19 @@
 <div class="viewer" id="viewer">
   <div class="v-header">
     <img class="lock" src="assets/icon.svg" alt="" width="22" height="22">
-    <span class="v-title">عارض آمن - اختيار بابا أو ماما</span>
-    <button class="fs-btn" id="fsBtn" type="button" hidden>⛶ ملء الشاشة</button>
+    <span class="v-title" data-en="Safe Viewer - picked by Mom or Dad">عارض آمن - اختيار بابا أو ماما</span>
+    <button class="fs-btn" id="fsBtn" type="button" hidden data-en="⛶ Full screen">⛶ ملء الشاشة</button>
   </div>
   <div class="orn-rule" aria-hidden="true"></div>
   <div class="v-main" id="viewerMain"></div>
-  <div class="v-note">الصفحة دي بتعرض المحتوى ده بس، ومفيش طريقة تخرج منها للموقع الأصلي.</div>
+  <div class="v-note" data-en="This page shows this content only, and there's no way out to the original site.">الصفحة دي بتعرض المحتوى ده بس، ومفيش طريقة تخرج منها للموقع الأصلي.</div>
 </div>
 
 <script>
 (function(){
   "use strict";
+  if(window.SVI18N) SVI18N.apply();   // الترجمة قبل ما السكربت يقرا أي نص من الصفحة
+  var L = window.L || function(ar){ return ar; };
 
   /* ---------- ترميز الرابط الآمن ---------- */
   function encodePayload(p){
@@ -627,6 +635,11 @@
   /* بيرجّع نسخة نضيفة من بيانات الرابط الآمن، أو null لو فيها أي حاجة غلط */
   function cleanPayload(p){
     if(!p || typeof p !== "object" || p.v !== 1) return null;
+    var c0 = cleanPayloadCore(p);
+    if(c0 && p.l === "en") c0.l = "en";
+    return c0;
+  }
+  function cleanPayloadCore(p){
     if(p.s === "yt"){
       var id = validYtId(p.id) ? p.id : null, list = validList(p.list) ? p.list : null;
       if(!id && !list) return null;
@@ -677,6 +690,22 @@
     "fb-share-fail": "ما قدرتش أحوّل رابط المشاركة المختصر ده تلقائيًا. افتحه في المتصفح، واستنى الصفحة تفتح، وبعدين انسخ الرابط الكامل من شريط العنوان (هتلاقي فيه reel أو videos أو posts) والزقه هنا.",
     "fb-share": "ده رابط مشاركة مختصر، وفيسبوك ما بيعرضوش. افتحه في المتصفح، واستنى الصفحة تفتح، وبعدين انسخ الرابط الكامل من شريط العنوان (هتلاقي فيه reel أو videos أو posts) والزقه هنا."
   };
+  var MESSAGES_EN = {
+    "empty":    "Paste a link first.",
+    "bad":      "I can't read this link. Make sure it's complete and correct.",
+    "host":     "This link isn't from YouTube, Facebook, X (Twitter) or Instagram. The page only accepts these four.",
+    "ig-share": "This is a short Instagram share link. Open it in the browser, copy the full link that has /p/ or /reel/ in it, and paste it here.",
+    "ig-nopost":"This is an Instagram link, but not a post or reel. Send a link to a public post or reel (not a profile page).",
+    "yt-noid":  "This is a YouTube link, but it doesn't point to a video. Send a link to a video, Short, live stream or playlist.",
+    "yt-mix":   "This is a YouTube “Mix”: it keeps playing videos you didn't choose. Send a video link, or a playlist you made yourself.",
+    "fb-nopost":"This is a Facebook link, but not a clear post. Send a link to a public post or video (not a page or profile).",
+    "ext-feed": "The extension couldn't find a clear video or post on this page. Right-click the video itself or the post's time and choose “🛡️ Make a safe link”, or open the video on its own first and then click the extension button.",
+    "tw-short": "This is a short link (t.co). Open it, copy the full post link with /status/ in it, and paste it here.",
+    "tw-notweet":"This is an X (Twitter) link, but not a post. Send a post link with /status/ in it (Share → Copy link).",
+    "fb-share-fail": "I couldn't expand this short share link automatically. Open it in the browser, wait for the page to load, then copy the full link from the address bar (it has reel, videos or posts in it) and paste it here.",
+    "fb-share": "This is a short share link, and Facebook won't embed it. Open it in the browser, wait for the page to load, then copy the full link from the address bar (it has reel, videos or posts in it) and paste it here."
+  };
+  if(window.SV_LANG === "en") MESSAGES = MESSAGES_EN;
 
   /* ---------- عناصر ---------- */
   var generator  = document.getElementById("generator");
@@ -698,7 +727,7 @@
   function setMaking(on, text){
     making = on;
     makeStatus.hidden = !on;
-    if(on) makeStatus.lastChild.textContent = " " + (text || "بعمل الرابط الآمن...");
+    if(on) makeStatus.lastChild.textContent = " " + (text || L("بعمل الرابط الآمن...", "Making the safe link..."));
   }
   var BASE_TITLE = document.title;
   var makeSeq = 0;   // بيلغي نتيجة تحويل قديمة لو ولي الأمر غيّر الرابط أو داس جديد
@@ -737,7 +766,7 @@
     var seq = ++makeSeq;
     if(payload.err === "fb-share"){
       resultBox.style.display = "none";
-      setMaking(true, "بحوّل الرابط المختصر...");
+      setMaking(true, L("بحوّل الرابط المختصر...", "Expanding the short link..."));
       resolveShare(raw).then(function(full){
         if(seq !== makeSeq) return;
         setMaking(false);
@@ -752,6 +781,8 @@
 
   function finishSafeLink(payload){
     if(payload.err){ showError(payload.err); return; }
+    /* ولي أمر بيستخدم الإنجليزي: صفحة الطفل تطلع بالإنجليزي كمان */
+    if(window.SV_LANG === "en") payload.l = "en"; else delete payload.l;
     var enc;
     try { enc = encodePayload(payload); } catch(e){ showError("bad"); return; }
     currentSafeLink = baseUrl() + "#" + enc;
@@ -766,10 +797,10 @@
     if(sharedFlow){
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(currentSafeLink).catch(function(){
-          document.querySelector(".share-now-msg").textContent = "✅ الرابط الآمن جاهز";
+          document.querySelector(".share-now-msg").textContent = L("✅ الرابط الآمن جاهز", "✅ Your safe link is ready");
         });
       } else {
-        document.querySelector(".share-now-msg").textContent = "✅ الرابط الآمن جاهز";
+        document.querySelector(".share-now-msg").textContent = L("✅ الرابط الآمن جاهز", "✅ Your safe link is ready");
       }
       try { sn.scrollIntoView({behavior: "smooth", block: "center"}); } catch(e){ sn.scrollIntoView(); }
       document.getElementById("shareNowBtn").focus({preventScroll: true});
@@ -780,7 +811,7 @@
   var copiedTimer = null;
   function copyLink(){
     var done = function(){
-      copiedMsg.textContent = "تم النسخ ✅";
+      copiedMsg.textContent = L("تم النسخ ✅", "Copied ✅");
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(function(){ copiedMsg.textContent = ""; }, 2500);
     };
@@ -843,7 +874,7 @@
   function shareSafeLink(){
     /* قايمة المشاركة بتاعة الموبايل (واتساب، تليجرام، رسايل...)؛ ولو مش متاحة نفتح واتساب */
     if(navigator.share){
-      navigator.share({title: "العارض الآمن", text: "اتفرج على ده في العارض الآمن:", url: currentSafeLink})
+      navigator.share({title: L("العارض الآمن", "Safe Viewer"), text: L("اتفرج على ده في العارض الآمن:", "Watch this in Safe Viewer:"), url: currentSafeLink})
         .catch(function(){});
     } else {
       openTab("https://wa.me/?text=" + encodeURIComponent(currentSafeLink));
@@ -904,7 +935,7 @@
   function renderIsolated(payload){
     if(payload.s === "fb" && payload.k === "post"){
       /* منشور: عرض الصفحة، وطوله بييجي من المشغّل على قد المنشور */
-      var doc = makeFrame("doc iso", "منشور فيسبوك", "allow-scripts allow-same-origin allow-presentation");
+      var doc = makeFrame("doc iso", L("منشور فيسبوك", "Facebook post"), "allow-scripts allow-same-origin allow-presentation");
       viewerMain.classList.add("doc-mode");
       isoFrame = doc.frame; isoBooted = false; isoDocWrap = doc.wrap;
       doc.wrap.style.height = "560px";
@@ -916,7 +947,7 @@
     }
     var vertical = payload.s === "yt" ? !!payload.vert : /\/reel\//.test(payload.u);
     var iso = makeFrame("media iso" + (vertical ? " vert" : ""),
-                        payload.s === "yt" ? "فيديو يوتيوب" : "فيديو فيسبوك",
+                        payload.s === "yt" ? L("فيديو يوتيوب", "YouTube video") : L("فيديو فيسبوك", "Facebook video"),
                         "allow-scripts allow-same-origin allow-presentation");
     isoFrame = iso.frame; isoBooted = false;
     var ratio = vertical ? 16/9 : 9/16;
@@ -1025,24 +1056,24 @@
 
     if(payload.s === "yt" || payload.s === "fb"){
       renderIsolated(payload);
-      document.title = payload.k === "post" ? "منشور آمن - العارض الآمن" : "فيديو آمن - العارض الآمن";
+      document.title = payload.k === "post" ? L("منشور آمن - العارض الآمن", "Safe post - Safe Viewer") : L("فيديو آمن - العارض الآمن", "Safe video - Safe Viewer");
 
     } else if(payload.s === "tw"){
-      var tw = makeFrame("doc", "تغريدة", "allow-scripts allow-same-origin allow-presentation");
+      var tw = makeFrame("doc", L("تغريدة", "Post on X"), "allow-scripts allow-same-origin allow-presentation");
       viewerMain.classList.add("doc-mode");
       twFrame = tw.frame;
       tw.wrap.style.height = "520px";
       tw.frame.src = "https://platform.twitter.com/embed/Tweet.html?id=" + payload.id +
-                     "&dnt=true&hideThread=true&theme=light&lang=ar";
+                     "&dnt=true&hideThread=true&theme=light&lang=" + L("ar", "en");
       layoutFn = function(){
         tw.wrap.style.width = Math.floor(Math.min(avail().w, 550)) + "px";
       };
       layoutFn();
-      document.title = "تغريدة آمنة - العارض الآمن";
+      document.title = L("تغريدة آمنة - العارض الآمن", "Safe post - Safe Viewer");
 
     } else if(payload.s === "ig"){
       /* إنستجرام: العرض الرسمي بالكلام (captioned)، وجوه إطار مقفول؛ أي رابط جواه ما بيفتحش */
-      var ig = makeFrame("doc", "منشور إنستجرام", "allow-scripts allow-same-origin allow-presentation");
+      var ig = makeFrame("doc", L("منشور إنستجرام", "Instagram post"), "allow-scripts allow-same-origin allow-presentation");
       viewerMain.classList.add("doc-mode");
       igFrame = ig.frame;
       ig.wrap.style.height = "640px";
@@ -1052,7 +1083,7 @@
         ig.wrap.style.width = Math.floor(Math.min(avail().w, 540)) + "px";
       };
       layoutFn();
-      document.title = (payload.k === "reel" ? "ريلز" : "منشور") + " آمن - العارض الآمن";
+      document.title = L((payload.k === "reel" ? "ريلز" : "منشور") + " آمن - العارض الآمن", "Safe " + (payload.k === "reel" ? "reel" : "post") + " - Safe Viewer");
 
     } else {
       showGenerator();
@@ -1062,14 +1093,14 @@
 
   /* منشور فيسبوك بالطريقة الداخلية (احتياطي): طول كبير ثابت عشان الكلام ما يتقصش */
   function renderLegacyPost(payload){
-    var fb = makeFrame("doc", "منشور فيسبوك", "allow-scripts allow-same-origin");
+    var fb = makeFrame("doc", L("منشور فيسبوك", "Facebook post"), "allow-scripts allow-same-origin");
     fb.frame.setAttribute("scrolling", "no");
     viewerMain.classList.add("doc-mode");
     var w = Math.floor(Math.min(avail().w, 750));
     fb.wrap.style.width = w + "px";
     fb.wrap.style.height = "1000px";
     fb.frame.src = "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(payload.u) +
-                   "&width=" + w + "&show_text=true&locale=ar_AR";
+                   "&width=" + w + "&show_text=true&locale=" + L("ar_AR", "en_US");
   }
 
   /* الطريقة الداخلية (احتياطي لو المشغّل المعزول ما اشتغلش) */
@@ -1083,7 +1114,7 @@
   }
   function renderLegacy(payload){
     if(payload.s === "yt"){
-      var yt = makeFrame("media", "فيديو يوتيوب", "allow-scripts allow-same-origin allow-presentation");
+      var yt = makeFrame("media", L("فيديو يوتيوب", "YouTube video"), "allow-scripts allow-same-origin allow-presentation");
       yt.frame.id = "ytFrame";
       yt.frame.src = ytSrc(payload);
       var ytRatio = payload.vert ? 16/9 : 9/16;   // الشورتس طولي
@@ -1133,8 +1164,8 @@
   function ensureExitBtn(w){
     if(w.querySelector(".fs-exit")) return;
     var b = document.createElement("button");
-    b.type = "button"; b.className = "fs-exit"; b.textContent = "✕ خروج";
-    b.setAttribute("aria-label", "خروج من ملء الشاشة");
+    b.type = "button"; b.className = "fs-exit"; b.textContent = L("✕ خروج", "✕ Exit");
+    b.setAttribute("aria-label", L("خروج من ملء الشاشة", "Exit full screen"));
     b.addEventListener("click", exitFs);
     w.appendChild(b);
   }
@@ -1210,8 +1241,8 @@
     return {
       show: function(isEnd){
         ended = isEnd;
-        msg.textContent = isEnd ? "خلص الفيديو 👏" : "الفيديو واقف";
-        btn.textContent = isEnd ? "شوفه تاني ↻" : "كمّل ▶";
+        msg.textContent = isEnd ? L("خلص الفيديو 👏", "All done 👏") : L("الفيديو واقف", "Paused");
+        btn.textContent = isEnd ? L("شوفه تاني ↻", "Watch again ↻") : L("كمّل ▶", "Play ▶");
         btn.hidden = false;
         cover.classList.add("show");
       },
@@ -1232,6 +1263,13 @@
     100: "الفيديو ده اتشال أو بقى خاص.",
     101: "صاحب الفيديو مانع عرضه برّه يوتيوب، فمش هينفع يتعرض هنا.",
     150: "صاحب الفيديو مانع عرضه برّه يوتيوب، فمش هينفع يتعرض هنا."
+  };
+  if(window.SV_LANG === "en") YT_ERR_TEXT = {
+    2: "Something is wrong with this link. Ask Mom or Dad to send it again.",
+    5: "This video doesn't play on this device.",
+    100: "This video was removed or made private.",
+    101: "The owner doesn't allow this video to play outside YouTube, so it can't play here.",
+    150: "The owner doesn't allow this video to play outside YouTube, so it can't play here."
   };
   var YT_EMBED_ORIGIN = "https://www.youtube-nocookie.com";
   function setupCover(wrap, frame, payload){
@@ -1274,7 +1312,7 @@
       } else if(d.event === "onError"){
         var c = Number(info);
         if(list && c !== 2 && c !== 5 && !lastInList()){ cmd("nextVideo"); return; }
-        cover.error(YT_ERR_TEXT[c] || "الفيديو ده مش متاح دلوقتي.");
+        cover.error(YT_ERR_TEXT[c] || L("الفيديو ده مش متاح دلوقتي.", "This video isn't available right now."));
       }
     }
     /* لحد ما المشغّل يرد، بنبعتله «إحنا سامعين» كل ربع ثانية (لمدة 15 ثانية بالكتير) */
@@ -1292,7 +1330,7 @@
 
   /* فيسبوك فيديو (احتياطي): إضافة الفيديو الرسمية جوه إطار مقفول، من غير مكتبة فيسبوك في صفحتنا */
   function renderFbVideo(url, vertical){
-    var fb = makeFrame("media" + (vertical ? " vert" : ""), "فيديو فيسبوك", "allow-scripts allow-same-origin");
+    var fb = makeFrame("media" + (vertical ? " vert" : ""), L("فيديو فيسبوك", "Facebook video"), "allow-scripts allow-same-origin");
     fb.frame.setAttribute("scrolling", "no");
     var fw = 0;
     layoutFn = function(){
@@ -1302,7 +1340,7 @@
       if(!fw){
         fw = d.w;
         fb.frame.src = "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) +
-                       "&width=" + d.w + "&height=" + d.h + "&show_text=false&allowfullscreen=false&locale=ar_AR";
+                       "&width=" + d.w + "&height=" + d.h + "&show_text=false&allowfullscreen=false&locale=" + L("ar_AR", "en_US");
       }
     };
     layoutFn();
@@ -1328,12 +1366,12 @@
     card.className = "bad-link";
     card.setAttribute("role", "alert");
     var ic = document.createElement("div"); ic.className = "bad-ic"; ic.textContent = "🔗";
-    var h = document.createElement("h2"); h.textContent = "الرابط ده مش سليم";
+    var h = document.createElement("h2"); h.textContent = L("الرابط ده مش سليم", "This link isn't valid");
     var t = document.createElement("p");
-    t.textContent = "ممكن يكون اتقص أو اتغيّر وهو بيتبعت. اطلب من بابا أو ماما يبعتوه تاني.";
+    t.textContent = L("ممكن يكون اتقص أو اتغيّر وهو بيتبعت. اطلب من بابا أو ماما يبعتوه تاني.", "It may have been cut or changed while being sent. Ask Mom or Dad to send it again.");
     card.appendChild(ic); card.appendChild(h); card.appendChild(t);
     viewerMain.appendChild(card);
-    document.title = "رابط مش سليم - العارض الآمن";
+    document.title = L("رابط مش سليم - العارض الآمن", "Invalid link - Safe Viewer");
   }
 
   function route(){
@@ -1431,6 +1469,6 @@
 <noscript>
   <p style="text-align:center;padding:40px 20px">الصفحة دي محتاجة JavaScript عشان تشتغل.</p>
 </noscript>
-<script src="assets/side.js?v=3" defer></script>
+<script src="assets/side.js?v=4" defer></script>
 </body>
 </html>

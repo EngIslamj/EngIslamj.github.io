@@ -43,13 +43,13 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: "safe-link",
-      title: "🛡️ اعمل رابط آمن للرابط ده",
+      title: chrome.i18n.getMessage("menuLink"),
       contexts: ["link"],
       targetUrlPatterns: SUPPORTED
     });
     chrome.contextMenus.create({
       id: "safe-page",
-      title: "🛡️ اعمل رابط آمن للفيديو أو المنشور ده",
+      title: chrome.i18n.getMessage("menuPage"),
       contexts: ["page", "video", "image", "frame"],
       documentUrlPatterns: SUPPORTED
     });

@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>إضافة العارض الآمن لكروم</title>
+<title data-en="Safe Viewer Chrome extension">إضافة العارض الآمن لكروم</title>
+<script src="assets/i18n.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,8 +27,8 @@
   .sub{text-align:center;color:var(--muted);font-size:15px;margin-bottom:18px}
   h2{font-family:"Reem Kufi Fun","Readex Pro",sans-serif;font-size:19px;margin:22px 0 10px;color:var(--teal-dark)}
   ol.steps{list-style:none;counter-reset:s}
-  ol.steps li{counter-increment:s;position:relative;padding:12px 52px 12px 12px;margin-bottom:10px;background:#f7faf9;border:1px solid #dde9e7;border-radius:14px;font-size:15px}
-  ol.steps li::before{content:counter(s);position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;
+  ol.steps li{counter-increment:s;position:relative;padding-block:12px;padding-inline:52px 12px;margin-bottom:10px;background:#f7faf9;border:1px solid #dde9e7;border-radius:14px;font-size:15px}
+  ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:12px;top:12px;width:28px;height:28px;border-radius:50%;
     background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
   code,.mono{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#eef4f3;border-radius:6px;padding:0 6px;line-height:1.8}
   .copybox{display:flex;gap:8px;margin:8px 0}
@@ -36,15 +37,16 @@
   .btn.big{display:block;width:100%;font-size:18px;padding:14px;margin:10px 0}
   .note{font-size:14px;color:var(--muted);margin-top:14px;background:#fff8ec;border:1px solid #f1e2c4;border-radius:12px;padding:10px 12px}
   .en{color:var(--muted);font-size:13px}
+  .nav-end{display:flex;align-items:center;gap:8px}
 </style>
-<link rel="stylesheet" href="assets/side.css?v=3">
-<link rel="stylesheet" href="assets/orn.css?v=4">
+<link rel="stylesheet" href="assets/side.css?v=4">
+<link rel="stylesheet" href="assets/orn.css?v=7">
 </head>
 <body>
 <nav class="site-nav" aria-label="قائمة الموقع">
   <div class="nav-inner">
-    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28"> العارض الآمن</a>
-    <a class="back" href="safe-viewer.html">افتح العارض</a>
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28"> <span data-en="Safe Viewer">العارض الآمن</span></a>
+    <div class="nav-end"><button class="nav-lang" type="button" data-lang-toggle>English</button><a class="back" href="safe-viewer.html" data-en="Open viewer">افتح العارض</a></div>
   </div>
 </nav>
 <main><div class="card orn-card">
@@ -62,37 +64,37 @@
       </svg>
       <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
     </div>
-  <h1>إضافة «العارض الآمن» لكروم على الكمبيوتر</h1>
+  <h1 data-en="Safe Viewer extension for Chrome on your computer">إضافة «العارض الآمن» لكروم على الكمبيوتر</h1>
   <div class="orn-div" aria-hidden="true"><span class="ln l"></span><span class="dot"></span><svg width="18" height="18" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="#b8863b" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#b8863b"/></svg><span class="dot"></span><span class="ln r"></span></div>
-  <p class="sub">زرار صغير في كروم: وإنت فاتح فيديو يوتيوب أو فيسبوك أو إنستجرام أو إكس دوس عليه، أو كليك يمين على أي رابط فيديو، والرابط الآمن يطلع جاهز.</p>
+  <p class="sub" data-en="A small button in Chrome: click it while a YouTube, Facebook, Instagram or X video is open, or right-click any video link, and the safe link is ready.">زرار صغير في كروم: وإنت فاتح فيديو يوتيوب أو فيسبوك أو إنستجرام أو إكس دوس عليه، أو كليك يمين على أي رابط فيديو، والرابط الآمن يطلع جاهز.</p>
 
-  <a class="btn big" href="assets/safe-viewer-chrome.zip" download>⬇️ نزّل الإضافة</a>
+  <a class="btn big" href="assets/safe-viewer-chrome.zip" download data-en="⬇️ Download the extension">⬇️ نزّل الإضافة</a>
 
-  <h2>ركّبها (مرة واحدة)</h2>
+  <h2 data-en="Install it (once)">ركّبها (مرة واحدة)</h2>
   <ol class="steps">
-    <li>فك ضغط الملف اللي نزل <span class="mono">safe-viewer-chrome.zip</span> في فولدر ثابت (ما تمسحوش بعد كده).</li>
-    <li>انسخ العنوان ده والزقه في شريط العنوان في كروم:
-      <div class="copybox"><input id="ext" readonly value="chrome://extensions"><button class="btn" type="button" data-copy="ext">انسخ</button></div>
+    <li data-en-html="Unzip the downloaded file &lt;span class=&quot;mono&quot;&gt;safe-viewer-chrome.zip&lt;/span&gt; into a folder you&#x27;ll keep (don&#x27;t delete it later).">فك ضغط الملف اللي نزل <span class="mono">safe-viewer-chrome.zip</span> في فولدر ثابت (ما تمسحوش بعد كده).</li>
+    <li><span data-en="Copy this address and paste it into Chrome's address bar:">انسخ العنوان ده والزقه في شريط العنوان في كروم:</span>
+      <div class="copybox"><input id="ext" readonly value="chrome://extensions"><button class="btn" type="button" data-copy="ext" data-en="Copy">انسخ</button></div>
     </li>
-    <li>شغّل <b>وضع المطوّر</b> <span class="en">(Developer mode)</span> من فوق على الجنب.</li>
-    <li>دوس <b>تحميل الإضافة غير المضغوطة</b> <span class="en">(Load unpacked)</span> واختار الفولدر اللي فكيته.</li>
-    <li>من زرار الإضافات 🧩 جنب شريط العنوان، ثبّت <b>العارض الآمن</b> عشان يفضل ظاهر.</li>
+    <li data-en-html="Turn on &lt;b&gt;Developer mode&lt;/b&gt; at the top corner.">شغّل <b>وضع المطوّر</b> <span class="en">(Developer mode)</span> من فوق على الجنب.</li>
+    <li data-en-html="Click &lt;b&gt;Load unpacked&lt;/b&gt; and choose the folder you unzipped.">دوس <b>تحميل الإضافة غير المضغوطة</b> <span class="en">(Load unpacked)</span> واختار الفولدر اللي فكيته.</li>
+    <li data-en-html="From the extensions button 🧩 next to the address bar, pin &lt;b&gt;Safe Viewer&lt;/b&gt; so it stays visible.">من زرار الإضافات 🧩 جنب شريط العنوان، ثبّت <b>العارض الآمن</b> عشان يفضل ظاهر.</li>
   </ol>
 
-  <h2>استخدمها</h2>
+  <h2 data-en="Use it">استخدمها</h2>
   <ol class="steps">
-    <li>وإنت بتتفرج على فيديو أو منشور (حتى في الصفحة الرئيسية لفيسبوك): دوس على أيقونة <b>العارض الآمن</b> في شريط الإضافات، وهي بتاخد المنشور الظاهر قدامك.</li>
-    <li>أو اعمل كليك يمين على الفيديو نفسه واختار <b>🛡️ اعمل رابط آمن للفيديو أو المنشور ده</b>، أو على أي رابط فيديو واختار <b>🛡️ اعمل رابط آمن للرابط ده</b>.</li>
-    <li>العارض هيفتح في تاب جديد والرابط الآمن جاهز تنسخه أو تشاركه.</li>
+    <li data-en-html="While watching a video or post (even on the Facebook home feed), click the &lt;b&gt;Safe Viewer&lt;/b&gt; icon in the extensions bar; it takes the post in front of you.">وإنت بتتفرج على فيديو أو منشور (حتى في الصفحة الرئيسية لفيسبوك): دوس على أيقونة <b>العارض الآمن</b> في شريط الإضافات، وهي بتاخد المنشور الظاهر قدامك.</li>
+    <li data-en-html="Or right-click the video itself and choose &lt;b&gt;🛡️ Make a safe link for this video or post&lt;/b&gt;, or right-click any video link and choose &lt;b&gt;🛡️ Make a safe link for this link&lt;/b&gt;.">أو اعمل كليك يمين على الفيديو نفسه واختار <b>🛡️ اعمل رابط آمن للفيديو أو المنشور ده</b>، أو على أي رابط فيديو واختار <b>🛡️ اعمل رابط آمن للرابط ده</b>.</li>
+    <li data-en="The viewer opens in a new tab with the safe link ready to copy or share.">العارض هيفتح في تاب جديد والرابط الآمن جاهز تنسخه أو تشاركه.</li>
   </ol>
 
-  <h2>عندك نسخة قديمة؟</h2>
+  <h2 data-en="Have an older version?">عندك نسخة قديمة؟</h2>
   <ol class="steps">
-    <li>نزّل الملف تاني، وفكّه في نفس الفولدر القديم (وافق على استبدال الملفات).</li>
-    <li>افتح <span class="mono">chrome://extensions</span> ودوس زرار التحديث ↻ اللي على كارت <b>العارض الآمن</b>.</li>
+    <li data-en="Download the file again and unzip it into the same old folder (agree to replace the files).">نزّل الملف تاني، وفكّه في نفس الفولدر القديم (وافق على استبدال الملفات).</li>
+    <li data-en-html="Open &lt;span class=&quot;mono&quot;&gt;chrome://extensions&lt;/span&gt; and click the reload button ↻ on the &lt;b&gt;Safe Viewer&lt;/b&gt; card.">افتح <span class="mono">chrome://extensions</span> ودوس زرار التحديث ↻ اللي على كارت <b>العارض الآمن</b>.</li>
   </ol>
 
-  <p class="note">🔒 الإضافة ما بتحفظش أي حاجة ولا بتشتغل لوحدها: لحظة ما تدوس بس، بتاخد رابط الصفحة، ولو الصفحة مش فيديو بعينه بتدوّر فيها على رابط المنشور اللي قدامك. وبتشتغل على كروم وإيدج وبريف على الكمبيوتر. كروم على الموبايل ما بيدعمش الإضافات، وللموبايل استخدم زرار «مشاركة».</p>
+  <p class="note" data-en="🔒 The extension stores nothing and never runs on its own: only when you click, it takes the page link, and if the page isn&#x27;t one specific video it looks for the link of the post in front of you. It works in Chrome, Edge and Brave on a computer. Chrome on phones doesn&#x27;t support extensions; on a phone, use the “Share” button.">🔒 الإضافة ما بتحفظش أي حاجة ولا بتشتغل لوحدها: لحظة ما تدوس بس، بتاخد رابط الصفحة، ولو الصفحة مش فيديو بعينه بتدوّر فيها على رابط المنشور اللي قدامك. وبتشتغل على كروم وإيدج وبريف على الكمبيوتر. كروم على الموبايل ما بيدعمش الإضافات، وللموبايل استخدم زرار «مشاركة».</p>
 </div></main>
 <script>
 document.querySelectorAll("[data-copy]").forEach(function(b){
@@ -104,6 +106,6 @@ document.querySelectorAll("[data-copy]").forEach(function(b){
   });
 });
 </script>
-<script src="assets/side.js?v=3" defer></script>
+<script src="assets/side.js?v=4" defer></script>
 </body>
 </html>

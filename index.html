@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>العارض الآمن للأطفال</title>
+<title data-en="Safe Viewer for Kids">العارض الآمن للأطفال</title>
+<script src="assets/i18n.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <meta name="theme-color" content="#0f766e">
-<meta name="description" content="اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو إنستجرام أو تويتر يفتح لأطفالك المحتوى ده بس.">
+<meta name="description" data-en-content="Make a safe link to a YouTube, Facebook, Instagram or X video that opens only that content for your kids." content="اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو إنستجرام أو تويتر يفتح لأطفالك المحتوى ده بس.">
 <style>
   :root{
     --bg:#f6f3ef;
@@ -103,9 +104,9 @@
   .how .ic{display:block;font-size:24px;line-height:1.3}
   .how b{display:block;font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif;font-size:15px;color:var(--teal-dark);margin-top:4px}
   .how small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:2px}
-  @media (max-width:420px){.how{grid-template-columns:1fr}.how li{display:grid;grid-template-columns:40px 1fr;text-align:right;align-items:center;column-gap:8px;padding:12px}
+  @media (max-width:420px){.how{grid-template-columns:1fr}.how li{display:grid;grid-template-columns:40px 1fr;text-align:start;align-items:center;column-gap:8px;padding:12px}
     .how .ic{grid-column:1;grid-row:1 / span 2;text-align:center}.how b,.how small{grid-column:2;margin:0}
-    .how li::before{top:-9px;right:auto;left:14px;transform:none}}
+    .how li::before{top:-9px;right:auto;left:auto;inset-inline-end:14px;transform:none}}
   .tips-link{display:block;margin-top:16px;font-size:14px;font-weight:700;color:var(--teal-dark);text-decoration:none}
   .tips-link:hover{text-decoration:underline}
 
@@ -113,55 +114,69 @@
     .brand{font-size:15px}
     .menu a{font-size:14px;padding:8px 10px}
   }
+  .brand{white-space:nowrap;flex:0 0 auto}
+  .menu{flex-wrap:nowrap}
+  .menu a{white-space:nowrap}
+  @media (max-width:400px){
+    .nav-inner{gap:6px;padding-inline:10px}
+    .menu{gap:2px}
+    .menu a{font-size:13px;padding:7px 8px}
+    .menu li:first-child{display:none}   /* «الرئيسية»: اللوجو بيرجّع للرئيسية برضه */
+  }
   .brand,h1,.menu a,.cta{font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif}
   h1{font-size:28px}
 </style>
-<link rel="stylesheet" href="assets/side.css?v=3">
-<link rel="stylesheet" href="assets/orn.css?v=4">
+<link rel="stylesheet" href="assets/side.css?v=4">
+<link rel="stylesheet" href="assets/orn.css?v=7">
 </head>
 <body>
 
 <nav class="site-nav" aria-label="قائمة الموقع">
   <div class="nav-inner">
-    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28"> العارض الآمن</a>
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28"> <span data-en="Safe Viewer">العارض الآمن</span></a>
     <ul class="menu">
-      <li><a href="./" aria-current="page">الرئيسية</a></li>
-      <li><a href="parents.html">نصايح للأهل</a></li>
-      <li><a class="highlight" href="safe-viewer.html">العارض الآمن</a></li>
+      <li><a href="./" aria-current="page" data-en="Home">الرئيسية</a></li>
+      <li><a href="parents.html" data-en="Parent tips">نصايح للأهل</a></li>
+      <li><a class="highlight" href="safe-viewer.html" data-en="Open viewer">العارض الآمن</a></li>
     </ul>
   </div>
 </nav>
 
 <main>
   <div class="card orn-card">
+    <button class="lang-btn" type="button" data-lang-toggle>English</button>
     <svg class="orn-top" viewBox="0 0 22 22" aria-hidden="true"><rect x="5" y="5" width="12" height="12" fill="#f6efe2" stroke="#b8863b" stroke-width="1.3"/><rect x="5" y="5" width="12" height="12" fill="#f6efe2" stroke="#b8863b" stroke-width="1.3" transform="rotate(45 11 11)"/><circle cx="11" cy="11" r="2.2" fill="#b8863b"/></svg>
     <i class="orn-corner tl" aria-hidden="true"></i><i class="orn-corner tr" aria-hidden="true"></i><i class="orn-corner bl" aria-hidden="true"></i><i class="orn-corner br" aria-hidden="true"></i>
-    <div class="orn-logo">
-      <svg class="orn-shamsa" viewBox="0 0 48 48" aria-hidden="true">
-        <g class="fl" fill="rgba(184,134,59,.10)"><path d="M9.5 9.5H38.5V38.5H9.5Z"/><path d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/></g>
-        <g fill="none" stroke="#b8863b" stroke-linejoin="round">
-          <path class="ln" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z"/>
-          <path class="ln b" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/>
-          <circle class="ring" cx="24" cy="24" r="23.4" stroke-width=".45" stroke-dasharray=".7 1.5" opacity=".85"/>
-        </g>
-        <g class="fl" fill="#b8863b"><circle cx="24" cy="3.5" r="1.1"/><circle cx="38.5" cy="9.5" r="1.1"/><circle cx="44.5" cy="24" r="1.1"/><circle cx="38.5" cy="38.5" r="1.1"/><circle cx="24" cy="44.5" r="1.1"/><circle cx="9.5" cy="38.5" r="1.1"/><circle cx="3.5" cy="24" r="1.1"/><circle cx="9.5" cy="9.5" r="1.1"/></g>
-      </svg>
-      <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
+    <div class="orn-head">
+      <div class="orn-cal r" aria-hidden="true"><span>فَاعْمَلْ</span><span>لِرَبِّكَ</span></div>
+  <div class="orn-logo">
+        <svg class="orn-shamsa" viewBox="0 0 48 48" aria-hidden="true">
+          <g class="fl" fill="rgba(184,134,59,.10)"><path d="M9.5 9.5H38.5V38.5H9.5Z"/><path d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/></g>
+          <g fill="none" stroke="#b8863b" stroke-linejoin="round">
+            <path class="ln" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z"/>
+            <path class="ln b" pathLength="1" stroke-width=".9" d="M9.5 9.5H38.5V38.5H9.5Z" transform="rotate(45 24 24)"/>
+            <circle class="ring" cx="24" cy="24" r="23.4" stroke-width=".45" stroke-dasharray=".7 1.5" opacity=".85"/>
+          </g>
+          <g class="fl" fill="#b8863b"><circle cx="24" cy="3.5" r="1.1"/><circle cx="38.5" cy="9.5" r="1.1"/><circle cx="44.5" cy="24" r="1.1"/><circle cx="38.5" cy="38.5" r="1.1"/><circle cx="24" cy="44.5" r="1.1"/><circle cx="9.5" cy="38.5" r="1.1"/><circle cx="3.5" cy="24" r="1.1"/><circle cx="9.5" cy="9.5" r="1.1"/></g>
+        </svg>
+        <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
+      </div>
+      <div class="orn-cal l" aria-hidden="true"><span>إِنْ أَرَدْتَ</span><span>سَعَادَةً</span></div>
     </div>
-    <h1>العارض الآمن للأطفال</h1>
-    <p class="orn-tagline">اختر لأولادك ما يشاهدون<br>وأغلق عنهم ما سواه</p>
+    <h1 data-en="Safe Viewer for Kids">العارض الآمن للأطفال</h1>
+    <p class="orn-tagline" data-en-html="You choose what your kids watch&lt;br&gt;and shut out everything else">اختر لأولادك ما يشاهدون<br>وأغلق عنهم ما سواه</p>
     <div class="orn-div" aria-hidden="true"><span class="ln l"></span><span class="dot"></span><svg width="18" height="18" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="#b8863b" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#b8863b"/></svg><span class="dot"></span><span class="ln r"></span></div>
-    <p>اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو إنستجرام أو تويتر (X)، يفتح لأطفالك المحتوى ده بس من غير ما يقدروا يخرجوا للموقع نفسه. مجاني، ومن غير تسجيل، ومتاح لأي أب أو أم.</p>
-    <ol class="how" aria-label="إزاي بيشتغل">
-      <li><span class="ic">🔗</span><b>الزق الرابط</b><small>أو شاركه للعارض من زرار «مشاركة»</small></li>
-      <li><span class="ic">🛡️</span><b>خد الرابط الآمن</b><small>بيتعمل في ثانية، من غير تسجيل</small></li>
-      <li><span class="ic">🧒</span><b>ابعته لولادك</b><small>يتفرجوا عليه هو بس، من غير اقتراحات</small></li>
+    <p data-en="Make a safe link to a YouTube, Facebook, Instagram or X (Twitter) video that opens only that content for your kids, with no way out to the site itself. Free, no sign-up, and open to every parent.">اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو إنستجرام أو تويتر (X)، يفتح لأطفالك المحتوى ده بس من غير ما يقدروا يخرجوا للموقع نفسه. مجاني، ومن غير تسجيل، ومتاح لأي أب أو أم.</p>
+    <ol class="how" aria-label="إزاي بيشتغل" data-en-aria-label="How it works">
+      <li data-en-html="&lt;span class=&quot;ic&quot;&gt;🔗&lt;/span&gt;&lt;b&gt;Paste the link&lt;/b&gt;&lt;small&gt;or share it to the viewer from the “Share” button&lt;/small&gt;"><span class="ic">🔗</span><b>الزق الرابط</b><small>أو شاركه للعارض من زرار «مشاركة»</small></li>
+      <li data-en-html="&lt;span class=&quot;ic&quot;&gt;🛡️&lt;/span&gt;&lt;b&gt;Get the safe link&lt;/b&gt;&lt;small&gt;ready in a second, no sign-up&lt;/small&gt;"><span class="ic">🛡️</span><b>خد الرابط الآمن</b><small>بيتعمل في ثانية، من غير تسجيل</small></li>
+      <li data-en-html="&lt;span class=&quot;ic&quot;&gt;🧒&lt;/span&gt;&lt;b&gt;Send it to your kids&lt;/b&gt;&lt;small&gt;they watch that and only that, no suggestions&lt;/small&gt;"><span class="ic">🧒</span><b>ابعته لولادك</b><small>يتفرجوا عليه هو بس، من غير اقتراحات</small></li>
     </ol>
-    <a class="cta" href="safe-viewer.html">افتح العارض الآمن</a>
-    <a class="tips-link" href="parents.html">🛡️ حماية زيادة لأجهزة ولادك: التحكم في الوقت ومنع الإعلانات ←</a>
+    <a class="cta" href="safe-viewer.html" data-en="Open Safe Viewer">افتح العارض الآمن</a>
+    <a class="tips-link" href="parents.html" data-en="🛡️ Extra protection for your kids' devices: screen time and ad blocking →">🛡️ حماية زيادة لأجهزة ولادك: التحكم في الوقت ومنع الإعلانات ←</a>
   </div>
 </main>
 
-<script src="assets/side.js?v=3" defer></script>
+<script src="assets/side.js?v=4" defer></script>
 </body>
 </html>
