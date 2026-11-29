@@ -492,7 +492,7 @@
     viewer.style.display = "flex";
     viewerMain.innerHTML = "";
     viewerMain.classList.remove("doc-mode");
-    layoutFn = null; twFrame = null;
+    layoutFn = null; twFrame = null; fbCurrent = null;
 
     if(payload.s === "yt"){
       var yt = makeFrame("media", "فيديو يوتيوب", "allow-scripts allow-same-origin allow-presentation");
@@ -510,31 +510,27 @@
       setupCover(yt.wrap);
       document.title = "فيديو آمن — العارض الآمن";
 
+    } else if(payload.s === "fb" && payload.k === "video"){
+      renderFbVideo(payload.u, /\/reel\//.test(payload.u));
+      document.title = "فيديو آمن — العارض الآمن";
+
     } else if(payload.s === "fb"){
-      var isVideo = payload.k === "video";
-      var vertical = isVideo && /\/reel\//.test(payload.u);   // الريلز طولي
-      var fb = makeFrame(isVideo ? "media" : "doc", isVideo ? "فيديو فيسبوك" : "منشور فيسبوك",
-                         "allow-scripts allow-same-origin");
-      fb.frame.setAttribute("scrolling", isVideo ? "no" : "yes");
-      if(!isVideo) viewerMain.classList.add("doc-mode");
+      var fb = makeFrame("doc", "منشور فيسبوك", "allow-scripts allow-same-origin");
+      fb.frame.setAttribute("scrolling", "yes");
+      viewerMain.classList.add("doc-mode");
       var lastW = 0;
       layoutFn = function(){
-        var d;
-        if(isVideo) d = fit(vertical ? 16/9 : 9/16, 1200);
-        else { var a = avail(); d = {w: Math.floor(Math.min(a.w, 750)), h: Math.floor(a.h)}; }
-        fb.wrap.style.width = d.w + "px";
-        fb.wrap.style.height = d.h + "px";
-        /* إضافة فيسبوك بتاخد المقاس في الرابط، فنعيد التحميل لو العرض اتغير بوضوح */
-        if(Math.abs(d.w - lastW) > 30){
-          lastW = d.w;
-          fb.frame.src = "https://www.facebook.com/plugins/" + (isVideo ? "video.php" : "post.php") +
-                         "?href=" + encodeURIComponent(payload.u) +
-                         "&width=" + d.w + (isVideo ? "&height=" + d.h + "&show_text=false" : "&show_text=true") +
-                         "&locale=ar_AR";
+        var a = avail(), w = Math.floor(Math.min(a.w, 750));
+        fb.wrap.style.width = w + "px";
+        fb.wrap.style.height = Math.floor(a.h) + "px";
+        if(Math.abs(w - lastW) > 30){
+          lastW = w;
+          fb.frame.src = "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(payload.u) +
+                         "&width=" + w + "&show_text=true&locale=ar_AR";
         }
       };
       layoutFn();
-      document.title = (isVideo ? "فيديو" : "منشور") + " آمن — العارض الآمن";
+      document.title = "منشور آمن — العارض الآمن";
 
     } else if(payload.s === "tw"){
       var tw = makeFrame("doc", "تغريدة", "allow-scripts allow-same-origin allow-presentation");
@@ -572,8 +568,8 @@
     resizeTimer = setTimeout(function(){ if(layoutFn) layoutFn(); }, 250);
   });
 
-  /* ---------- غطاء يخفي اقتراحات يوتيوب عند الإيقاف والانتهاء ---------- */
-  function setupCover(wrap){
+  /* ---------- غطاء يخفي الاقتراحات عند الإيقاف والانتهاء ---------- */
+  function makeCover(wrap, onResume, onRestart){
     var cover = document.createElement("div");
     cover.className = "v-cover";
     var msg = document.createElement("div");
@@ -583,28 +579,35 @@
     cover.appendChild(msg);
     cover.appendChild(btn);
     wrap.appendChild(cover);
-
-    var player = null, ended = false;
-    function show(isEnd){
-      ended = isEnd;
-      msg.textContent = isEnd ? "خلص الفيديو 👏" : "الفيديو واقف";
-      btn.textContent = isEnd ? "شوفه تاني ↻" : "كمّل ▶";
-      cover.classList.add("show");
-    }
+    var ended = false;
     btn.addEventListener("click", function(){
       cover.classList.remove("show");
-      if(!player) return;
-      if(ended) player.seekTo(0, true);
-      player.playVideo();
+      if(ended) onRestart(); else onResume();
     });
+    return {
+      show: function(isEnd){
+        ended = isEnd;
+        msg.textContent = isEnd ? "خلص الفيديو 👏" : "الفيديو واقف";
+        btn.textContent = isEnd ? "شوفه تاني ↻" : "كمّل ▶";
+        cover.classList.add("show");
+      },
+      hide: function(){ cover.classList.remove("show"); }
+    };
+  }
 
+  /* يوتيوب: واجهة التحكم الرسمية */
+  function setupCover(wrap){
+    var player = null;
+    var cover = makeCover(wrap,
+      function(){ if(player) player.playVideo(); },
+      function(){ if(player){ player.seekTo(0, true); player.playVideo(); } });
     function attach(){
       player = new YT.Player("ytFrame", {
         events: {
           onStateChange: function(e){
-            if(e.data === 0) show(true);        // انتهى
-            else if(e.data === 2) show(false);  // متوقف
-            else if(e.data === 1) cover.classList.remove("show"); // شغال
+            if(e.data === 0) cover.show(true);        // انتهى
+            else if(e.data === 2) cover.show(false);  // متوقف
+            else if(e.data === 1) cover.hide();       // شغال
           }
         }
       });
@@ -615,6 +618,100 @@
     var s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(s);
+  }
+
+  /* فيسبوك فيديو: المشغّل الرسمي عشان نعرف إمتى الفيديو خلص.
+     أي إطار بيعمله فيسبوك بيتقفل بـ sandbox ويتحمّل من جديد قبل ما يظهر. */
+  var fbCurrent = null;   // {wrap, player, cover}
+  function renderFbVideo(url, vertical){
+    var wrap = document.createElement("div");
+    wrap.className = "frame media fbv";
+    wrap.style.visibility = "hidden";
+    viewerMain.appendChild(wrap);
+    if(!document.getElementById("fb-root")){
+      var root = document.createElement("div");
+      root.id = "fb-root";
+      document.body.appendChild(root);
+    }
+    var holder = document.createElement("div");
+    wrap.appendChild(holder);
+    var state = {wrap: wrap, player: null, cover: null, url: url};
+    fbCurrent = state;
+    state.cover = makeCover(wrap,
+      function(){ if(state.player) state.player.play(); },
+      function(){ if(state.player){ state.player.seek(0); state.player.play(); } });
+
+    /* قفل أي iframe يتضاف جوه الإطار */
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){
+        m.addedNodes.forEach(function(n){
+          var list = n.tagName === "IFRAME" ? [n] : (n.querySelectorAll ? n.querySelectorAll("iframe") : []);
+          Array.prototype.forEach.call(list, function(f){
+            if(f.getAttribute("data-safe")) return;
+            f.setAttribute("data-safe", "1");
+            f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+            var src = f.src; f.src = "about:blank"; f.src = src;   // تحميل من جديد بالقفل
+          });
+        });
+      });
+    }).observe(wrap, {childList: true, subtree: true});
+
+    var lastW = 0;
+    function build(){
+      var d = fit(vertical ? 16/9 : 9/16, 1200);
+      wrap.style.width = d.w + "px";
+      if(Math.abs(d.w - lastW) <= 30 && lastW) return;
+      lastW = d.w;
+      holder.innerHTML = "";
+      var v = document.createElement("div");
+      v.className = "fb-video";
+      v.setAttribute("data-href", url);
+      v.setAttribute("data-width", String(d.w));
+      v.setAttribute("data-show-text", "false");
+      v.setAttribute("data-allowfullscreen", "true");
+      holder.appendChild(v);
+      if(window.FB && window.FB.XFBML) window.FB.XFBML.parse(wrap);
+    }
+    layoutFn = build;
+    build();
+
+    /* لو مكتبة فيسبوك ما اتحمّلتش، نرجع للإطار العادي */
+    var fallbackTimer = setTimeout(function(){
+      if(state.player || fbCurrent !== state) return;
+      viewerMain.innerHTML = "";
+      var fb = makeFrame("media", "فيديو فيسبوك", "allow-scripts allow-same-origin");
+      fb.frame.setAttribute("scrolling", "no");
+      var fw = 0;
+      layoutFn = function(){
+        var d = fit(vertical ? 16/9 : 9/16, 1200);
+        fb.wrap.style.width = d.w + "px"; fb.wrap.style.height = d.h + "px";
+        if(Math.abs(d.w - fw) > 30){
+          fw = d.w;
+          fb.frame.src = "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) +
+                         "&width=" + d.w + "&height=" + d.h + "&show_text=false&locale=ar_AR";
+        }
+      };
+      layoutFn();
+    }, 9000);
+
+    if(window.FB){ return; }
+    window.fbAsyncInit = function(){
+      window.FB.init({xfbml: false, version: "v19.0"});
+      window.FB.Event.subscribe("xfbml.ready", function(msg){
+        if(msg.type !== "video" || !fbCurrent) return;
+        var st = fbCurrent;
+        st.player = msg.instance;
+        clearTimeout(fallbackTimer);
+        st.wrap.style.visibility = "visible";
+        st.player.subscribe("startedPlaying", function(){ st.cover.hide(); });
+        st.player.subscribe("finishedPlaying", function(){ st.cover.show(true); });
+      });
+      window.FB.XFBML.parse(fbCurrent.wrap);
+    };
+    var sdk = document.createElement("script");
+    sdk.src = "https://connect.facebook.net/ar_AR/sdk.js";
+    sdk.async = true;
+    document.body.appendChild(sdk);
   }
 
   function showGenerator(){
