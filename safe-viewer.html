@@ -107,6 +107,9 @@
   .btn.try:hover{background:linear-gradient(135deg,#0b5a54,#0f766e)}
   .btn.share{background:#0b5a54}
   .install-box{margin-top:18px}
+  .share-now{background:#eef8f3;border:1.5px solid #cfe9dc;border-radius:16px;padding:14px;margin-bottom:14px;text-align:center}
+  .share-now-msg{font-weight:700;color:var(--teal-dark);margin-bottom:10px}
+  .btn.share-big{margin-top:0;font-size:20px;padding:16px;background:linear-gradient(135deg,#0b5a54,#0f766e);box-shadow:0 8px 20px rgba(15,118,110,.30)}
   .install-manual{margin-top:10px;background:#f7faf9;border:1px solid #d7e6e3;border-radius:12px;
     padding:10px 14px;font-size:14px;color:var(--ink)}
   .install-manual ol{margin:6px 22px 6px 0}
@@ -345,6 +348,7 @@
   h1{font-size:30px;font-weight:700}
   .btn{font-weight:700}
 </style>
+<link rel="stylesheet" href="assets/side.css">
 </head>
 <body>
 
@@ -353,7 +357,7 @@
   <div class="card">
     <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
     <h1>العارض الآمن</h1>
-    <p class="sub">الزق رابط يوتيوب أو فيسبوك أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
+    <p class="sub">الزق رابط يوتيوب أو فيسبوك أو إنستجرام أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
 
     <label for="urlInput">رابط الفيديو أو المنشور</label>
     <div class="input-row">
@@ -362,13 +366,17 @@
              autocomplete="off" spellcheck="false">
       <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
     </div>
-    <p class="hint">يوتيوب: فيديو، شورت، لايف، أو قايمة تشغيل (ولو الرابط فيه وقت بداية هيتحفظ). فيسبوك: منشور أو فيديو أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
+    <p class="hint">يوتيوب: فيديو، شورت، لايف، أو قايمة تشغيل (ولو الرابط فيه وقت بداية هيتحفظ). فيسبوك: منشور أو فيديو أو ريلز عام. إنستجرام: منشور أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
 
     <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
 
     <div class="error" id="errorBox" role="alert"></div>
 
     <div class="result" id="resultBox">
+      <div class="share-now" id="shareNow" hidden>
+        <p class="share-now-msg">✅ الرابط الآمن جاهز واتنسخ</p>
+        <button class="btn share-big" id="shareNowBtn" type="button">📤 ابعته دلوقتي</button>
+      </div>
       <button class="btn try" id="tryBtn" type="button">▶ جرّب الرابط</button>
       <div class="link-box" id="safeLink"></div>
       <div class="row">
@@ -389,7 +397,7 @@
         </ol>
         <p>لو كنت ضايفه قبل كده ومش ظاهر في المشاركة: امسحه من الشاشة الرئيسية، وافتح الصفحة دي تاني، وثبّته من جديد.</p>
       </div>
-      <p class="install-note">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إكس: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
+      <p class="install-note">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إنستجرام أو إكس: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
     </div>
     <p class="install-done" id="installDone" hidden>✅ العارض متثبّت. من أي فيديو: «مشاركة» ← «المزيد» ← «العارض الآمن».</p>
 
@@ -437,6 +445,7 @@
 
   /* ---------- قراءة وتنضيف الروابط ---------- */
   function validYtId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id); }
+  function validIgId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{5,40}$/.test(id); }
   function validTwId(id){ return typeof id === "string" && /^[0-9]{5,25}$/.test(id); }
   /* قايمة تشغيل ثابتة (مش «ميكس» يوتيوب اللي بيكمّل لوحده بلا نهاية) */
   function validList(l){ return typeof l === "string" && /^[A-Za-z0-9_-]{10,64}$/.test(l) && !/^RD/.test(l); }
@@ -462,7 +471,7 @@
   }
 
   /* الرابط ممكن ييجي وسط كلام ("شوف ده https://...") أو في آخره نقطة أو قوس */
-  var KNOWN_HOST = /^(?:(?:www|m|mobile|music|web|mbasic)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|t\.co)(?:[\/?#]|$)/i;
+  var KNOWN_HOST = /^(?:(?:www|m|mobile|music|web|mbasic)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|t\.co|instagram\.com|instagr\.am)(?:[\/?#]|$)/i;
   function extractLink(raw){
     raw = (raw || "").trim();
     var m = raw.match(/https?:\/\/[^\s<>"'«»]+/i);
@@ -553,6 +562,14 @@
       return {err:"tw-notweet"};
     }
 
+    /* إنستجرام */
+    if(host === "instagram.com" || host === "m.instagram.com" || host === "instagr.am"){
+      if(/^\/(share|s)\//.test(u.pathname)) return {err:"ig-share"};
+      var im = u.pathname.match(/^\/(?:[A-Za-z0-9_.]{1,30}\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/);
+      if(im) return {v:1, s:"ig", k:(im[1] === "p" ? "p" : "reel"), id:im[2]};
+      return {err:"ig-nopost"};
+    }
+
     return {err:"host"};
   }
 
@@ -580,6 +597,10 @@
       if(!validTwId(p.id)) return null;
       return {v:1, s:"tw", id:p.id};
     }
+    if(p.s === "ig"){
+      if(!validIgId(p.id) || (p.k !== "p" && p.k !== "reel")) return null;
+      return {v:1, s:"ig", k:p.k, id:p.id};
+    }
     return null;
   }
   /* رابط آمن معمول قبل كده (اتبعت لولي الأمر واتشارك تاني للعارض): نستخدمه زي ما هو */
@@ -593,7 +614,9 @@
   var MESSAGES = {
     "empty":    "الزق الرابط الأول.",
     "bad":      "مش قادر أقرا الرابط ده. اتأكد إنه كامل وصحيح.",
-    "host":     "الرابط ده مش من يوتيوب ولا فيسبوك ولا تويتر (X). الصفحة بتقبل التلاتة دول بس.",
+    "host":     "الرابط ده مش من يوتيوب ولا فيسبوك ولا تويتر (X) ولا إنستجرام. الصفحة بتقبل الأربعة دول بس.",
+    "ig-share": "ده رابط مشاركة مختصر من إنستجرام. افتحه في المتصفح، وانسخ الرابط الكامل اللي فيه /p/ أو /reel/ والزقه هنا.",
+    "ig-nopost":"ده رابط إنستجرام بس مش منشور أو ريلز. ابعت رابط منشور أو ريلز عام (مش صفحة الحساب).",
     "yt-noid":  "ده رابط يوتيوب بس مش فيه فيديو واضح. ابعت رابط فيديو أو شورت أو لايف أو قايمة تشغيل.",
     "yt-mix":   "ده «ميكس» يوتيوب، وبيكمّل لوحده بفيديوهات ما اخترتهاش. ابعت رابط فيديو، أو قايمة تشغيل عملتها بنفسك.",
     "fb-nopost":"ده رابط فيسبوك بس مش منشور واضح. ابعت رابط منشور أو فيديو عام (مش صفحة أو بروفايل).",
@@ -679,7 +702,22 @@
     safeLinkEl.textContent = currentSafeLink;
     resultBox.style.display = "block";
     copiedMsg.textContent = "";
+    /* جاي من قايمة «مشاركة»: ننسخ الرابط لوحده ونجهّز زرار «ابعته دلوقتي» (فتح القايمة لازم دوسة من المستخدم) */
+    var sn = document.getElementById("shareNow");
+    sn.hidden = !sharedFlow;
+    if(sharedFlow){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(currentSafeLink).catch(function(){
+          document.querySelector(".share-now-msg").textContent = "✅ الرابط الآمن جاهز";
+        });
+      } else {
+        document.querySelector(".share-now-msg").textContent = "✅ الرابط الآمن جاهز";
+      }
+      try { sn.scrollIntoView({behavior: "smooth", block: "center"}); } catch(e){ sn.scrollIntoView(); }
+      document.getElementById("shareNowBtn").focus({preventScroll: true});
+    }
   }
+  var sharedFlow = false;   // الرابط جاي من قايمة «مشاركة» في تطبيق تاني
 
   var copiedTimer = null;
   function copyLink(){
@@ -723,10 +761,10 @@
     e.preventDefault();
     urlInput.value = link;
   });
-  makeBtn.addEventListener("click", makeSafeLink);
+  makeBtn.addEventListener("click", function(){ sharedFlow = false; makeSafeLink(); });
   urlInput.addEventListener("keydown", function(e){ if(e.key === "Enter") makeSafeLink(); });
   copyBtn.addEventListener("click", copyLink);
-  waBtn.addEventListener("click", function(){
+  function shareSafeLink(){
     /* قايمة المشاركة بتاعة الموبايل (واتساب، تليجرام، رسايل...)؛ ولو مش متاحة نفتح واتساب */
     if(navigator.share){
       navigator.share({title: "العارض الآمن", text: "اتفرج على ده في العارض الآمن:", url: currentSafeLink})
@@ -734,12 +772,15 @@
     } else {
       openTab("https://wa.me/?text=" + encodeURIComponent(currentSafeLink));
     }
-  });
+  }
+  waBtn.addEventListener("click", shareSafeLink);
+  document.getElementById("shareNowBtn").addEventListener("click", shareSafeLink);
   tryBtn.addEventListener("click", function(){
     openTab(currentSafeLink);
   });
   /* لصق رابط جديد: نمسح القديم ونلزق اللي في الحافظة ونعمل الرابط الآمن على طول */
   resetBtn.addEventListener("click", function(){
+    sharedFlow = false;
     makeSeq++;
     makeBtn.disabled = false;
     makeBtn.textContent = MAKE_TEXT;
@@ -827,6 +868,7 @@
 
   var layoutFn = null;   // بيتنده عند تغيير حجم الشاشة أو لفّها
   var twFrame = null;    // إطار تويتر الحالي (لضبط ارتفاعه)
+  var igFrame = null;    // إطار إنستجرام الحالي (لضبط ارتفاعه)
 
   /* المساحة المتاحة لعرض المحتوى جوه الصفحة */
   function avail(){
@@ -871,11 +913,12 @@
     cleanups = [];
     viewerMain.innerHTML = "";
     viewerMain.classList.remove("doc-mode");
-    layoutFn = null; twFrame = null; fbCurrent = null; ytOnReady = null; isoFrame = null; isoDocWrap = null;
+    layoutFn = null; twFrame = null; igFrame = null; fbCurrent = null; ytOnReady = null; isoFrame = null; isoDocWrap = null;
   }
 
   function renderViewer(payload){
     teardown();
+    document.body.classList.add("viewing");   // الأزرار الجانبية ما تظهرش للطفل
     generator.style.display = "none";
     viewer.style.display = "flex";
     /* وضع العرض: مفيش أي نوافذ جديدة من صفحتنا (مكتبات يوتيوب وفيسبوك شغالة فيها) */
@@ -899,6 +942,20 @@
       };
       layoutFn();
       document.title = "تغريدة آمنة - العارض الآمن";
+
+    } else if(payload.s === "ig"){
+      /* إنستجرام: العرض الرسمي بالكلام (captioned)، وجوه إطار مقفول؛ أي رابط جواه ما بيفتحش */
+      var ig = makeFrame("doc", "منشور إنستجرام", "allow-scripts allow-same-origin allow-presentation");
+      viewerMain.classList.add("doc-mode");
+      igFrame = ig.frame;
+      ig.wrap.style.height = "640px";
+      ig.frame.setAttribute("scrolling", "no");
+      ig.frame.src = "https://www.instagram.com/" + (payload.k === "reel" ? "reel" : "p") + "/" + payload.id + "/embed/captioned/";
+      layoutFn = function(){
+        ig.wrap.style.width = Math.floor(Math.min(avail().w, 540)) + "px";
+      };
+      layoutFn();
+      document.title = (payload.k === "reel" ? "ريلز" : "منشور") + " آمن - العارض الآمن";
 
     } else {
       showGenerator();
@@ -956,6 +1013,17 @@
     if(!emb || emb.method !== "twttr.private.resize" || !emb.params || !emb.params[0]) return;
     var h = Number(emb.params[0].height);
     if(h > 50 && h < 5000) twFrame.parentNode.style.height = Math.ceil(h) + "px";
+  });
+
+  /* إنستجرام بيبعت ارتفاع المنشور ({type:"MEASURE", details:{height}})، فنظبط الإطار عليه */
+  window.addEventListener("message", function(e){
+    if(!igFrame || e.source !== igFrame.contentWindow) return;
+    if(e.origin !== "https://www.instagram.com") return;
+    var d = e.data;
+    if(typeof d === "string"){ try { d = JSON.parse(d); } catch(err){ return; } }
+    if(!d || d.type !== "MEASURE" || !d.details) return;
+    var h = Number(d.details.height);
+    if(h > 50 && h < 6000) igFrame.parentNode.style.height = Math.ceil(h) + "px";
   });
 
   /* ---------- ملء الشاشة: بنكبّر إطار العارض كله (الفيديو + الغطاء) ---------- */
@@ -1249,11 +1317,13 @@
     document.title = BASE_TITLE;
     viewer.style.display = "none";
     generator.style.display = "flex";
+    document.body.classList.remove("viewing");
   }
 
   /* رابط آمن باظ أو ناقص: رسالة للطفل من غير ما يوصل لصفحة عمل الروابط */
   function showBadLink(){
     teardown();
+    document.body.classList.add("viewing");   // الأزرار الجانبية ما تظهرش للطفل
     generator.style.display = "none";
     viewer.style.display = "flex";
     fsBtn.hidden = true;
@@ -1292,7 +1362,7 @@
   window.addEventListener("hashchange", route);
   route();
 
-  /* جاي من زرار «مشاركة» في تطبيق فيسبوك أو يوتيوب أو إكس (بعد إضافة الموقع للشاشة الرئيسية)،
+  /* جاي من زرار «مشاركة» في تطبيق فيسبوك أو يوتيوب أو إنستجرام أو إكس (بعد إضافة الموقع للشاشة الرئيسية)،
      أو من رابط فيه ?url= : نحط الرابط ونعمل الرابط الآمن على طول */
   (function(){
     if(location.hash) return;
@@ -1300,6 +1370,7 @@
     var shared = [q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" ").trim();
     if(!shared) return;
     history.replaceState(null, "", location.pathname);   // ما نسيبش الرابط المشارك في العنوان
+    sharedFlow = true;
     urlInput.value = extractLink(shared);
     makeSafeLink();
   })();
@@ -1344,5 +1415,6 @@
 <noscript>
   <p style="text-align:center;padding:40px 20px">الصفحة دي محتاجة JavaScript عشان تشتغل.</p>
 </noscript>
+<script src="assets/side.js" defer></script>
 </body>
 </html>

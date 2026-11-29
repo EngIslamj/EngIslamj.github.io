@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "العارض الآمن",
+  "short_name": "العارض الآمن",
+  "version": "1.1.0",
+  "description": "اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو إنستجرام أو إكس بضغطة واحدة، يفتح لأطفالك المحتوى ده بس.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "اعمل رابط آمن للصفحة دي",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "permissions": [
+    "contextMenus",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
