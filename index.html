@@ -96,6 +96,16 @@
     border-radius:12px;
   }
   .cta:hover{background:var(--teal-dark)}
+  .how{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 4px;counter-reset:h}
+  .how li{position:relative;background:#fbf8f2;border:1px solid #efe3cb;border-radius:14px;padding:16px 8px 12px;counter-increment:h}
+  .how li::before{content:counter(h);position:absolute;top:-10px;right:50%;transform:translateX(50%);width:22px;height:22px;
+    border-radius:50%;background:var(--gold,#b8863b);color:#fff;font-size:12px;font-weight:700;line-height:22px;text-align:center;box-shadow:0 0 0 3px #fff}
+  .how .ic{display:block;font-size:24px;line-height:1.3}
+  .how b{display:block;font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif;font-size:15px;color:var(--teal-dark);margin-top:4px}
+  .how small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:2px}
+  @media (max-width:420px){.how{grid-template-columns:1fr}.how li{display:grid;grid-template-columns:40px 1fr;text-align:right;align-items:center;column-gap:8px;padding:12px}
+    .how .ic{grid-column:1;grid-row:1 / span 2;text-align:center}.how b,.how small{grid-column:2;margin:0}
+    .how li::before{top:-9px;right:auto;left:14px;transform:none}}
   .tips-link{display:block;margin-top:16px;font-size:14px;font-weight:700;color:var(--teal-dark);text-decoration:none}
   .tips-link:hover{text-decoration:underline}
 
@@ -106,8 +116,8 @@
   .brand,h1,.menu a,.cta{font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif}
   h1{font-size:28px}
 </style>
-<link rel="stylesheet" href="assets/side.css">
-<link rel="stylesheet" href="assets/orn.css?v=3">
+<link rel="stylesheet" href="assets/side.css?v=3">
+<link rel="stylesheet" href="assets/orn.css?v=4">
 </head>
 <body>
 
@@ -142,11 +152,16 @@
     <p class="orn-tagline">اختر لأولادك ما يشاهدون<br>وأغلق عنهم ما سواه</p>
     <div class="orn-div" aria-hidden="true"><span class="ln l"></span><span class="dot"></span><svg width="18" height="18" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="#b8863b" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" transform="rotate(45 9 9)" fill="#b8863b"/></svg><span class="dot"></span><span class="ln r"></span></div>
     <p>اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو إنستجرام أو تويتر (X)، يفتح لأطفالك المحتوى ده بس من غير ما يقدروا يخرجوا للموقع نفسه. مجاني، ومن غير تسجيل، ومتاح لأي أب أو أم.</p>
+    <ol class="how" aria-label="إزاي بيشتغل">
+      <li><span class="ic">🔗</span><b>الزق الرابط</b><small>أو شاركه للعارض من زرار «مشاركة»</small></li>
+      <li><span class="ic">🛡️</span><b>خد الرابط الآمن</b><small>بيتعمل في ثانية، من غير تسجيل</small></li>
+      <li><span class="ic">🧒</span><b>ابعته لولادك</b><small>يتفرجوا عليه هو بس، من غير اقتراحات</small></li>
+    </ol>
     <a class="cta" href="safe-viewer.html">افتح العارض الآمن</a>
     <a class="tips-link" href="parents.html">🛡️ حماية زيادة لأجهزة ولادك: التحكم في الوقت ومنع الإعلانات ←</a>
   </div>
 </main>
 
-<script src="assets/side.js" defer></script>
+<script src="assets/side.js?v=3" defer></script>
 </body>
 </html>

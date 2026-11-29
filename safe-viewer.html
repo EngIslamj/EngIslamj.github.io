@@ -77,7 +77,7 @@
     font-family:inherit;
     transition:border-color .15s;
   }
-  .url-input:focus{outline:none;border-color:var(--teal)}
+  .url-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(15,118,110,.12)}
   .input-row{display:flex;gap:8px;align-items:stretch}
   .input-row .url-input{flex:1;min-width:0}
   .new-btn{
@@ -193,6 +193,16 @@
     margin-top:4px;
   }
   .orn-div-sep{margin:24px auto 10px}
+  .hint-list{list-style:none;margin:10px 0 0;display:grid;gap:4px}
+  .hint-list li{font-size:13px;color:var(--muted);line-height:1.7}
+  .hint-list b{display:inline-block;min-width:66px;margin-left:6px;font-size:12px;font-weight:700;text-align:center;
+    border-radius:999px;padding:0 8px;background:#f2efe9;color:#5b524b}
+  .hint-list b.yt{background:#fdecec;color:#b42318}
+  .hint-list b.fb{background:#e8f0fe;color:#1d4ed8}
+  .hint-list b.ig{background:#fbeaf3;color:#a3236b}
+  .hint-list b.tw{background:#ececec;color:#1f1f1f}
+  .trust{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted)}
+  ::selection{background:#f3e2b8;color:#3b2a0e}
   .tips-link{display:block;margin-top:12px;font-size:14px;font-weight:700;color:var(--teal-dark);text-decoration:none;
     font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif}
   .tips-link:hover{text-decoration:underline}
@@ -365,8 +375,8 @@
   h1{font-size:30px;font-weight:700}
   .btn{font-weight:700}
 </style>
-<link rel="stylesheet" href="assets/side.css">
-<link rel="stylesheet" href="assets/orn.css?v=3">
+<link rel="stylesheet" href="assets/side.css?v=3">
+<link rel="stylesheet" href="assets/orn.css?v=4">
 </head>
 <body>
 
@@ -398,7 +408,12 @@
              autocomplete="off" spellcheck="false">
       <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
     </div>
-    <p class="hint">يوتيوب: فيديو، شورت، لايف، أو قايمة تشغيل (ولو الرابط فيه وقت بداية هيتحفظ). فيسبوك: منشور أو فيديو أو ريلز عام. إنستجرام: منشور أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
+    <ul class="hint-list" aria-label="الروابط اللي العارض بيقبلها">
+      <li><b class="yt">يوتيوب</b> فيديو أو شورت أو لايف أو قايمة تشغيل، ووقت البداية بيتحفظ</li>
+      <li><b class="fb">فيسبوك</b> فيديو أو ريلز أو منشور عام</li>
+      <li><b class="ig">إنستجرام</b> ريلز أو منشور عام</li>
+      <li><b class="tw">إكس</b> تغريدة فيها فيديو أو صور</li>
+    </ul>
 
     <p class="making" id="makeStatus" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span> بعمل الرابط الآمن...</p>
 
@@ -449,6 +464,7 @@
       </ul>
     </details>
     <a class="tips-link" href="parents.html">🛡️ حماية زيادة لأجهزة ولادك: التحكم في الوقت ومنع الإعلانات ←</a>
+    <p class="trust">🔒 مجاني ومن غير تسجيل، والرابط الآمن بيتعمل على جهازك وما بنحفظوش.</p>
   </div>
 </div>
 
@@ -1415,6 +1431,6 @@
 <noscript>
   <p style="text-align:center;padding:40px 20px">الصفحة دي محتاجة JavaScript عشان تشتغل.</p>
 </noscript>
-<script src="assets/side.js" defer></script>
+<script src="assets/side.js?v=3" defer></script>
 </body>
 </html>
