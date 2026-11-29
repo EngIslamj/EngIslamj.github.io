@@ -93,6 +93,7 @@
     cursor:pointer;
   }
   .new-btn:hover{border-color:var(--teal);background:#e2edeb}
+  .new-btn.wide{display:block;width:100%;max-width:none;margin-top:10px;padding:12px;font-size:15px}
   .btn.try{
     margin-top:12px;
     font-size:18px;
@@ -338,12 +339,9 @@
     <p class="sub">الزق رابط يوتيوب أو فيسبوك أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
 
     <label for="urlInput">رابط الفيديو أو المنشور</label>
-    <div class="input-row">
-      <input class="url-input" id="urlInput" type="url" inputmode="url"
-             placeholder="https://www.youtube.com/watch?v=..."
-             autocomplete="off" spellcheck="false">
-      <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
-    </div>
+    <input class="url-input" id="urlInput" type="url" inputmode="url"
+           placeholder="https://www.youtube.com/watch?v=..."
+           autocomplete="off" spellcheck="false">
     <p class="hint">يوتيوب: فيديو، شورت، لايف، أو قايمة تشغيل (ولو الرابط فيه وقت بداية هيتحفظ). فيسبوك: منشور أو فيديو أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
 
     <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
@@ -353,6 +351,7 @@
     <div class="result" id="resultBox">
       <div class="link-box" id="safeLink"></div>
       <button class="btn try" id="tryBtn" type="button">▶ جرّب الرابط</button>
+      <button class="new-btn wide" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
       <div class="row">
         <button class="btn secondary" id="copyBtn" type="button">انسخ الرابط</button>
         <button class="btn wa" id="waBtn" type="button">واتساب</button>
@@ -1183,6 +1182,23 @@
 
   window.addEventListener("hashchange", route);
   route();
+
+  /* جاي من زرار «مشاركة» في تطبيق فيسبوك أو يوتيوب أو إكس (بعد إضافة الموقع للشاشة الرئيسية)،
+     أو من رابط فيه ?url= : نحط الرابط ونعمل الرابط الآمن على طول */
+  (function(){
+    if(location.hash) return;
+    var q = new URLSearchParams(location.search);
+    var shared = [q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" ").trim();
+    if(!shared) return;
+    history.replaceState(null, "", location.pathname);   // ما نسيبش الرابط المشارك في العنوان
+    urlInput.value = extractLink(shared);
+    makeSafeLink();
+  })();
+
+  /* خدمة صغيرة عشان الموقع يتضاف للشاشة الرئيسية ويظهر في قايمة المشاركة */
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
 })();
 </script>
 <noscript>

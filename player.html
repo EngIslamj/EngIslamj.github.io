@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
+<!-- يوتيوب بقى بيرفض التشغيل من غير ما يعرف الفيديو شغال من أنهي موقع (خطأ 153) -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>مشغّل العارض الآمن</title>
 <!--
   المشغّل المعزول للعارض الآمن.
@@ -107,7 +109,9 @@
     5:   ["الفيديو ده مش بيشتغل على الجهاز ده", "جرّب من جهاز تاني أو متصفح تاني."],
     100: ["الفيديو ده اتشال أو بقى خاص", "صاحبه شاله أو قفله، فمش متاح دلوقتي."],
     101: ["صاحب الفيديو مانع عرضه برّه يوتيوب", "فمش هينفع يتعرض هنا. اطلب فيديو تاني."],
-    150: ["صاحب الفيديو مانع عرضه برّه يوتيوب", "فمش هينفع يتعرض هنا. اطلب فيديو تاني."]
+    150: ["صاحب الفيديو مانع عرضه برّه يوتيوب", "فمش هينفع يتعرض هنا. اطلب فيديو تاني."],
+    152: ["صاحب الفيديو مانع عرضه برّه يوتيوب", "فمش هينفع يتعرض هنا. اطلب فيديو تاني."],
+    153: ["الفيديو ده مش راضي يشتغل هنا", "جرّب تقفل الصفحة وتفتح الرابط تاني."]
   };
   function playYouTube(){
     ratio = p.vert ? 16/9 : 9/16;
@@ -123,6 +127,7 @@
     f.id = "yt";
     f.title = "فيديو يوتيوب";
     f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     f.src = src;
     box.appendChild(f);
     box.appendChild(cover);
