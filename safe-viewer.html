@@ -106,6 +106,9 @@
   }
   .btn.try:hover{background:linear-gradient(135deg,#0b5a54,#0f766e)}
   .btn.share{background:#0b5a54}
+  .install-box{margin-top:18px}
+  .install-note,.install-done{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  .install-done{color:var(--teal-dark);font-weight:700;margin-top:16px}
   .btn.share:hover{background:#08463f}
   .hint{font-size:13px;color:var(--muted);margin-top:6px}
   .btn{
@@ -369,6 +372,12 @@
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite">تم النسخ ✅</p>
     </div>
+
+    <div class="install-box" id="installBox" hidden>
+      <button class="btn secondary" id="installBtn" type="button">📲 ثبّت العارض كتطبيق على الموبايل</button>
+      <p class="install-note">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إكس: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
+    </div>
+    <p class="install-done" id="installDone" hidden>✅ العارض متثبّت. من أي فيديو: «مشاركة» ← «المزيد» ← «العارض الآمن».</p>
 
     <details>
       <summary>إزاي الصفحة بتحمي ولادك؟</summary>
@@ -1228,6 +1237,28 @@
     urlInput.value = extractLink(shared);
     makeSafeLink();
   })();
+
+  /* تثبيت الموقع كتطبيق حقيقي (مش اختصار) عشان يظهر في قايمة «مشاركة» على أندرويد */
+  var installBox = document.getElementById("installBox");
+  var installBtn = document.getElementById("installBtn");
+  var installDone = document.getElementById("installDone");
+  var deferredInstall = null;
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if(standalone) installDone.hidden = false;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredInstall = e;
+    if(!standalone) installBox.hidden = false;
+  });
+  installBtn.addEventListener("click", function(){
+    if(!deferredInstall) return;
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function(){ deferredInstall = null; installBox.hidden = true; });
+  });
+  window.addEventListener("appinstalled", function(){
+    installBox.hidden = true;
+    installDone.hidden = false;
+  });
 
   /* خدمة صغيرة عشان الموقع يتضاف للشاشة الرئيسية ويظهر في قايمة المشاركة */
   if("serviceWorker" in navigator){
