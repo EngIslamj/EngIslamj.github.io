@@ -167,20 +167,31 @@
     align-items:center;
     padding:12px;
   }
-  .frame-video{
-    width:100%;
-    max-width:960px;
-    aspect-ratio:16/9;
-    margin:auto 0;
+  @media (max-width:600px){ .v-main{padding:6px} }
+  /* الموبايل بالعرض: نوفّر المساحة للفيديو */
+  @media (max-height:500px){
+    .v-note{display:none}
+    .v-header{padding:4px 12px;font-size:13px}
+    .v-main{padding:4px}
   }
-  .frame-video iframe{
+  /* الإطار بياخد مقاسه بالضبط من الجافاسكربت حسب الشاشة ونوع المحتوى */
+  .frame{
+    position:relative;
+    flex:0 0 auto;
+    max-width:100%;
+    margin:auto;
+  }
+  .frame iframe{
+    display:block;
     width:100%;
     height:100%;
     border:none;
     border-radius:12px;
     background:#000;
   }
-  .frame-video{position:relative}
+  .frame.doc iframe{background:var(--card)}
+  /* المنشورات والتغريدات تبدأ من فوق وتسكرول */
+  .v-main.doc-mode .frame{margin:0 auto}
   .v-cover{
     position:absolute;
     inset:0;
@@ -209,20 +220,6 @@
     padding:12px 26px;
     cursor:pointer;
   }
-  .frame-post{
-    width:100%;
-    max-width:640px;
-    flex:1;
-    display:flex;
-  }
-  .frame-post iframe{
-    width:100%;
-    height:100%;
-    min-height:70vh;
-    border:none;
-    border-radius:12px;
-    background:var(--card);
-  }
   .v-note{
     flex:0 0 auto;
     text-align:center;
@@ -239,13 +236,13 @@
   <div class="card">
     <span class="badge">🛡️</span>
     <h1>العارض الآمن</h1>
-    <p class="sub">الزق رابط يوتيوب أو منشور فيسبوك، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
+    <p class="sub">الزق رابط يوتيوب أو فيسبوك أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
 
     <label for="urlInput">رابط الفيديو أو المنشور</label>
     <input class="url-input" id="urlInput" type="url" inputmode="url"
            placeholder="https://www.youtube.com/watch?v=..."
            autocomplete="off" spellcheck="false">
-    <p class="hint">يوتيوب: فيديو، شورت، أو لايف. فيسبوك: منشور عام أو فيديو عام.</p>
+    <p class="hint">يوتيوب: فيديو، شورت، أو لايف. فيسبوك: منشور أو فيديو أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
 
     <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
 
@@ -271,6 +268,7 @@
         <li>مفيش في الصفحة أي روابط خارجية: لا اقتراحات، لا بحث، لا صفحة رئيسية.</li>
         <li>يوتيوب بيشتغل بنسخة الخصوصية (من غير كوكيز تتبع) ومن غير فيديوهات مقترحة من قنوات تانية.</li>
         <li>فيسبوك بيشتغل بإضافة العرض الرسمية، والمنشور لازم يكون عام (Public) عشان يظهر.</li>
+        <li>تويتر (X) بيشتغل بعرض التغريدة الرسمي من غير تتبّع، وأي رابط جوه التغريدة مقفول.</li>
         <li>مفيش سيرفر ولا تسجيل دخول: كل حاجة بتحصل على الجهاز نفسه.</li>
       </ul>
     </details>
@@ -303,6 +301,7 @@
 
   /* ---------- قراءة وتنضيف الروابط ---------- */
   function validYtId(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id); }
+  function validTwId(id){ return typeof id === "string" && /^[0-9]{5,25}$/.test(id); }
 
   function parseLink(raw){
     raw = (raw || "").trim();
@@ -321,13 +320,13 @@
     }
     if(host === "youtube.com" || host === "m.youtube.com" ||
        host === "music.youtube.com" || host === "youtube-nocookie.com"){
-      var id = null;
+      var id = null, vert = false;
       if(u.pathname === "/watch") id = u.searchParams.get("v");
       else {
         var m = u.pathname.match(/^\/(shorts|embed|live|v)\/([A-Za-z0-9_-]{6,20})/);
-        if(m) id = m[2];
+        if(m){ id = m[2]; vert = m[1] === "shorts"; }
       }
-      if(validYtId(id)) return {v:1, s:"yt", id:id};
+      if(validYtId(id)) return vert ? {v:1, s:"yt", id:id, vert:1} : {v:1, s:"yt", id:id};
       return {err:"yt-noid"};
     }
 
@@ -357,15 +356,26 @@
       return {v:1, s:"fb", k:isVideo ? "video" : "post", u:clean};
     }
 
+    /* تويتر / إكس */
+    if(host === "t.co") return {err:"tw-short"};
+    if(host === "x.com" || host === "twitter.com" || host === "mobile.twitter.com" ||
+       host === "mobile.x.com" || host === "m.twitter.com"){
+      var tm = u.pathname.match(/^\/(?:[A-Za-z0-9_]{1,30}|i(?:\/web)?)\/status(?:es)?\/([0-9]{5,25})/);
+      if(tm) return {v:1, s:"tw", id:tm[1]};
+      return {err:"tw-notweet"};
+    }
+
     return {err:"host"};
   }
 
   var MESSAGES = {
     "empty":    "الزق الرابط الأول.",
     "bad":      "مش قادر أقرا الرابط ده. اتأكد إنه كامل وصحيح.",
-    "host":     "الرابط ده مش من يوتيوب ولا فيسبوك. الصفحة بتقبل الاتنين دول بس.",
+    "host":     "الرابط ده مش من يوتيوب ولا فيسبوك ولا تويتر (X). الصفحة بتقبل التلاتة دول بس.",
     "yt-noid":  "ده رابط يوتيوب بس مش فيه فيديو واضح. ابعت رابط فيديو أو شورت أو لايف.",
     "fb-nopost":"ده رابط فيسبوك بس مش منشور واضح. ابعت رابط منشور أو فيديو عام (مش صفحة أو بروفايل).",
+    "tw-short": "ده رابط مختصر (t.co). افتحه وانسخ رابط التغريدة الكامل اللي فيه /status/ والزقه هنا.",
+    "tw-notweet":"ده رابط تويتر بس مش تغريدة. ابعت رابط تغريدة فيه /status/ (من زرار المشاركة ← نسخ الرابط).",
     "fb-share": "ده رابط مشاركة مختصر، وفيسبوك ما بيعرضوش. افتحه في المتصفح، واستنى الصفحة تفتح، وبعدين انسخ الرابط الكامل من شريط العنوان (هتلاقي فيه reel أو videos أو posts) والزقه هنا."
   };
 
@@ -446,45 +456,121 @@
   });
 
   /* ---------- وضع العرض ---------- */
+  var layoutFn = null;   // بيتنده عند تغيير حجم الشاشة أو لفّها
+  var twFrame = null;    // إطار تويتر الحالي (لضبط ارتفاعه)
+
+  /* المساحة المتاحة لعرض المحتوى جوه الصفحة */
+  function avail(){
+    var cs = getComputedStyle(viewerMain);
+    var w = viewerMain.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var h = viewerMain.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    return {w: Math.max(200, w), h: Math.max(200, h)};
+  }
+  /* أكبر مقاس بنسبة ثابتة (ارتفاع ÷ عرض) يدخل في المساحة */
+  function fit(ratio, maxW){
+    var a = avail();
+    var w = Math.min(a.w, maxW || 1200);
+    var h = w * ratio;
+    if(h > a.h){ h = a.h; w = h / ratio; }
+    return {w: Math.floor(w), h: Math.floor(h)};
+  }
+  function makeFrame(cls, title, sandbox){
+    var wrap = document.createElement("div");
+    wrap.className = "frame " + cls;
+    var f = document.createElement("iframe");
+    f.setAttribute("sandbox", sandbox);
+    f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+    f.setAttribute("allowfullscreen", "");
+    f.setAttribute("title", title);
+    wrap.appendChild(f);
+    viewerMain.appendChild(wrap);
+    return {wrap: wrap, frame: f};
+  }
+
   function renderViewer(payload){
     generator.style.display = "none";
     viewer.style.display = "flex";
     viewerMain.innerHTML = "";
+    viewerMain.classList.remove("doc-mode");
+    layoutFn = null; twFrame = null;
 
     if(payload.s === "yt"){
-      var vWrap = document.createElement("div");
-      vWrap.className = "frame-video";
-      var vFrame = document.createElement("iframe");
-      vFrame.id = "ytFrame";
-      vFrame.src = "https://www.youtube-nocookie.com/embed/" + payload.id +
-                   "?rel=0&modestbranding=1&playsinline=1&color=white" +
-                   "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
-      vFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
-      vFrame.setAttribute("allow", "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");
-      vFrame.setAttribute("allowfullscreen", "");
-      vFrame.setAttribute("title", "فيديو يوتيوب");
-      vWrap.appendChild(vFrame);
-      viewerMain.appendChild(vWrap);
-      setupCover(vWrap);
+      var yt = makeFrame("media", "فيديو يوتيوب", "allow-scripts allow-same-origin allow-presentation");
+      yt.frame.id = "ytFrame";
+      yt.frame.src = "https://www.youtube-nocookie.com/embed/" + payload.id +
+                     "?rel=0&modestbranding=1&playsinline=1&color=white" +
+                     "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+      var ytRatio = payload.vert ? 16/9 : 9/16;   // الشورتس طولي
+      layoutFn = function(){
+        var d = fit(ytRatio, 1200);
+        yt.wrap.style.width = d.w + "px";
+        yt.wrap.style.height = d.h + "px";
+      };
+      layoutFn();
+      setupCover(yt.wrap);
       document.title = "فيديو آمن — العارض الآمن";
+
     } else if(payload.s === "fb"){
-      var pWrap = document.createElement("div");
-      pWrap.className = "frame-post";
-      var pFrame = document.createElement("iframe");
-      var plugin = payload.k === "video" ? "video.php" : "post.php";
-      pFrame.src = "https://www.facebook.com/plugins/" + plugin +
-                   "?href=" + encodeURIComponent(payload.u) +
-                   "&show_text=true&width=500&locale=ar_AR";
-      pFrame.setAttribute("sandbox", "allow-scripts allow-same-origin");
-      pFrame.setAttribute("scrolling", "yes");
-      pFrame.setAttribute("title", "منشور فيسبوك");
-      pWrap.appendChild(pFrame);
-      viewerMain.appendChild(pWrap);
-      document.title = "منشور آمن — العارض الآمن";
+      var isVideo = payload.k === "video";
+      var vertical = isVideo && /\/reel\//.test(payload.u);   // الريلز طولي
+      var fb = makeFrame(isVideo ? "media" : "doc", isVideo ? "فيديو فيسبوك" : "منشور فيسبوك",
+                         "allow-scripts allow-same-origin");
+      fb.frame.setAttribute("scrolling", isVideo ? "no" : "yes");
+      if(!isVideo) viewerMain.classList.add("doc-mode");
+      var lastW = 0;
+      layoutFn = function(){
+        var d;
+        if(isVideo) d = fit(vertical ? 16/9 : 9/16, 1200);
+        else { var a = avail(); d = {w: Math.floor(Math.min(a.w, 750)), h: Math.floor(a.h)}; }
+        fb.wrap.style.width = d.w + "px";
+        fb.wrap.style.height = d.h + "px";
+        /* إضافة فيسبوك بتاخد المقاس في الرابط، فنعيد التحميل لو العرض اتغير بوضوح */
+        if(Math.abs(d.w - lastW) > 30){
+          lastW = d.w;
+          fb.frame.src = "https://www.facebook.com/plugins/" + (isVideo ? "video.php" : "post.php") +
+                         "?href=" + encodeURIComponent(payload.u) +
+                         "&width=" + d.w + (isVideo ? "&height=" + d.h + "&show_text=false" : "&show_text=true") +
+                         "&locale=ar_AR";
+        }
+      };
+      layoutFn();
+      document.title = (isVideo ? "فيديو" : "منشور") + " آمن — العارض الآمن";
+
+    } else if(payload.s === "tw"){
+      var tw = makeFrame("doc", "تغريدة", "allow-scripts allow-same-origin allow-presentation");
+      viewerMain.classList.add("doc-mode");
+      twFrame = tw.frame;
+      tw.wrap.style.height = "520px";
+      tw.frame.src = "https://platform.twitter.com/embed/Tweet.html?id=" + payload.id +
+                     "&dnt=true&hideThread=true&theme=light&lang=ar";
+      layoutFn = function(){
+        tw.wrap.style.width = Math.floor(Math.min(avail().w, 550)) + "px";
+      };
+      layoutFn();
+      document.title = "تغريدة آمنة — العارض الآمن";
+
     } else {
       showGenerator();
     }
   }
+
+  /* تويتر بيبعت ارتفاع التغريدة الحقيقي، فنظبط الإطار عليه */
+  window.addEventListener("message", function(e){
+    if(!twFrame || e.source !== twFrame.contentWindow) return;
+    if(e.origin !== "https://platform.twitter.com") return;
+    var d = e.data;
+    if(typeof d === "string"){ try { d = JSON.parse(d); } catch(err){ return; } }
+    var emb = d && d["twttr.embed"];
+    if(!emb || emb.method !== "twttr.private.resize" || !emb.params || !emb.params[0]) return;
+    var h = Number(emb.params[0].height);
+    if(h > 50 && h < 5000) twFrame.parentNode.style.height = Math.ceil(h) + "px";
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ if(layoutFn) layoutFn(); }, 250);
+  });
 
   /* ---------- غطاء يخفي اقتراحات يوتيوب عند الإيقاف والانتهاء ---------- */
   function setupCover(wrap){
@@ -541,9 +627,11 @@
     if(!hash){ showGenerator(); return; }
     var payload;
     try { payload = decodePayload(hash); } catch(e){ payload = null; }
-    if(payload && payload.v === 1 && (payload.s === "yt" || payload.s === "fb")){
+    if(payload && payload.v === 1 && (payload.s === "yt" || payload.s === "fb" || payload.s === "tw")){
       if(payload.s === "yt" && !validYtId(payload.id)){ showGenerator(); return; }
-      if(payload.s === "fb" && typeof payload.u !== "string"){ showGenerator(); return; }
+      if(payload.s === "fb" && (typeof payload.u !== "string" ||
+         payload.u.indexOf("https://www.facebook.com/") !== 0)){ showGenerator(); return; }
+      if(payload.s === "tw" && !validTwId(payload.id)){ showGenerator(); return; }
       renderViewer(payload);
     } else {
       showGenerator();
