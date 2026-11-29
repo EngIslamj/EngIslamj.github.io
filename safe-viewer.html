@@ -107,6 +107,10 @@
   .btn.try:hover{background:linear-gradient(135deg,#0b5a54,#0f766e)}
   .btn.share{background:#0b5a54}
   .install-box{margin-top:18px}
+  .install-manual{margin-top:10px;background:#f7faf9;border:1px solid #d7e6e3;border-radius:12px;
+    padding:10px 14px;font-size:14px;color:var(--ink)}
+  .install-manual ol{margin:6px 22px 6px 0}
+  .install-manual li{margin-bottom:4px}
   .install-note,.install-done{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
   .install-done{color:var(--teal-dark);font-weight:700;margin-top:16px}
   .btn.share:hover{background:#08463f}
@@ -170,8 +174,9 @@
     font-size:14px;
     font-weight:700;
     margin-top:10px;
-    display:none;
+    min-height:0;
   }
+  .copied:empty{margin-top:0}
   details{
     margin-top:24px;
     border-top:1px solid var(--line);
@@ -370,11 +375,20 @@
         <button class="btn secondary" id="copyBtn" type="button">انسخ الرابط</button>
         <button class="btn share" id="waBtn" type="button">📤 مشاركة</button>
       </div>
-      <p class="copied" id="copiedMsg" role="status" aria-live="polite">تم النسخ ✅</p>
+      <p class="copied" id="copiedMsg" role="status" aria-live="polite"></p>
     </div>
 
     <div class="install-box" id="installBox" hidden>
-      <button class="btn secondary" id="installBtn" type="button">📲 ثبّت العارض كتطبيق على الموبايل</button>
+      <button class="btn secondary" id="installBtn" type="button" aria-controls="installManual">📲 ثبّت العارض كتطبيق على الموبايل</button>
+      <div class="install-manual" id="installManual" hidden>
+        <p>المتصفح لسه ما عرضش التثبيت لوحده، فثبّته بإيدك:</p>
+        <ol>
+          <li>دوس على قايمة المتصفح (⋮) اللي فوق.</li>
+          <li>اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية»، وبعدين «تثبيت».</li>
+          <li>لو ظهرلك اختيار «اختصار» (Shortcut) ما تختاروش، لأن الاختصار ما بيظهرش في قايمة المشاركة.</li>
+        </ol>
+        <p>لو كنت ضايفه قبل كده ومش ظاهر في المشاركة: امسحه من الشاشة الرئيسية، وافتح الصفحة دي تاني، وثبّته من جديد.</p>
+      </div>
       <p class="install-note">بعد التثبيت، من أي فيديو في فيسبوك أو يوتيوب أو إكس: دوس «مشاركة»، وبعدين «المزيد» أو «مشاركة عبر…»، واختار «العارض الآمن».</p>
     </div>
     <p class="install-done" id="installDone" hidden>✅ العارض متثبّت. من أي فيديو: «مشاركة» ← «المزيد» ← «العارض الآمن».</p>
@@ -400,11 +414,11 @@
 <div class="viewer" id="viewer">
   <div class="v-header">
     <img class="lock" src="assets/icon.svg" alt="" width="22" height="22">
-    <span class="v-title">عارض آمن - محتوى اختاره الوالد</span>
+    <span class="v-title">عارض آمن - اختيار بابا أو ماما</span>
     <button class="fs-btn" id="fsBtn" type="button" hidden>⛶ ملء الشاشة</button>
   </div>
   <div class="v-main" id="viewerMain"></div>
-  <div class="v-note">الصفحة دي بتعرض المحتوى ده فقط، ومفيش طريقة للخروج منها للموقع الأصلي.</div>
+  <div class="v-note">الصفحة دي بتعرض المحتوى ده بس، ومفيش طريقة تخرج منها للموقع الأصلي.</div>
 </div>
 
 <script>
@@ -472,6 +486,8 @@
     try { u = new URL(raw); } catch(e){ return {err:"bad"}; }
     if(u.protocol !== "https:" && u.protocol !== "http:") return {err:"bad"};
     var host = u.hostname.toLowerCase().replace(/^www\./,"");
+    var own = ownSafeLink(u);
+    if(own) return own;
 
     /* يوتيوب */
     if(host === "youtu.be"){
@@ -538,6 +554,40 @@
     }
 
     return {err:"host"};
+  }
+
+  /* بيرجّع نسخة نضيفة من بيانات الرابط الآمن، أو null لو فيها أي حاجة غلط */
+  function cleanPayload(p){
+    if(!p || typeof p !== "object" || p.v !== 1) return null;
+    if(p.s === "yt"){
+      var id = validYtId(p.id) ? p.id : null, list = validList(p.list) ? p.list : null;
+      if(!id && !list) return null;
+      if(p.id !== undefined && !id) return null;
+      var c = {v:1, s:"yt"};
+      if(id) c.id = id;
+      if(id && p.vert) c.vert = 1;
+      if(list) c.list = list;
+      var st = parseInt(p.st, 10);
+      if(id && st > 0) c.st = Math.min(86400, st);
+      return c;
+    }
+    if(p.s === "fb"){
+      if(typeof p.u !== "string" || p.u.indexOf("https://www.facebook.com/") !== 0 || p.u.length > 2000) return null;
+      if(p.k !== "video" && p.k !== "post") return null;
+      return {v:1, s:"fb", k:p.k, u:p.u};
+    }
+    if(p.s === "tw"){
+      if(!validTwId(p.id)) return null;
+      return {v:1, s:"tw", id:p.id};
+    }
+    return null;
+  }
+  /* رابط آمن معمول قبل كده (اتبعت لولي الأمر واتشارك تاني للعارض): نستخدمه زي ما هو */
+  function ownSafeLink(u){
+    if(u.host !== location.host || !/\/safe-viewer\.html$/.test(u.pathname)) return null;
+    var hm = u.hash.replace(/^#/, "").match(/^[A-Za-z0-9_-]+/);
+    if(!hm) return {err:"bad"};
+    try { return cleanPayload(decodePayload(hm[0])) || {err:"bad"}; } catch(e){ return {err:"bad"}; }
   }
 
   var MESSAGES = {
@@ -628,13 +678,15 @@
     currentSafeLink = baseUrl() + "#" + enc;
     safeLinkEl.textContent = currentSafeLink;
     resultBox.style.display = "block";
-    copiedMsg.style.display = "none";
+    copiedMsg.textContent = "";
   }
 
+  var copiedTimer = null;
   function copyLink(){
     var done = function(){
-      copiedMsg.style.display = "block";
-      setTimeout(function(){ copiedMsg.style.display = "none"; }, 2500);
+      copiedMsg.textContent = "تم النسخ ✅";
+      clearTimeout(copiedTimer);
+      copiedTimer = setTimeout(function(){ copiedMsg.textContent = ""; }, 2500);
     };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(currentSafeLink).then(done).catch(function(){ fallbackCopy(done); });
@@ -663,6 +715,14 @@
     sel.addRange(r);
   }
 
+  urlInput.addEventListener("paste", function(e){
+    var text = e.clipboardData && e.clipboardData.getData("text");
+    if(!text || !/\s/.test(text.trim())) return;   // رابط لوحده: اللصق العادي كفاية
+    var link = extractLink(text);
+    if(link === text.trim()) return;
+    e.preventDefault();
+    urlInput.value = link;
+  });
   makeBtn.addEventListener("click", makeSafeLink);
   urlInput.addEventListener("keydown", function(e){ if(e.key === "Enter") makeSafeLink(); });
   copyBtn.addEventListener("click", copyLink);
@@ -729,12 +789,7 @@
       layoutFn = function(){ doc.wrap.style.width = Math.floor(Math.min(avail().w, 750)) + "px"; };
       layoutFn();
       doc.frame.src = PLAYER_URL + "#" + encodePayload(payload);
-      var td = setTimeout(function(){
-        if(isoBooted || isoFrame !== doc.frame) return;
-        teardown();
-        renderLegacyPost(payload);
-      }, 8000);
-      cleanups.push(function(){ clearTimeout(td); isoFrame = null; isoDocWrap = null; });
+      watchBoot(doc.frame, function(){ renderLegacyPost(payload); });
       return;
     }
     var vertical = payload.s === "yt" ? !!payload.vert : /\/reel\//.test(payload.u);
@@ -750,15 +805,24 @@
     };
     layoutFn();
     iso.frame.src = PLAYER_URL + "#" + encodePayload(payload);
-    /* لو المشغّل المعزول ما اشتغلش (السيرفر واقع مثلًا)، نرجع للطريقة الداخلية */
-    var t = setTimeout(function(){
-      if(isoBooted || isoFrame !== iso.frame) return;
-      teardown();
+    watchBoot(iso.frame, function(){
       fsBtn.hidden = false;
       renderLegacy(payload);
       syncFsBtn();
-    }, 8000);
-    cleanups.push(function(){ clearTimeout(t); isoFrame = null; });
+    });
+  }
+  /* لو المشغّل المعزول ما اشتغلش (السيرفر واقع، أو رجّع صفحة خطأ)، نرجع للطريقة الداخلية.
+     8 ثواني لو مفيش رد خالص، أو ثانية ونص بعد ما الإطار يحمّل صفحة ما بلّغتش إنها اشتغلت. */
+  function watchBoot(frame, legacy){
+    var t1 = null, t2 = null;
+    function check(){
+      if(isoBooted || isoFrame !== frame) return;
+      teardown();
+      legacy();
+    }
+    t1 = setTimeout(check, 8000);
+    frame.addEventListener("load", function(){ clearTimeout(t2); t2 = setTimeout(check, 1500); });
+    cleanups.push(function(){ clearTimeout(t1); clearTimeout(t2); isoFrame = null; isoDocWrap = null; });
   }
 
   var layoutFn = null;   // بيتنده عند تغيير حجم الشاشة أو لفّها
@@ -1207,21 +1271,23 @@
 
   function route(){
     /* بعض التطبيقات بتلزق نقطة أو قوس في آخر الرابط؛ الحروف المسموحة في الترميز بس */
+    if(!location.hash){ showGenerator(); return; }
+    /* فيه # بس الكلام اللي بعدها مش ترميز سليم (اتغيّر وهو بيتبعت): للطفل رسالة، مش صفحة الإنشاء */
     var hm = location.hash.replace(/^#/, "").match(/^[A-Za-z0-9_-]+/);
-    var hash = hm ? hm[0] : "";
-    if(!hash){ showGenerator(); return; }
-    var payload;
-    try { payload = decodePayload(hash); } catch(e){ payload = null; }
-    if(payload && payload.v === 1 && (payload.s === "yt" || payload.s === "fb" || payload.s === "tw")){
-      if(payload.s === "yt" && !(validYtId(payload.id) || (!payload.id && validList(payload.list)))){ showBadLink(); return; }
-      if(payload.s === "fb" && (typeof payload.u !== "string" ||
-         payload.u.indexOf("https://www.facebook.com/") !== 0)){ showBadLink(); return; }
-      if(payload.s === "tw" && !validTwId(payload.id)){ showBadLink(); return; }
-      renderViewer(payload);
-    } else {
-      showBadLink();
-    }
+    var payload = null;
+    if(hm){ try { payload = cleanPayload(decodePayload(hm[0])); } catch(e){ payload = null; } }
+    if(payload) renderViewer(payload);
+    else showBadLink();
   }
+
+  /* وضع العرض: أي رابط يتضاف للصفحة (مثلًا من مكتبة فيسبوك في الطريقة الاحتياطية) ما يفتحش */
+  function blockLinks(e){
+    if(viewer.style.display !== "flex") return;
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if(a) e.preventDefault();
+  }
+  document.addEventListener("click", blockLinks, true);
+  document.addEventListener("auxclick", blockLinks, true);
 
   window.addEventListener("hashchange", route);
   route();
@@ -1245,15 +1311,24 @@
   var deferredInstall = null;
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
   if(standalone) installDone.hidden = false;
+  var installManual = document.getElementById("installManual");
+  /* أندرويد: الزرار ظاهر على طول (كروم ما بيعرضش التثبيت غير بعد ما الصفحة تتستخدم شوية)،
+     ولو المتصفح لسه ما عرضش التثبيت، بنوري خطوات التثبيت اليدوي */
+  if(!standalone && /Android/i.test(navigator.userAgent)) installBox.hidden = false;
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
     deferredInstall = e;
-    if(!standalone) installBox.hidden = false;
+    if(!standalone){ installBox.hidden = false; installManual.hidden = true; }
   });
   installBtn.addEventListener("click", function(){
-    if(!deferredInstall) return;
-    deferredInstall.prompt();
-    deferredInstall.userChoice.then(function(){ deferredInstall = null; installBox.hidden = true; });
+    if(!deferredInstall){
+      installManual.hidden = !installManual.hidden;
+      return;
+    }
+    var ev = deferredInstall; deferredInstall = null;
+    ev.prompt();
+    ev.userChoice.then(function(c){ if(c && c.outcome === "accepted") installBox.hidden = true; })
+      .catch(function(){});
   });
   window.addEventListener("appinstalled", function(){
     installBox.hidden = true;

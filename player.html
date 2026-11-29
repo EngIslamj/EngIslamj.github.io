@@ -13,7 +13,13 @@
   أي حاجة جواها، حتى مكتبات يوتيوب وفيسبوك، ما تقدرش تفتح نوافذ ولا تنقل الصفحة الأساسية،
   لأن المتصفح نفسه بيمنع ده على الإطار وكل اللي جواه.
 -->
-<link rel="stylesheet" href="https://engislamj.github.io/assets/fonts/fonts.css">
+<script>
+  /* أول حاجة: نبلّغ صفحة العارض إن المشغّل المعزول وصل، قبل الخطوط وأي حاجة تانية،
+     عشان النت البطيء ما يخليهاش ترجع للطريقة الاحتياطية */
+  try { if(window.parent !== window) window.parent.postMessage({sv: "boot", h: 0}, "https://engislamj.github.io"); } catch(e){}
+</script>
+<!-- الخطوط ما توقفش تشغيل الصفحة (font-display: swap) -->
+<link rel="stylesheet" href="https://engislamj.github.io/assets/fonts/fonts.css" media="print" onload="this.media='all'">
 <style>
   :root{--teal:#0f766e;--teal-dark:#0b5a54}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -68,7 +74,6 @@
     try { if(window.parent !== window) window.parent.postMessage({sv: type, h: h || 0}, PARENT_ORIGIN); } catch(e){}
   }
 
-  tell("boot");   // صفحة العارض تعرف إن المشغّل المعزول اشتغل
 
   /* ---------- مقاس المحتوى بنسبته الأصلية في نص الشاشة ---------- */
   var ratio = 9/16;   // ارتفاع ÷ عرض
@@ -115,7 +120,7 @@
 
   /* ---------- يوتيوب ---------- */
   var YT_ERRORS = {
-    2:   ["الرابط ده فيه مشكلة", "ابعت لبابا أو ماما يبعتوا الرابط تاني."],
+    2:   ["الرابط ده فيه مشكلة", "اطلب من بابا أو ماما يبعتوه تاني."],
     5:   ["الفيديو ده مش بيشتغل على الجهاز ده", "جرّب من جهاز تاني أو متصفح تاني."],
     100: ["الفيديو ده اتشال أو بقى خاص", "صاحبه شاله أو قفله، فمش متاح دلوقتي."],
     101: ["صاحب الفيديو مانع عرضه برّه يوتيوب", "فمش هينفع يتعرض هنا. اطلب فيديو تاني."],
@@ -247,15 +252,38 @@
   }
 
   /* ---------- منشور فيسبوك (صورة + كلام) بطوله الكامل ---------- */
+  function postWidth(){ return Math.max(320, Math.min(750, Math.floor(window.innerWidth) || 500)); }
   function playFbPost(){
     document.documentElement.classList.add("doc");
-    var w = Math.floor(window.innerWidth) || 500;
-    var v = document.createElement("div");
-    v.className = "fb-post";
-    v.setAttribute("data-href", p.u);
-    v.setAttribute("data-width", String(Math.max(320, Math.min(750, w))));
-    v.setAttribute("data-show-text", "true");
-    box.appendChild(v);
+    var w = postWidth();
+    function makePost(){
+      box.innerHTML = "";
+      var v = document.createElement("div");
+      v.className = "fb-post";
+      v.setAttribute("data-href", p.u);
+      v.setAttribute("data-width", String(w));
+      v.setAttribute("data-show-text", "true");
+      box.appendChild(v);
+    }
+    makePost();
+    var mode = "sdk";   // "sdk" | "plugin" | "failed"
+    var rt = null;
+    /* لف الموبايل: المنشور بيتعمل من جديد بالعرض الجديد (فيسبوك بيرسمه بعرض ثابت) */
+    window.addEventListener("resize", function(){
+      clearTimeout(rt);
+      rt = setTimeout(function(){
+        var nw = postWidth();
+        if(Math.abs(nw - w) < 30 || mode === "failed") return;
+        w = nw;
+        if(mode === "plugin"){ var pf = box.querySelector("iframe"); if(pf) pf.src = pluginSrc(); return; }
+        makePost();   // لو المكتبة لسه بتتحمّل، هتقرا العرض الجديد لما تخلص
+        if(window.FB && FB.XFBML) FB.XFBML.parse(box);
+      }, 350);
+    });
+    function pluginSrc(){
+      return "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(p.u) +
+             "&width=" + w + "&show_text=true&locale=ar_AR";
+    }
 
     /* أي تغيير في طول المنشور نبلّغ بيه صفحة العارض */
     var lastH = 0;
@@ -270,6 +298,7 @@
     var done = false;
     var timer = setTimeout(function(){
       if(done) return;
+      mode = "failed";
       fail("المنشور ده مش متاح", "ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.");
     }, 15000);
     window.fbAsyncInit = function(){
@@ -283,14 +312,14 @@
     s.onerror = function(){
       if(done) return;
       done = true; clearTimeout(timer);
+      mode = "plugin";
       /* المكتبة ما اتحمّلتش: إضافة فيسبوك العادية بطول ثابت كبير */
       box.innerHTML = "";
       var f = document.createElement("iframe");
       f.title = "منشور فيسبوك";
       f.setAttribute("scrolling", "no");
       f.style.height = "900px";
-      f.src = "https://www.facebook.com/plugins/post.php?href=" + encodeURIComponent(p.u) +
-              "&width=" + Math.max(320, Math.min(750, w)) + "&show_text=true&locale=ar_AR";
+      f.src = pluginSrc();
       box.appendChild(f);
       report();
     };
