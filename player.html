@@ -18,8 +18,14 @@
      عشان النت البطيء ما يخليهاش ترجع للطريقة الاحتياطية */
   try { if(window.parent !== window) window.parent.postMessage({sv: "boot", h: 0}, "https://engislamj.github.io"); } catch(e){}
 </script>
-<!-- الخطوط ما توقفش تشغيل الصفحة (font-display: swap) -->
-<link rel="stylesheet" href="https://engislamj.github.io/assets/fonts/fonts.css" media="print" onload="this.media='all'">
+<!-- الخطوط ما توقفش تشغيل الصفحة (font-display: swap). بتتحمّل بسكربت عشان قواعد الحماية (CSP) بتمنع onload جوه الوسوم -->
+<script>
+  (function(){
+    var l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = "https://engislamj.github.io/assets/fonts/fonts.css";
+    document.head.appendChild(l);
+  })();
+</script>
 <style>
   :root{--teal:#0f766e;--teal-dark:#0b5a54}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -30,6 +36,10 @@
   #box iframe{display:block;width:100%;height:100%;border:0}
   /* فيسبوك بيحدد مقاس الإطار بنفسه؛ بنخليه يملا الصندوق */
   #box .fb-video,#box .fb-video span,#box .fb-video iframe{width:100% !important;height:100% !important}
+  /* غطا شفاف فوق ركنين الفيديو اللي فوق: زرار «مشاركة» وما شابه ما بيدوسش */
+  .shield{position:absolute;top:0;width:min(120px,30%);height:min(96px,40%);z-index:4;background:transparent}
+  .shield.l{left:0}
+  .shield.r{right:0}
   .cover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
     gap:14px;background:#0b1f1d;color:#fff;text-align:center;padding:18px;z-index:5}
   .cover.show{display:flex}
@@ -106,6 +116,14 @@
     cover.classList.add("show");
   }
   function hideCover(){ cover.classList.remove("show"); }
+  function addShields(){
+    ["l", "r"].forEach(function(side){
+      var d = document.createElement("div");
+      d.className = "shield " + side;
+      d.setAttribute("aria-hidden", "true");
+      box.appendChild(d);
+    });
+  }
 
   function fail(text, subText){
     if(document.documentElement.classList.contains("doc")){
@@ -145,6 +163,7 @@
     f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     f.src = src;
     box.appendChild(f);
+    addShields();
     box.appendChild(cover);
 
     var player = null;
@@ -192,23 +211,53 @@
 
   /* ---------- فيسبوك ---------- */
   function playFacebook(){
+    /* بنخمّن الشكل من الرابط (reel = طولي)، وبعد ما فيسبوك يعرض الفيديو بنقيس شكله الحقيقي،
+       لأن فيه «ريلز» بالعرض وفيديوهات عادية بالطول */
     var vertical = /\/reel\//.test(p.u);
     ratio = vertical ? 16/9 : 9/16;
     layout();
-    var v = document.createElement("div");
-    v.className = "fb-video";
-    v.setAttribute("data-href", p.u);
-    v.setAttribute("data-width", String(Math.floor(parseFloat(box.style.width) || 500)));
-    v.setAttribute("data-show-text", "false");
-    v.setAttribute("data-allowfullscreen", "false");
-    box.appendChild(v);
+    function build(){
+      Array.prototype.forEach.call(box.querySelectorAll(".fb-video"), function(n){ n.parentNode.removeChild(n); });
+      var v = document.createElement("div");
+      v.className = "fb-video";
+      v.setAttribute("data-href", p.u);
+      v.setAttribute("data-width", String(Math.floor(parseFloat(box.style.width) || 500)));
+      v.setAttribute("data-show-text", "false");
+      v.setAttribute("data-allowfullscreen", "false");
+      box.insertBefore(v, box.firstChild);
+      return v;
+    }
+    build();
+    addShields();
     box.appendChild(cover);
 
-    var done = false;
+    var done = false, corrected = false;
     var timer = setTimeout(function(){
       if(done) return;
       fail("الفيديو ده مش متاح", "ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.");
     }, 15000);
+
+    /* المقاس اللي فيسبوك حطه للإطار (حتى لو إحنا مكبّرينه) بيقول شكل الفيديو الحقيقي */
+    function realRatio(){
+      var sp = box.querySelector(".fb-video span");
+      if(!sp) return 0;
+      var w = parseFloat(sp.style.width), h = parseFloat(sp.style.height);
+      return (w > 50 && h > 50) ? h / w : 0;
+    }
+    function checkShape(){
+      if(corrected) return;
+      var r = realRatio();
+      if(!r || Math.abs(r - ratio) / ratio < 0.12) return;
+      corrected = true;
+      ratio = Math.max(0.4, Math.min(2.2, r));
+      tell("ratio", ratio);          // العارض بيظبط شكل الإطار
+      setTimeout(function(){         // بعد ما الإطار يتظبط: نعرض الفيديو تاني بالعرض الجديد
+        layout();
+        done = false;
+        build();
+        FB.XFBML.parse(box);
+      }, 450);
+    }
 
     window.fbAsyncInit = function(){
       FB.init({xfbml: false, version: "v19.0"});
@@ -225,6 +274,14 @@
         player.subscribe("error", function(){
           showCover("الفيديو ده مش متاح", "ممكن يكون مش عام (Public)، أو صاحبه شاله.", "", null);
         });
+        /* فيسبوك ممكن يظبط المقاس بعد الجاهزية بشوية */
+        if(!corrected){
+          checkShape();
+          var tries = 0, iv = setInterval(function(){
+            if(corrected || ++tries > 12){ clearInterval(iv); return; }
+            checkShape();
+          }, 250);
+        }
       });
       FB.XFBML.parse(box);
     };
@@ -245,6 +302,7 @@
               "&height=" + Math.floor(parseFloat(box.style.height) || 280) +
               "&show_text=false&allowfullscreen=false&locale=ar_AR";
       box.appendChild(f);
+      addShields();
       box.appendChild(cover);
       tell("ready");
     };

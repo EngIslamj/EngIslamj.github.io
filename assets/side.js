@@ -63,12 +63,21 @@
         aBtn.hidden = true;
       }
     });
+    var DONE_TEXT = "العارض متثبّت عندك ✅ استخدمه من «مشاركة» ← «المزيد» ← «العارض الآمن».";
+    var aText = el("p", {text: standalone && platform === "android" ? DONE_TEXT
+                                                                   : "ثبّته كتطبيق، وهيظهر في قايمة «مشاركة» من أي تطبيق."});
     var android = el("div", {cls: "sv-opt"}, [
-      el("h4", {}, ["🤖 أندرويد"]),
-      el("p", {text: standalone && platform === "android" ? "العارض متثبّت عندك ✅ استخدمه من «مشاركة» ← «العارض الآمن»."
-                                                          : "ثبّته كتطبيق، وهيظهر في قايمة «مشاركة» من أي تطبيق."}),
+      el("h4", {}, ["🤖 أندرويد"]), aText,
       standalone ? null : aBtn, aSteps
     ]);
+    /* متثبّت على الموبايل ده بس مفتوح من المتصفح: نقوله إنه متثبّت بدل زرار التثبيت */
+    if(!standalone && platform === "android" && navigator.getInstalledRelatedApps){
+      navigator.getInstalledRelatedApps().then(function(apps){
+        if(!apps || !apps.length) return;
+        aText.textContent = DONE_TEXT;
+        aBtn.hidden = true; aSteps.hidden = true;
+      }).catch(function(){});
+    }
 
     /* آيفون */
     var ios = el("div", {cls: "sv-opt"}, [
