@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>العارض الآمن للأطفال</title>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
 <meta name="description" content="اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو تويتر يفتح لأطفالك المحتوى ده بس.">
 <style>
   :root{
@@ -43,7 +48,8 @@
     gap:12px;
     padding:10px 16px;
   }
-  .brand{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+  .brand{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+  .brand img{border-radius:8px}
   .menu{display:flex;gap:6px;list-style:none;flex-wrap:wrap}
   .menu a{
     display:block;
@@ -73,7 +79,7 @@
     padding:32px 24px;
     text-align:center;
   }
-  .badge{font-size:44px;display:block}
+  .logo{display:block;margin:0 auto;border-radius:18px;box-shadow:0 6px 16px rgba(15,118,110,.25)}
   h1{font-size:24px;margin:8px 0 6px}
   p{color:var(--muted);font-size:15px}
   .cta{
@@ -99,7 +105,7 @@
 
 <nav class="site-nav" aria-label="قائمة الموقع">
   <div class="nav-inner">
-    <a class="brand" href="./">🛡️ العارض الآمن</a>
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="28" height="28"> العارض الآمن</a>
     <ul class="menu">
       <li><a href="./" aria-current="page">الرئيسية</a></li>
       <li><a class="highlight" href="safe-viewer.html">العارض الآمن</a></li>
@@ -109,7 +115,7 @@
 
 <main>
   <div class="card">
-    <span class="badge">🛡️</span>
+    <img class="logo" src="assets/icon.svg" alt="" width="72" height="72">
     <h1>العارض الآمن للأطفال</h1>
     <p>اعمل رابط آمن لفيديو يوتيوب أو فيسبوك أو تويتر (X)، يفتح لأطفالك المحتوى ده بس من غير ما يقدروا يخرجوا للموقع نفسه. مجاني، ومن غير تسجيل، ومتاح لأي أب أو أم.</p>
     <a class="cta" href="safe-viewer.html">افتح العارض الآمن</a>

@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>العارض الآمن للأطفال</title>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
 <style>
   :root{
     --bg:#f6f3ef;
@@ -42,7 +47,8 @@
     width:100%;
     padding:32px 24px;
   }
-  .badge{font-size:44px;text-align:center;display:block}
+  .logo{display:block;margin:0 auto;width:64px;height:64px;border-radius:16px;
+    box-shadow:0 6px 16px rgba(15,118,110,.25)}
   h1{
     font-size:26px;
     text-align:center;
@@ -69,6 +75,32 @@
     transition:border-color .15s;
   }
   .url-input:focus{outline:none;border-color:var(--teal)}
+  .input-row{display:flex;gap:8px;align-items:stretch}
+  .input-row .url-input{flex:1;min-width:0}
+  .new-btn{
+    flex:0 0 auto;
+    border:1.5px solid var(--line);
+    background:#fbfaf8;
+    color:var(--muted);
+    border-radius:12px;
+    padding:0 14px;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .new-btn:hover{border-color:var(--teal);color:var(--teal-dark)}
+  .btn.try{
+    margin-top:12px;
+    font-size:18px;
+    padding:15px;
+    background:linear-gradient(135deg,#0f766e,#14a394);
+    box-shadow:0 8px 20px rgba(15,118,110,.30);
+  }
+  .btn.try:hover{background:linear-gradient(135deg,#0b5a54,#0f766e)}
+  .btn.wa{background:#25d366}
+  .btn.wa:hover{background:#1da851}
   .hint{font-size:13px;color:var(--muted);margin-top:6px}
   .btn{
     display:block;
@@ -158,7 +190,39 @@
     font-size:15px;
     flex:0 0 auto;
   }
-  .v-header .lock{font-size:18px}
+  .v-header .lock{width:22px;height:22px;border-radius:6px;flex:0 0 auto}
+  .v-header .v-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fs-btn{
+    flex:0 0 auto;
+    border:none;
+    border-radius:10px;
+    background:var(--teal);
+    color:#fff;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    padding:6px 12px;
+    cursor:pointer;
+  }
+  /* ملء الشاشة لإطار العارض نفسه (مش للمشغّل) عشان الغطاء يفضل ظاهر */
+  .frame:fullscreen,.frame.pseudo-fs{
+    width:100vw !important;height:100vh !important;max-width:none;
+    margin:0;border-radius:0;background:#000;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .frame.pseudo-fs{position:fixed;inset:0;height:100dvh !important;z-index:50}
+  .frame:fullscreen iframe,.frame.pseudo-fs iframe,
+  .frame:fullscreen .fb-video, .frame:fullscreen .fb-video span,
+  .frame.pseudo-fs .fb-video, .frame.pseudo-fs .fb-video span{
+    width:100% !important;height:100% !important;border-radius:0;
+  }
+  .frame:fullscreen > div:not(.v-cover), .frame.pseudo-fs > div:not(.v-cover){width:100%;height:100%}
+  .fs-exit{
+    display:none;position:absolute;top:10px;left:10px;z-index:3;
+    border:none;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;
+    font-family:inherit;font-size:14px;font-weight:700;padding:8px 14px;cursor:pointer;
+  }
+  .frame:fullscreen .fs-exit,.frame.pseudo-fs .fs-exit{display:block}
   .v-main{
     flex:1;
     overflow:auto;
@@ -234,14 +298,17 @@
 <!-- ===== وضع الإنشاء: لولي الأمر ===== -->
 <div class="wrap" id="generator">
   <div class="card">
-    <span class="badge">🛡️</span>
+    <img class="logo" src="assets/icon.svg" alt="" width="64" height="64">
     <h1>العارض الآمن</h1>
     <p class="sub">الزق رابط يوتيوب أو فيسبوك أو تويتر (X)، وهيطلعلك رابط آمن تبعته لولادك: يفتح لهم المحتوى ده وبس، من غير ما يقدروا يطلعوا للموقع نفسه.</p>
 
     <label for="urlInput">رابط الفيديو أو المنشور</label>
-    <input class="url-input" id="urlInput" type="url" inputmode="url"
-           placeholder="https://www.youtube.com/watch?v=..."
-           autocomplete="off" spellcheck="false">
+    <div class="input-row">
+      <input class="url-input" id="urlInput" type="url" inputmode="url"
+             placeholder="https://www.youtube.com/watch?v=..."
+             autocomplete="off" spellcheck="false">
+      <button class="new-btn" id="resetBtn" type="button" title="امسح وابدأ رابط جديد">↺ جديد</button>
+    </div>
     <p class="hint">يوتيوب: فيديو، شورت، أو لايف. فيسبوك: منشور أو فيديو أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
 
     <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
@@ -250,13 +317,10 @@
 
     <div class="result" id="resultBox">
       <div class="link-box" id="safeLink"></div>
+      <button class="btn try" id="tryBtn" type="button">▶ جرّب الرابط</button>
       <div class="row">
-        <button class="btn" id="copyBtn" type="button">انسخ الرابط</button>
-        <button class="btn secondary" id="waBtn" type="button">واتساب</button>
-      </div>
-      <div class="row">
-        <button class="btn ghost" id="tryBtn" type="button">جرّب الرابط</button>
-        <button class="btn ghost" id="resetBtn" type="button">رابط جديد</button>
+        <button class="btn secondary" id="copyBtn" type="button">انسخ الرابط</button>
+        <button class="btn wa" id="waBtn" type="button">واتساب</button>
       </div>
       <p class="copied" id="copiedMsg">تم النسخ ✅</p>
     </div>
@@ -270,7 +334,8 @@
         <li>فيسبوك بيشتغل بإضافة العرض الرسمية، والمنشور لازم يكون عام (Public) عشان يظهر.</li>
         <li>روابط مشاركة فيسبوك المختصرة بتتحوّل للرابط الكامل تلقائيًا عن طريق سيرفر صغير خاص بالموقع، وما بيتحفظش فيه أي حاجة.</li>
         <li>تويتر (X) بيشتغل بعرض التغريدة الرسمي من غير تتبّع، وأي رابط جوه التغريدة مقفول.</li>
-        <li>مفيش سيرفر ولا تسجيل دخول: كل حاجة بتحصل على الجهاز نفسه.</li>
+        <li>مفيش تسجيل دخول، والموقع ما بيحفظش أي روابط ولا بيانات.</li>
+        <li>ملء الشاشة بيكبّر الفيديو جوه العارض نفسه، فالغطاء والقفل بيفضلوا شغالين.</li>
       </ul>
     </details>
   </div>
@@ -279,8 +344,9 @@
 <!-- ===== وضع العرض: للطفل ===== -->
 <div class="viewer" id="viewer">
   <div class="v-header">
-    <span class="lock">🛡️</span>
-    <span>عارض آمن — محتوى اختاره الوالد</span>
+    <img class="lock" src="assets/icon.svg" alt="" width="22" height="22">
+    <span class="v-title">عارض آمن - محتوى اختاره الوالد</span>
+    <button class="fs-btn" id="fsBtn" type="button" hidden>⛶ ملء الشاشة</button>
   </div>
   <div class="v-main" id="viewerMain"></div>
   <div class="v-note">الصفحة دي بتعرض المحتوى ده فقط، ومفيش طريقة للخروج منها للموقع الأصلي.</div>
@@ -512,7 +578,7 @@
     var f = document.createElement("iframe");
     f.setAttribute("sandbox", sandbox);
     f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
-    f.setAttribute("allowfullscreen", "");
+    if(cls.indexOf("media") < 0) f.setAttribute("allowfullscreen", "");
     f.setAttribute("title", title);
     wrap.appendChild(f);
     viewerMain.appendChild(wrap);
@@ -530,9 +596,10 @@
       var yt = makeFrame("media", "فيديو يوتيوب", "allow-scripts allow-same-origin allow-presentation");
       yt.frame.id = "ytFrame";
       yt.frame.src = "https://www.youtube-nocookie.com/embed/" + payload.id +
-                     "?rel=0&modestbranding=1&playsinline=1&color=white" +
+                     "?rel=0&modestbranding=1&playsinline=1&color=white&fs=0" +
                      "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
       var ytRatio = payload.vert ? 16/9 : 9/16;   // الشورتس طولي
+      if(payload.vert) yt.wrap.classList.add("vert");
       layoutFn = function(){
         var d = fit(ytRatio, 1200);
         yt.wrap.style.width = d.w + "px";
@@ -540,11 +607,11 @@
       };
       layoutFn();
       setupCover(yt.wrap);
-      document.title = "فيديو آمن — العارض الآمن";
+      document.title = "فيديو آمن - العارض الآمن";
 
     } else if(payload.s === "fb" && payload.k === "video"){
       renderFbVideo(payload.u, /\/reel\//.test(payload.u));
-      document.title = "فيديو آمن — العارض الآمن";
+      document.title = "فيديو آمن - العارض الآمن";
 
     } else if(payload.s === "fb"){
       var fb = makeFrame("doc", "منشور فيسبوك", "allow-scripts allow-same-origin");
@@ -562,7 +629,7 @@
         }
       };
       layoutFn();
-      document.title = "منشور آمن — العارض الآمن";
+      document.title = "منشور آمن - العارض الآمن";
 
     } else if(payload.s === "tw"){
       var tw = makeFrame("doc", "تغريدة", "allow-scripts allow-same-origin allow-presentation");
@@ -575,11 +642,12 @@
         tw.wrap.style.width = Math.floor(Math.min(avail().w, 550)) + "px";
       };
       layoutFn();
-      document.title = "تغريدة آمنة — العارض الآمن";
+      document.title = "تغريدة آمنة - العارض الآمن";
 
     } else {
       showGenerator();
     }
+    syncFsBtn();
   }
 
   /* تويتر بيبعت ارتفاع التغريدة الحقيقي، فنظبط الإطار عليه */
@@ -594,10 +662,61 @@
     if(h > 50 && h < 5000) twFrame.parentNode.style.height = Math.ceil(h) + "px";
   });
 
+  /* ---------- ملء الشاشة: بنكبّر إطار العارض كله (الفيديو + الغطاء) ---------- */
+  var fsBtn = document.getElementById("fsBtn");
+  function mediaWrap(){ return viewerMain.querySelector(".frame.media"); }
+  function inFs(){
+    var w = mediaWrap();
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || (w && w.classList.contains("pseudo-fs")));
+  }
+  function ensureExitBtn(w){
+    if(w.querySelector(".fs-exit")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "fs-exit"; b.textContent = "✕ خروج";
+    b.addEventListener("click", exitFs);
+    w.appendChild(b);
+  }
+  function enterFs(){
+    var w = mediaWrap(); if(!w) return;
+    ensureExitBtn(w);
+    var req = w.requestFullscreen || w.webkitRequestFullscreen;
+    var done = function(){
+      /* الفيديو العرضي يلف الشاشة بالعرض على الموبايل لو ينفع */
+      if(!w.classList.contains("vert") && screen.orientation && screen.orientation.lock){
+        screen.orientation.lock("landscape").catch(function(){});
+      }
+    };
+    if(req){
+      try {
+        var r = req.call(w, {navigationUI: "hide"});
+        if(r && r.then) r.then(done).catch(function(){ w.classList.add("pseudo-fs"); });
+        else done();
+      } catch(e){ w.classList.add("pseudo-fs"); }
+    } else {
+      w.classList.add("pseudo-fs");   // آيفون: تكبير جوه الصفحة
+    }
+  }
+  function exitFs(){
+    var w = mediaWrap();
+    if(w) w.classList.remove("pseudo-fs");
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+    else if(document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    if(screen.orientation && screen.orientation.unlock){ try { screen.orientation.unlock(); } catch(e){} }
+  }
+  fsBtn.addEventListener("click", function(){ if(inFs()) exitFs(); else enterFs(); });
+  function syncFsBtn(){ fsBtn.hidden = !mediaWrap(); }
+
   var resizeTimer = null;
   window.addEventListener("resize", function(){
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function(){ if(layoutFn) layoutFn(); }, 250);
+    /* أثناء ملء الشاشة ما نعيدش تحميل المشغّل */
+    resizeTimer = setTimeout(function(){ if(layoutFn && !inFs()) layoutFn(); }, 250);
+  });
+  document.addEventListener("fullscreenchange", function(){
+    if(!document.fullscreenElement){
+      if(screen.orientation && screen.orientation.unlock){ try { screen.orientation.unlock(); } catch(e){} }
+      setTimeout(function(){ if(layoutFn) layoutFn(); }, 300);
+    }
   });
 
   /* ---------- غطاء يخفي الاقتراحات عند الإيقاف والانتهاء ---------- */
@@ -657,7 +776,7 @@
   var fbCurrent = null;   // {wrap, player, cover}
   function renderFbVideo(url, vertical){
     var wrap = document.createElement("div");
-    wrap.className = "frame media fbv";
+    wrap.className = "frame media fbv" + (vertical ? " vert" : "");
     wrap.style.visibility = "hidden";
     viewerMain.appendChild(wrap);
     if(!document.getElementById("fb-root")){
@@ -700,7 +819,7 @@
       v.setAttribute("data-href", url);
       v.setAttribute("data-width", String(d.w));
       v.setAttribute("data-show-text", "false");
-      v.setAttribute("data-allowfullscreen", "true");
+      v.setAttribute("data-allowfullscreen", "false");
       holder.appendChild(v);
       if(window.FB && window.FB.XFBML) window.FB.XFBML.parse(wrap);
     }
@@ -711,8 +830,9 @@
     var fallbackTimer = setTimeout(function(){
       if(state.player || fbCurrent !== state) return;
       viewerMain.innerHTML = "";
-      var fb = makeFrame("media", "فيديو فيسبوك", "allow-scripts allow-same-origin");
+      var fb = makeFrame("media" + (vertical ? " vert" : ""), "فيديو فيسبوك", "allow-scripts allow-same-origin");
       fb.frame.setAttribute("scrolling", "no");
+      syncFsBtn();
       var fw = 0;
       layoutFn = function(){
         var d = fit(vertical ? 16/9 : 9/16, 1200);
@@ -720,13 +840,15 @@
         if(Math.abs(d.w - fw) > 30){
           fw = d.w;
           fb.frame.src = "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) +
-                         "&width=" + d.w + "&height=" + d.h + "&show_text=false&locale=ar_AR";
+                         "&width=" + d.w + "&height=" + d.h + "&show_text=false&allowfullscreen=false&locale=ar_AR";
         }
       };
       layoutFn();
     }, 9000);
 
     if(window.FB){ return; }
+    /* مكتبة فيسبوك شغالة في صفحتنا؛ نمنعها تفتح أي نافذة أو تاب */
+    window.open = function(){ return null; };
     window.fbAsyncInit = function(){
       window.FB.init({xfbml: false, version: "v19.0"});
       window.FB.Event.subscribe("xfbml.ready", function(msg){
