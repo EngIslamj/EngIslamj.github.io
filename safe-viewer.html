@@ -155,7 +155,16 @@
     margin-top:16px;
     display:none;
   }
-  .result{display:none;margin-top:20px}
+  .result{display:none;margin-top:20px;border-radius:16px}
+  .result.fresh{animation:fresh 1.2s ease-out}
+  @keyframes fresh{0%{box-shadow:0 0 0 0 rgba(15,118,110,.55);transform:scale(.98)}
+    35%{box-shadow:0 0 0 10px rgba(15,118,110,.18);transform:scale(1)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
+  .making{margin-top:14px;text-align:center;color:var(--teal-dark);font-weight:700;font-size:15px}
+  .making[hidden]{display:none}
+  .making .spin{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-left:6px;border:3px solid #cfe5e2;
+    border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.result.fresh{animation:none}.making .spin{animation:none}}
   .result .link-box{
     direction:ltr;
     text-align:left;
@@ -368,13 +377,12 @@
     <label for="urlInput">رابط الفيديو أو المنشور</label>
     <div class="input-row">
       <input class="url-input" id="urlInput" type="url" inputmode="url"
-             placeholder="https://www.youtube.com/watch?v=..."
              autocomplete="off" spellcheck="false">
       <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة">📋 لصق رابط جديد</button>
     </div>
     <p class="hint">يوتيوب: فيديو، شورت، لايف، أو قايمة تشغيل (ولو الرابط فيه وقت بداية هيتحفظ). فيسبوك: منشور أو فيديو أو ريلز عام. إنستجرام: منشور أو ريلز عام. تويتر (X): تغريدة فيها فيديو أو صور.</p>
 
-    <button class="btn" id="makeBtn" type="button">أنشئ الرابط الآمن</button>
+    <p class="making" id="makeStatus" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span> بعمل الرابط الآمن...</p>
 
     <div class="error" id="errorBox" role="alert"></div>
 
@@ -638,7 +646,7 @@
   var viewer     = document.getElementById("viewer");
   var viewerMain = document.getElementById("viewerMain");
   var urlInput   = document.getElementById("urlInput");
-  var makeBtn    = document.getElementById("makeBtn");
+  var makeStatus = document.getElementById("makeStatus");
   var errorBox   = document.getElementById("errorBox");
   var resultBox  = document.getElementById("resultBox");
   var safeLinkEl = document.getElementById("safeLink");
@@ -649,7 +657,12 @@
   var copiedMsg  = document.getElementById("copiedMsg");
 
   var currentSafeLink = "";
-  var MAKE_TEXT = makeBtn.textContent;
+  var making = false;   // تحويل رابط مختصر شغال دلوقتي
+  function setMaking(on, text){
+    making = on;
+    makeStatus.hidden = !on;
+    if(on) makeStatus.lastChild.textContent = " " + (text || "بعمل الرابط الآمن...");
+  }
   var BASE_TITLE = document.title;
   var makeSeq = 0;   // بيلغي نتيجة تحويل قديمة لو ولي الأمر غيّر الرابط أو داس جديد
   /* window.open بيتقفل في وضع العرض، فأزرار ولي الأمر بتستخدم النسخة الأصلية */
@@ -680,18 +693,17 @@
   }
 
   function makeSafeLink(){
-    if(makeBtn.disabled) return;   // تحويل شغال فعلًا (Enter مرتين مثلًا)
+    if(making) return;   // تحويل شغال فعلًا (Enter مرتين مثلًا)
     errorBox.style.display = "none";
     var raw = extractLink(urlInput.value);
     var payload = parseLink(raw);
     var seq = ++makeSeq;
     if(payload.err === "fb-share"){
-      makeBtn.disabled = true;
-      makeBtn.textContent = "بحوّل الرابط المختصر...";
+      resultBox.style.display = "none";
+      setMaking(true, "بحوّل الرابط المختصر...");
       resolveShare(raw).then(function(full){
         if(seq !== makeSeq) return;
-        makeBtn.disabled = false;
-        makeBtn.textContent = MAKE_TEXT;
+        setMaking(false);
         var p2 = full ? parseLink(full) : {err:"fb-share"};
         if(p2.err === "fb-share" || !full) p2 = {err:"fb-share-fail"};
         finishSafeLink(p2);
@@ -708,6 +720,8 @@
     currentSafeLink = baseUrl() + "#" + enc;
     safeLinkEl.textContent = currentSafeLink;
     resultBox.style.display = "block";
+    /* تنويه إن الرابط الآمن اتعمل: الكارت بيلمع لحظة */
+    resultBox.classList.remove("fresh"); void resultBox.offsetWidth; resultBox.classList.add("fresh");
     copiedMsg.textContent = "";
     /* جاي من قايمة «مشاركة»: ننسخ الرابط لوحده ونجهّز زرار «ابعته دلوقتي» (فتح القايمة لازم دوسة من المستخدم) */
     var sn = document.getElementById("shareNow");
@@ -767,9 +781,27 @@
     if(link === text.trim()) return;
     e.preventDefault();
     urlInput.value = link;
+    clearTimeout(autoTimer); sharedFlow = false;
+    makeSafeLink();
   });
-  makeBtn.addEventListener("click", function(){ sharedFlow = false; makeSafeLink(); });
-  urlInput.addEventListener("keydown", function(e){ if(e.key === "Enter") makeSafeLink(); });
+  /* الرابط الآمن بيتعمل لوحده: فورًا بعد اللصق، وبعد ما يخلص كتابة لو بيكتبه بإيده */
+  var autoTimer = null;
+  urlInput.addEventListener("input", function(e){
+    sharedFlow = false;
+    clearTimeout(autoTimer);
+    if(!urlInput.value.trim()){
+      makeSeq++; setMaking(false);
+      resultBox.style.display = "none"; errorBox.style.display = "none";
+      return;
+    }
+    errorBox.style.display = "none";      // الرسالة والرابط القديمين كانوا للرابط اللي قبله
+    resultBox.style.display = "none";
+    var pasted = e && e.inputType === "insertFromPaste";
+    autoTimer = setTimeout(function(){ makeSeq++; setMaking(false); makeSafeLink(); }, pasted ? 30 : 900);
+  });
+  urlInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ clearTimeout(autoTimer); sharedFlow = false; makeSafeLink(); }
+  });
   copyBtn.addEventListener("click", copyLink);
   function shareSafeLink(){
     /* قايمة المشاركة بتاعة الموبايل (واتساب، تليجرام، رسايل...)؛ ولو مش متاحة نفتح واتساب */
@@ -789,8 +821,8 @@
   resetBtn.addEventListener("click", function(){
     sharedFlow = false;
     makeSeq++;
-    makeBtn.disabled = false;
-    makeBtn.textContent = MAKE_TEXT;
+    clearTimeout(autoTimer);
+    setMaking(false);
     urlInput.value = "";
     resultBox.style.display = "none";
     errorBox.style.display = "none";
