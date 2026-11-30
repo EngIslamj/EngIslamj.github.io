@@ -240,6 +240,10 @@
   .ed-add{margin-top:10px;border:1.5px solid var(--teal);background:#fff;color:var(--teal-dark);border-radius:10px;padding:7px 12px;
     font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   .ed-note{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .save-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .save-btns a,.save-btns button{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;border:1.5px solid var(--teal);
+    background:#fff;color:var(--teal-dark);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+  .save-btns .ext{border-color:#d6d1c7;color:#57534e}
   .ed-on{display:inline-block;margin-inline-start:6px;font-size:12px;color:#b45309}
   details ul{margin-block:10px 0;margin-inline:22px 0;font-size:14px;color:var(--muted)}
   details li{margin-bottom:6px}
@@ -467,6 +471,11 @@
         <button class="btn share" id="waBtn" type="button" data-en="📤 Share">📤 مشاركة</button>
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite"></p>
+      <details class="edits save-box" id="saveBox">
+        <summary data-en="💾 Save to your device (video, photos, text)">💾 احفظ على جهازك (فيديو، صور، نص)</summary>
+        <div class="save-btns" id="saveBtns"></div>
+        <p class="ed-note" id="saveNote"></p>
+      </details>
       <details class="edits" id="editsBox" hidden>
         <summary><span data-en="🎚️ Edit the video (optional)">🎚️ تعديلات على الفيديو (اختياري)</span><span class="ed-on" id="edOn" hidden></span></summary>
         <label class="ed-mute"><input type="checkbox" id="edMute"> <span data-en="🔇 Mute the whole video">🔇 اكتم صوت الفيديو كله</span></label>
@@ -884,6 +893,72 @@
       .catch(function(){ clearTimeout(t); return null; });
   }
 
+  /* ---------- حفظ على جهاز ولي الأمر (مش في صفحة الطفل) ---------- */
+  var WORKER = "https://fb-link-resolver.eng-eslam-2006.workers.dev";
+  var saveBox = document.getElementById("saveBox"), saveBtns = document.getElementById("saveBtns"), saveNote = document.getElementById("saveNote");
+  var saveFor = null;   // المحتوى اللي اتجهّزت له الخيارات
+  function sourceUrl(p){
+    if(p.s === "yt") return p.id ? "https://www.youtube.com/watch?v=" + p.id : "https://www.youtube.com/playlist?list=" + p.list;
+    if(p.s === "fb") return p.u;
+    if(p.s === "tw") return "https://x.com/i/status/" + p.id;
+    if(p.s === "ig") return "https://www.instagram.com/" + (p.k === "p" ? "p" : "reel") + "/" + p.id + "/";
+    if(p.s === "tg") return "https://t.me/" + p.c + "/" + p.m;
+    return "";
+  }
+  function saveLink(label, href, ext){
+    var a = document.createElement("a");
+    a.textContent = label; a.href = href;
+    if(ext){ a.className = "ext"; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    saveBtns.appendChild(a);
+  }
+  function dlHref(src, name){ return WORKER + "/dl?n=" + encodeURIComponent(name) + "&u=" + encodeURIComponent(src); }
+  function loadSave(p){
+    if(saveFor === p) return;
+    saveFor = p;
+    saveBtns.innerHTML = ""; saveNote.textContent = L("بجهّز خيارات الحفظ...", "Preparing save options...");
+    var src = sourceUrl(p);
+    var api = p.s === "fb" ? WORKER + "/fbmedia?k=" + (p.k === "post" ? "post" : "video") + "&u=" + encodeURIComponent(p.u)
+            : p.s === "tg" ? WORKER + "/tgmedia?c=" + p.c + "&m=" + p.m + (p.one ? "&one=1" : "")
+            : p.s === "tw" ? WORKER + "/xmedia?id=" + p.id : "";
+    function addCobalt(){
+      /* موقع مجاني مفتوح المصدر ومن غير إعلانات، بيفتح والرابط جاهز */
+      if(p.s !== "tg" && src) saveLink(L("🌐 تحميل من cobalt.tools", "🌐 Download via cobalt.tools"), "https://cobalt.tools/#" + encodeURIComponent(src), true);
+    }
+    function done(d){
+      if(saveFor !== p) return;
+      saveNote.textContent = "";
+      var tag = p.s + "-" + (p.id || p.m || Date.now().toString(36));
+      var media = [];
+      if(d){
+        if(p.s === "fb" && d.src) media.push({t: "video", src: d.src});
+        if(p.s === "fb" && d.img){ var m = d.img.match(/[?&]u=([^&]+)/); if(m) media.push({t: "photo", src: decodeURIComponent(m[1])}); }
+        if(d.media) media = media.concat(d.media.filter(function(x){ return x && x.src; }));
+      }
+      var nv = 0, np = 0;
+      media.slice(0, 10).forEach(function(x, i){
+        if(x.t === "video"){ nv++; saveLink(L("⬇️ الفيديو", "⬇️ Video") + (media.length > 1 ? " " + (i + 1) : ""), dlHref(x.src, "safe-viewer-" + tag + "-" + (i + 1))); }
+        else { np++; saveLink(L("🖼️ صورة", "🖼️ Photo") + (media.length > 1 ? " " + (i + 1) : ""), dlHref(x.src, "safe-viewer-" + tag + "-" + (i + 1))); }
+      });
+      if(d && d.text){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = L("📋 انسخ النص", "📋 Copy text");
+        b.addEventListener("click", function(){
+          var ok = function(){ b.textContent = L("✅ اتنسخ", "✅ Copied"); setTimeout(function(){ b.textContent = L("📋 انسخ النص", "📋 Copy text"); }, 2000); };
+          if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.text).then(ok).catch(function(){});
+        });
+        saveBtns.appendChild(b);
+      }
+      var useCobalt = !nv && (p.s === "yt" || p.s === "ig" || !media.length);   // فيديو ما قدرناش نجيبه بنفسنا
+      if(useCobalt) addCobalt();
+      if(!saveBtns.children.length) saveNote.textContent = L("مفيش حاجة تتحفظ من المحتوى ده.", "Nothing to save from this one.");
+      else if(nv || np) saveNote.textContent = L("الملفات بتنزل على جهازك على طول. وخلي بالك من حقوق أصحاب المحتوى.", "Files download straight to your device. Please respect the creators' rights.");
+      else if(useCobalt) saveNote.textContent = L("بيفتح موقع cobalt.tools المجاني (من غير إعلانات) والرابط جاهز فيه، وتختار الجودة وتحمّل.", "Opens the free, ad-free cobalt.tools with your link ready; pick the quality and download.");
+    }
+    if(!api){ done(null); return; }
+    fetch(api, {credentials: "omit"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(done);
+  }
+  saveBox.addEventListener("toggle", function(){ if(saveBox.open && basePayload) loadSave(basePayload); });
+
   /* ---------- تعديلات على الفيديو ---------- */
   var basePayload = null;
   var editsBox = document.getElementById("editsBox");
@@ -960,6 +1035,7 @@
   function finishSafeLink(payload){
     if(payload.err){ showError(payload.err); return; }
     basePayload = payload;
+    saveFor = null; saveBox.open = false; saveBtns.innerHTML = ""; saveNote.textContent = "";
     /* رابط جديد = تعديلات جديدة */
     edMute.checked = false; edRows.innerHTML = ""; editsBox.open = false;
     editsBox.hidden = !editable(payload);
