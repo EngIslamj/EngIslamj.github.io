@@ -920,9 +920,17 @@
     var api = p.s === "fb" ? WORKER + "/fbmedia?k=" + (p.k === "post" ? "post" : "video") + "&u=" + encodeURIComponent(p.u)
             : p.s === "tg" ? WORKER + "/tgmedia?c=" + p.c + "&m=" + p.m + (p.one ? "&one=1" : "")
             : p.s === "tw" ? WORKER + "/xmedia?id=" + p.id : "";
-    function addCobalt(){
-      /* موقع مجاني مفتوح المصدر ومن غير إعلانات، بيفتح والرابط جاهز */
-      if(p.s !== "tg" && src) saveLink(L("🌐 تحميل من cobalt.tools", "🌐 Download via cobalt.tools"), "https://cobalt.tools/#" + encodeURIComponent(src), true);
+    var IS_ANDROID = /Android/i.test(navigator.userAgent || "");
+    function addSealX(){
+      /* تطبيق SealX على أندرويد: بنبعتله الرابط من قايمة المشاركة، وتختاره منها */
+      if(p.s === "tg" || !src) return;
+      if(IS_ANDROID && navigator.share){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = L("📲 حمّل بتطبيق SealX", "📲 Download with SealX");
+        b.addEventListener("click", function(){ navigator.share({url: src}).catch(function(){}); });
+        saveBtns.appendChild(b);
+      }
+      saveLink(L("⬇️ نزّل SealX من جوجل بلاي", "⬇️ Get SealX on Google Play"), "https://play.google.com/store/apps/details?id=com.hkapps.sealdownloader", true);
     }
     function done(d){
       if(saveFor !== p) return;
@@ -949,10 +957,12 @@
         saveBtns.appendChild(b);
       }
       var useCobalt = !nv && (p.s === "yt" || p.s === "ig" || !media.length);   // فيديو ما قدرناش نجيبه بنفسنا
-      if(useCobalt) addCobalt();
+      if(useCobalt) addSealX();
       if(!saveBtns.children.length) saveNote.textContent = L("مفيش حاجة تتحفظ من المحتوى ده.", "Nothing to save from this one.");
       else if(nv || np) saveNote.textContent = L("الملفات بتنزل على جهازك على طول. وخلي بالك من حقوق أصحاب المحتوى.", "Files download straight to your device. Please respect the creators' rights.");
-      else if(useCobalt) saveNote.textContent = L("بيفتح موقع cobalt.tools المجاني (من غير إعلانات) والرابط جاهز فيه، وتختار الجودة وتحمّل.", "Opens the free, ad-free cobalt.tools with your link ready; pick the quality and download.");
+      else if(useCobalt) saveNote.textContent = IS_ANDROID
+        ? L("دوس «حمّل بتطبيق SealX» واختاره من قايمة المشاركة، وهو هيحمّل الفيديو بالجودة اللي تختارها. (لو مش متثبّت، نزّله الأول من جوجل بلاي.)", "Tap “Download with SealX” and pick it from the share menu; it downloads the video in the quality you choose. (If it's not installed, get it from Google Play first.)")
+        : L("SealX تطبيق أندرويد: افتح الصفحة دي من موبايل أندرويد عشان تحمّل بيه.", "SealX is an Android app: open this page on an Android phone to download with it.");
     }
     if(!api){ done(null); return; }
     fetch(api, {credentials: "omit"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(done);
