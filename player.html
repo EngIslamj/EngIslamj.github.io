@@ -40,6 +40,11 @@
   .shield{position:absolute;top:0;width:min(120px,30%);height:min(96px,40%);z-index:4;background:transparent}
   .shield.l{left:0}
   .shield.r{right:0}
+  /* تعديلات ولي الأمر: جزء مستخبي */
+  .seg-hide{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;pointer-events:none;
+    background:#0b1f1d radial-gradient(circle at 50% 40%,#12403b 0,#0b1f1d 70%);color:#e9c46a;font-size:17px;font-weight:700;text-align:center;padding:12px}
+  .seg-hide.on{display:flex}
+  .vwrap{position:relative}
   .cover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
     gap:14px;background:#0b1f1d;color:#fff;text-align:center;padding:18px;z-index:5}
   .cover.show{display:flex}
@@ -161,6 +166,78 @@
     tell("ready");
   }
 
+  /* ---------- تعديلات ولي الأمر: كتم الصوت، وتعمية أو كتم أو تخطي أجزاء بالثانية ---------- */
+  function validCuts(c){
+    if(!Array.isArray(c) || c.length > 12) return [];
+    var out = [];
+    for(var i = 0; i < c.length; i++){
+      var x = c[i];
+      if(!Array.isArray(x) || x.length !== 3) return [];
+      var a = Number(x[0]), b = Number(x[1]), t = Number(x[2]);
+      if(!(a >= 0 && b > a && b <= 86400 && (t === 1 || t === 2 || t === 3 || t === 4))) return [];
+      out.push([a, b, t]);
+    }
+    return out;
+  }
+  var CUTS = validCuts(p && p.cut);
+  var MUTE_ALL = !!(p && p.mu === 1);
+  var HAS_EDITS = MUTE_ALL || CUTS.length > 0;
+  function segHide(parent){
+    var d = document.createElement("div");
+    d.className = "seg-hide";
+    d.setAttribute("aria-hidden", "true");
+    d.textContent = L("🙈 الجزء ده مستخبي", "🙈 This part is hidden");
+    parent.appendChild(d);
+    return d;
+  }
+  /* api: time() بالثواني، muted()، mute(true/false)، seek(t) */
+  function runEdits(api, overlay){
+    if(!HAS_EDITS) return;
+    var forced = false;
+    function tick(){
+      var t;
+      try { t = api.time(); } catch(e){ return; }
+      if(typeof t !== "number" || isNaN(t)) return;
+      var hide = false, mute = MUTE_ALL, skipTo = -1;
+      for(var i = 0; i < CUTS.length; i++){
+        var c = CUTS[i];
+        if(t >= c[0] - 0.35 && t < c[1]){
+          if(c[2] === 4) skipTo = Math.max(skipTo, c[1]);
+          else { if(c[2] & 1) hide = true; if(c[2] & 2) mute = true; }
+        }
+      }
+      if(skipTo >= 0){ hide = true; mute = true; try { api.seek(skipTo + 0.05); } catch(e){} }
+      if(overlay) overlay.classList.toggle("on", hide);
+      try {
+        var m = api.muted();
+        if(mute && !m){ api.mute(true); forced = true; }
+        else if(!mute && forced){ if(m) api.mute(false); forced = false; }
+      } catch(e){}
+    }
+    tick();
+    setInterval(tick, 150);
+  }
+  function editsForVideo(v, holder){
+    if(!HAS_EDITS) return;
+    if(MUTE_ALL) v.muted = true;
+    var ov = segHide(holder);
+    runEdits({
+      time: function(){ return v.currentTime; },
+      muted: function(){ return v.muted; },
+      mute: function(on){ v.muted = on; },
+      seek: function(t){ v.currentTime = t; }
+    }, ov);
+  }
+  /* الفيديو في كارت: نحطه جوه غلاف عشان غطا الجزء المستخبي يبقى فوقه بالظبط */
+  function wrapVideo(v){
+    if(!HAS_EDITS) return v;
+    var w = document.createElement("div");
+    w.className = "vwrap";
+    w.appendChild(v);
+    editsForVideo(v, w);
+    return w;
+  }
+
   /* ---------- يوتيوب ---------- */
   var YT_ERRORS = {
     2:   ["الرابط ده فيه مشكلة", "اطلب من بابا أو ماما يبعتوه تاني."],
@@ -198,6 +275,8 @@
     f.src = src;
     box.appendChild(f);
     addShields();
+    var ytHide = HAS_EDITS ? segHide(box) : null;
+    if(HAS_EDITS) loadingOn();   // التعديلات لازم تشتغل قبل ما الفيديو يبان
     box.appendChild(cover);
 
     var player = null;
@@ -205,6 +284,7 @@
     var ytReady = false;
     var ytTimer = setTimeout(function(){
       if(ytReady || !window.YT) return;
+      loadingOff();
       showCover(L("الفيديو مش راضي يفتح على الجهاز ده", "This video won't open on this device"),
                 L("لو فيه رقابة أبوية على الجهاز: اطلب من بابا أو ماما يسمحوا بموقع youtube-nocookie.com", "If this device has parental controls: ask Mom or Dad to allow youtube-nocookie.com"), "", null);
     }, 12000);
@@ -222,7 +302,18 @@
     window.onYouTubeIframeAPIReady = function(){
       player = new YT.Player("yt", {
         events: {
-          onReady: function(){ ytReady = true; clearTimeout(ytTimer); hideCover(); tell("ready"); },
+          onReady: function(){
+            ytReady = true; clearTimeout(ytTimer); hideCover(); loadingOff(); tell("ready");
+            if(HAS_EDITS){
+              if(MUTE_ALL) try { player.mute(); } catch(e){}
+              runEdits({
+                time: function(){ return player.getCurrentTime(); },
+                muted: function(){ return player.isMuted(); },
+                mute: function(on){ if(on) player.mute(); else player.unMute(); },
+                seek: function(t){ player.seekTo(t, true); }
+              }, ytHide);
+            }
+          },
           onStateChange: function(e){
             if(e.data === 0){                       // انتهى
               if(list && !isLastInList()) return;   // لسه فيه فيديو بعده في القايمة
@@ -246,7 +337,11 @@
     };
     var s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
-    s.onerror = function(){ tell("ready"); };   // الفيديو شغال حتى من غير الغطاء
+    s.onerror = function(){
+      /* من غير مكتبة يوتيوب ما نقدرش نطبّق التعديلات، فما نعرضش الفيديو */
+      if(HAS_EDITS){ fail(L("الفيديو ده مش متاح دلوقتي", "This video isn't available right now"), L("جرّب تاني بعد شوية.", "Try again in a little while.")); return; }
+      tell("ready");
+    };   // الفيديو شغال حتى من غير الغطاء
     document.head.appendChild(s);
   }
 
@@ -301,6 +396,7 @@
       });
       v.src = d.src;
       box.appendChild(v);
+      editsForVideo(v, box);
       box.appendChild(cover);
       tell("ready");
     }).catch(function(){ onFail(); });
@@ -329,7 +425,7 @@
         v.addEventListener("error", function(){ if(!triedSd && FBCDN.test(d.sd || "")){ triedSd = true; v.src = d.sd; } });
         noMenu(v);
         v.src = d.src;
-        mw.appendChild(v); vc.appendChild(mw); box.appendChild(vc);
+        mw.appendChild(wrapVideo(v)); vc.appendChild(mw); box.appendChild(vc);
         tell("ready");
         return;
       }
@@ -416,8 +512,19 @@
         done = true;
         clearTimeout(timer);
         var player = m.instance;
+        fbPlayer = player;
         loadingOff();
         tell("ready");
+        if(HAS_EDITS && !fbEdits){
+          fbEdits = true;
+          if(MUTE_ALL) try { player.mute(); } catch(e){}
+          runEdits({
+            time: function(){ return fbPlayer.getCurrentPosition(); },
+            muted: function(){ return fbPlayer.isMuted(); },
+            mute: function(on){ if(on) fbPlayer.mute(); else fbPlayer.unmute(); },
+            seek: function(t){ fbPlayer.seek(t); }
+          }, segHide(box));
+        }
         player.subscribe("startedPlaying", hideCover);
         player.subscribe("finishedPlaying", function(){
           showCover(L("خلص الفيديو 👏", "All done 👏"), "", L("شوفه تاني ↻", "Watch again ↻"), function(){ player.seek(0); player.play(); });
@@ -439,7 +546,9 @@
     var s = document.createElement("script");
     s.src = "https://connect.facebook.net/" + L("ar_AR", "en_US") + "/sdk.js";
     s.async = true;
-    s.onerror = function(){ goNative(pluginFrame); };
+    var fbPlayer = null, fbEdits = false;
+    /* إضافة فيسبوك العادية ما بتسمحش نطبّق التعديلات، فمع التعديلات ما نستخدمهاش */
+    s.onerror = function(){ goNative(HAS_EDITS ? null : pluginFrame); };
     /* آخر حل: إضافة فيسبوك العادية (برضه جوه الإطار المقفول) */
     function pluginFrame(){
       box.innerHTML = "";
@@ -463,6 +572,17 @@
   function postWidth(){ return Math.max(320, Math.min(750, Math.floor(window.innerWidth) || 500)); }
   function playFbPost(){
     document.documentElement.classList.add("doc");
+    /* مع التعديلات: منشور فيسبوك الرسمي ما بيسمحش نتحكم في الفيديو اللي جواه، فبنعرضه بمشغّلنا على طول */
+    if(HAS_EDITS){
+      var dlast = 0;
+      var drep = function(){ var h = Math.ceil(box.getBoundingClientRect().height); if(h > 40 && Math.abs(h - dlast) > 2){ dlast = h; tell("height", h); } };
+      if(window.ResizeObserver) new ResizeObserver(drep).observe(box);
+      nativePost(function(){
+        fail(L("المنشور ده مش متاح", "This post isn't available"), L("ممكن يكون مش عام (Public)، أو صاحبه شاله، أو النت بطيء.", "It may not be public, its owner may have removed it, or the internet is slow."));
+      });
+      drep();
+      return;
+    }
     var w = postWidth();
     function makePost(){
       box.innerHTML = "";
@@ -606,7 +726,7 @@
               v.addEventListener("error", function(){ if(!vt){ vt = true; v.src = viaServer(x.src); } });
               noMenu(v);
               v.src = x.src;
-              mw.appendChild(v);
+              mw.appendChild(wrapVideo(v));
             } else {
               /* فيديو كبير: تليجرام ما بيعرضوش برّه التطبيق، فبنعرض صورته بس */
               var bg = document.createElement("div"); bg.className = "big";

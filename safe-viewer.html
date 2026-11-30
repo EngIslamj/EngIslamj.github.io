@@ -226,6 +226,21 @@
     font-size:14px;
     color:var(--teal-dark);
   }
+  /* تعديلات على الفيديو */
+  .edits{margin-top:14px;padding:10px 12px;border:1px dashed #d8c9a8;border-radius:12px;background:#fffdf8}
+  .edits summary{font-size:14.5px}
+  .ed-mute{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14.5px;font-weight:700;color:#3d3833;cursor:pointer}
+  .ed-mute input{width:19px;height:19px;accent-color:var(--teal)}
+  .ed-h{margin-top:12px;font-size:14px;font-weight:700;color:#3d3833}
+  .ed-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+  .ed-row input{width:68px;padding:8px 6px;border:1.5px solid #d6d1c7;border-radius:9px;font:inherit;font-size:15px;text-align:center;direction:ltr;background:#fff}
+  .ed-row input.bad{border-color:#c2410c;background:#fff4ed}
+  .ed-row select{padding:8px 6px;border:1.5px solid #d6d1c7;border-radius:9px;font:inherit;font-size:14px;background:#fff;color:#3d3833}
+  .ed-row .ed-x{border:0;background:transparent;color:#a8a29e;font-size:18px;cursor:pointer;padding:4px 6px}
+  .ed-add{margin-top:10px;border:1.5px solid var(--teal);background:#fff;color:var(--teal-dark);border-radius:10px;padding:7px 12px;
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .ed-note{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .ed-on{display:inline-block;margin-inline-start:6px;font-size:12px;color:#b45309}
   details ul{margin-block:10px 0;margin-inline:22px 0;font-size:14px;color:var(--muted)}
   details li{margin-bottom:6px}
 
@@ -452,6 +467,14 @@
         <button class="btn share" id="waBtn" type="button" data-en="📤 Share">📤 مشاركة</button>
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite"></p>
+      <details class="edits" id="editsBox" hidden>
+        <summary><span data-en="🎚️ Edit the video (optional)">🎚️ تعديلات على الفيديو (اختياري)</span><span class="ed-on" id="edOn" hidden></span></summary>
+        <label class="ed-mute"><input type="checkbox" id="edMute"> <span data-en="🔇 Mute the whole video">🔇 اكتم صوت الفيديو كله</span></label>
+        <p class="ed-h" data-en="🙈 Parts to hide, mute or skip (minute:second)">🙈 أجزاء تتخبّى أو تتكتم أو تتعدّى (دقيقة:ثانية)</p>
+        <div id="edRows"></div>
+        <button type="button" class="ed-add" id="edAdd" data-en="+ Add a part">+ أضف جزء</button>
+        <p class="ed-note" data-en="Edits are saved inside the link, so every change here makes a new link. Send it when you're done. Tip: use “Try the link” to find the exact seconds.">التعديلات بتتحفظ جوه الرابط، فأي تغيير هنا بيعمل رابط جديد. ابعته بعد ما تخلص. نصيحة: افتح «جرّب الرابط» عشان تعرف الثواني بالظبط.</p>
+      </details>
     </div>
 
     <div class="install-box" id="installBox" hidden>
@@ -667,7 +690,29 @@
     if(!p || typeof p !== "object" || p.v !== 1) return null;
     var c0 = cleanPayloadCore(p);
     if(c0 && p.l === "en") c0.l = "en";
+    if(c0 && editable(c0)){
+      if(p.mu === 1) c0.mu = 1;
+      var cuts = cleanCuts(p.cut);
+      if(cuts === null) return null;          // تعديلات بايظة = رابط مش موثوق
+      if(cuts.length) c0.cut = cuts;
+    } else if(c0 && (p.mu !== undefined || p.cut !== undefined)) return null;
     return c0;
+  }
+  /* التعديلات (كتم وتعمية) بتشتغل بس مع يوتيوب (فيديو واحد) وفيسبوك وتليجرام */
+  function editable(p){ return (p.s === "yt" && !!p.id && !p.list) || p.s === "fb" || p.s === "tg"; }
+  function hasEdits(p){ return !!p && (p.mu === 1 || (Array.isArray(p.cut) && p.cut.length > 0)); }
+  function cleanCuts(c){
+    if(c === undefined) return [];
+    if(!Array.isArray(c) || c.length > 12) return null;
+    var out = [];
+    for(var i = 0; i < c.length; i++){
+      var x = c[i];
+      if(!Array.isArray(x) || x.length !== 3) return null;
+      var a = Number(x[0]), b = Number(x[1]), t = Number(x[2]);
+      if(!(a >= 0 && b > a && b <= 86400 && [1,2,3,4].indexOf(t) >= 0)) return null;
+      out.push([a, b, t]);
+    }
+    return out;
   }
   function cleanPayloadCore(p){
     if(p.s === "yt"){
@@ -763,6 +808,7 @@
   var copiedMsg  = document.getElementById("copiedMsg");
 
   var currentSafeLink = "";
+  var currentPayload = null;   // المحتوى المعروض دلوقتي (عشان نعرف لو فيه تعديلات)
   var making = false;   // تحويل رابط مختصر شغال دلوقتي
   function setMaking(on, text){
     making = on;
@@ -819,14 +865,122 @@
     finishSafeLink(payload);
   }
 
+  /* ---------- رابط مختصر: engislamj.github.io/s#XXXXXXXX ---------- */
+  var SHORT_API = "https://fb-link-resolver.eng-eslam-2006.workers.dev/s";
+  var shortCache = {};
+  function shortFor(enc){
+    if(shortCache[enc]) return Promise.resolve(shortCache[enc]);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 6000);
+    return fetch(SHORT_API, {method: "POST", body: enc, headers: {"Content-Type": "text/plain"}, signal: ctrl ? ctrl.signal : undefined})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        clearTimeout(t);
+        if(!j || !/^[0-9A-Za-z]{8}$/.test(j.id || "")) return null;
+        var u = location.origin + "/s#" + j.id;
+        shortCache[enc] = u;
+        return u;
+      })
+      .catch(function(){ clearTimeout(t); return null; });
+  }
+
+  /* ---------- تعديلات على الفيديو ---------- */
+  var basePayload = null;
+  var editsBox = document.getElementById("editsBox");
+  var edMute = document.getElementById("edMute");
+  var edRows = document.getElementById("edRows");
+  var edOn = document.getElementById("edOn");
+  var CUT_TYPES = [[1, L("تعمية", "Hide")], [3, L("تعمية + كتم", "Hide + mute")], [2, L("كتم بس", "Mute only")], [4, L("تخطّي", "Skip")]];
+  function parseTime(v){
+    v = String(v || "").trim().replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); }).replace(/[.,؛،]/g, ":");
+    if(!/^\d{1,5}(:\d{1,2}){0,2}$/.test(v)) return NaN;
+    var parts = v.split(":").map(Number), t = 0;
+    for(var i = 0; i < parts.length; i++){
+      if(i > 0 && parts[i] > 59) return NaN;
+      t = t * 60 + parts[i];
+    }
+    return t <= 86400 ? t : NaN;
+  }
+  function addEditRow(){
+    if(edRows.children.length >= 12) return;
+    var row = document.createElement("div");
+    row.className = "ed-row";
+    var a = document.createElement("input"), b = document.createElement("input"), sel = document.createElement("select"), x = document.createElement("button");
+    [a, b].forEach(function(inp, i){
+      inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off";
+      inp.placeholder = i ? "1:35" : "1:20";
+      inp.setAttribute("aria-label", i ? L("لحد", "To") : L("من", "From"));
+    });
+    CUT_TYPES.forEach(function(ct){ var o = document.createElement("option"); o.value = ct[0]; o.textContent = ct[1]; sel.appendChild(o); });
+    x.type = "button"; x.className = "ed-x"; x.textContent = "✕"; x.setAttribute("aria-label", L("امسح الجزء ده", "Remove this part"));
+    x.addEventListener("click", function(){ row.parentNode.removeChild(row); editsChanged(); });
+    var s1 = document.createElement("span"); s1.textContent = L("من", "From");
+    var s2 = document.createElement("span"); s2.textContent = L("لحد", "to");
+    row.appendChild(s1); row.appendChild(a); row.appendChild(s2); row.appendChild(b); row.appendChild(sel); row.appendChild(x);
+    [a, b].forEach(function(inp){ inp.addEventListener("input", editsChanged); });
+    sel.addEventListener("change", editsChanged);
+    edRows.appendChild(row);
+    a.focus();
+  }
+  function readEdits(){
+    var cuts = [];
+    Array.prototype.forEach.call(edRows.children, function(row){
+      var ins = row.querySelectorAll("input"), a = parseTime(ins[0].value), b = parseTime(ins[1].value);
+      var empty = !ins[0].value.trim() && !ins[1].value.trim();
+      var ok = !isNaN(a) && !isNaN(b) && b > a;
+      ins[0].classList.toggle("bad", !empty && (isNaN(a) || (ok === false && !isNaN(b))));
+      ins[1].classList.toggle("bad", !empty && !!ins[1].value.trim() && !ok);
+      if(ok) cuts.push([a, b, Number(row.querySelector("select").value)]);
+    });
+    return {mu: edMute.checked, cut: cuts};
+  }
+  var editsTimer = null;
+  function editsChanged(){
+    clearTimeout(editsTimer);
+    editsTimer = setTimeout(function(){ publishLink(false); }, 450);
+  }
+  edMute.addEventListener("change", editsChanged);
+  document.getElementById("edAdd").addEventListener("click", function(){ addEditRow(); });
+
   function finishSafeLink(payload){
     if(payload.err){ showError(payload.err); return; }
+    basePayload = payload;
+    /* رابط جديد = تعديلات جديدة */
+    edMute.checked = false; edRows.innerHTML = ""; editsBox.open = false;
+    editsBox.hidden = !editable(payload);
+    publishLink(true);
+  }
+
+  var publishSeq = 0;
+  function publishLink(fresh){
+    if(!basePayload) return;
+    var payload = JSON.parse(JSON.stringify(basePayload));
+    if(editable(payload)){
+      var ed = readEdits();
+      if(ed.mu) payload.mu = 1;
+      if(ed.cut.length) payload.cut = ed.cut;
+      var n = (ed.mu ? 1 : 0) + ed.cut.length;
+      edOn.hidden = !n;
+      edOn.textContent = n ? "✓ " + (ed.mu && !ed.cut.length ? L("الصوت مكتوم", "muted") : L("في تعديلات", "edited")) : "";
+    }
     /* ولي أمر بيستخدم الإنجليزي: صفحة الطفل تطلع بالإنجليزي كمان */
     if(window.SV_LANG === "en") payload.l = "en"; else delete payload.l;
     var enc;
     try { enc = encodePayload(payload); } catch(e){ showError("bad"); return; }
+    var seq = ++publishSeq;
     currentSafeLink = baseUrl() + "#" + enc;
     safeLinkEl.textContent = currentSafeLink;
+    shortFor(enc).then(function(u){
+      if(seq !== publishSeq || !u) return;
+      currentSafeLink = u;
+      safeLinkEl.textContent = u;
+      if(fresh && sharedFlow) copySharedNow();
+    });
+    if(!fresh){
+      resultBox.classList.remove("fresh"); void resultBox.offsetWidth; resultBox.classList.add("fresh");
+      copiedMsg.textContent = "";
+      return;
+    }
     resultBox.style.display = "block";
     /* تنويه إن الرابط الآمن اتعمل: الكارت بيلمع لحظة */
     resultBox.classList.remove("fresh"); void resultBox.offsetWidth; resultBox.classList.add("fresh");
@@ -835,16 +989,15 @@
     var sn = document.getElementById("shareNow");
     sn.hidden = !sharedFlow;
     if(sharedFlow){
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(currentSafeLink).catch(function(){
-          document.querySelector(".share-now-msg").textContent = L("✅ الرابط الآمن جاهز", "✅ Your safe link is ready");
-        });
-      } else {
-        document.querySelector(".share-now-msg").textContent = L("✅ الرابط الآمن جاهز", "✅ Your safe link is ready");
-      }
+      copySharedNow();
       try { sn.scrollIntoView({behavior: "smooth", block: "center"}); } catch(e){ sn.scrollIntoView(); }
       document.getElementById("shareNowBtn").focus({preventScroll: true});
     }
+  }
+  function copySharedNow(){
+    var ready = function(){ document.querySelector(".share-now-msg").textContent = L("✅ الرابط الآمن جاهز", "✅ Your safe link is ready"); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(currentSafeLink).catch(ready);
+    else ready();
   }
   var sharedFlow = false;   // الرابط جاي من قايمة «مشاركة» في تطبيق تاني
 
@@ -1017,6 +1170,8 @@
     function check(){
       if(isoBooted || isoFrame !== frame) return;
       teardown();
+      /* الطريقة الاحتياطية ما بتعرفش تطبّق كتم الصوت والتعمية، فما نعرضش الفيديو من غيرها */
+      if(hasEdits(currentPayload)){ renderTgDown(); return; }
       legacy();
     }
     t1 = setTimeout(check, 8000);
@@ -1087,6 +1242,7 @@
 
   function renderViewer(payload){
     teardown();
+    currentPayload = payload;
     document.body.classList.add("viewing");   // الأزرار الجانبية ما تظهرش للطفل
     generator.style.display = "none";
     viewer.style.display = "flex";
@@ -1137,7 +1293,7 @@
     viewerMain.classList.add("doc-mode");
     var d = document.createElement("div");
     d.className = "tg-down";
-    d.textContent = L("المنشور ده مش متاح دلوقتي. جرّب تاني بعد شوية.", "This post isn't available right now. Try again in a little while.");
+    d.textContent = L("المحتوى ده مش متاح دلوقتي. جرّب تاني بعد شوية.", "This isn't available right now. Try again in a little while.");
     viewerMain.appendChild(d);
   }
 

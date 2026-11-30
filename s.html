@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>العارض الآمن للأطفال</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="العارض الآمن">
+<meta property="og:title" content="العارض الآمن للأطفال">
+<meta property="og:description" content="رابط آمن بيفتح المحتوى ده بس: من غير اقتراحات ولا تعليقات ولا خروج للتطبيق.">
+<meta property="og:image" content="https://engislamj.github.io/assets/og-image.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="العارض الآمن: عيلة جوه درع حماية">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://engislamj.github.io/assets/og-image.png?v=4">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<meta name="theme-color" content="#0f766e">
+<style>
+  html,body{margin:0;height:100%;background:#f7f3ec;font-family:"Readex Pro",Tahoma,sans-serif;color:#3d3833}
+  .w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;box-sizing:border-box}
+  .sp{width:44px;height:44px;border-radius:50%;border:4px solid #d9e7e4;border-top-color:#0f766e;animation:r .9s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  .m{font-size:16px;line-height:1.8;max-width:360px}
+  .bad .sp{display:none}
+</style>
+</head>
+<body>
+<div class="w" id="w" role="status" aria-live="polite">
+  <div class="sp" aria-hidden="true"></div>
+  <div class="m" id="m">بفتح الرابط الآمن...</div>
+</div>
+<script>
+/* رابط مختصر: s#XXXXXXXX ← بنجيب الرابط الآمن الكامل من السيرفر ونفتحه في نفس الصفحة */
+(function(){
+  var API = "https://fb-link-resolver.eng-eslam-2006.workers.dev/s/";
+  var w = document.getElementById("w"), m = document.getElementById("m");
+  var en = /^en/i.test(navigator.language || "") && !/^ar/i.test(navigator.language || "");
+  function L(ar, e){ return en ? e : ar; }
+  if(en){ document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; m.textContent = "Opening the safe link..."; }
+  function bad(text){ w.className = "w bad"; m.textContent = text; }
+  var id = (location.hash || "").replace(/^#/, "");
+  if(!/^[0-9A-Za-z]{8}$/.test(id)){ bad(L("الرابط ده ناقص أو فيه غلط. اطلب من بابا أو ماما يبعتوه تاني.", "This link is incomplete or wrong. Ask Mom or Dad to send it again.")); return; }
+  var tries = 0;
+  function go(){
+    fetch(API + id, {credentials: "omit"})
+      .then(function(r){ if(r.status === 404) throw new Error("nf"); if(!r.ok) throw new Error("st"); return r.json(); })
+      .then(function(j){
+        if(!j || !/^[A-Za-z0-9_-]{10,1800}$/.test(j.p || "")) throw new Error("nf");
+        location.replace("safe-viewer.html#" + j.p);
+      })
+      .catch(function(e){
+        if(e && e.message === "nf"){ bad(L("الرابط ده مش موجود. اطلب من بابا أو ماما يبعتوه تاني.", "This link doesn't exist. Ask Mom or Dad to send it again.")); return; }
+        if(++tries < 3){ setTimeout(go, 1500 * tries); return; }
+        bad(L("مش قادر أفتح الرابط دلوقتي. اتأكد إن النت شغال وجرّب تاني.", "Can't open the link right now. Check the internet and try again."));
+      });
+  }
+  go();
+})();
+</script>
+</body>
+</html>
