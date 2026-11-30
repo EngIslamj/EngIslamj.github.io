@@ -893,13 +893,22 @@
   var CUT_TYPES = [[1, L("تعمية", "Hide")], [3, L("تعمية + كتم", "Hide + mute")], [2, L("كتم بس", "Mute only")], [4, L("تخطّي", "Skip")]];
   function parseTime(v){
     v = String(v || "").trim().replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); }).replace(/[.,؛،]/g, ":");
-    if(!/^\d{1,5}(:\d{1,2}){0,2}$/.test(v)) return NaN;
+    if(!/^\d{1,3}:\d{2}(:\d{2})?$/.test(v)) return NaN;   // لازم دقيقة:ثانية كاملة
     var parts = v.split(":").map(Number), t = 0;
     for(var i = 0; i < parts.length; i++){
       if(i > 0 && parts[i] > 59) return NaN;
       t = t * 60 + parts[i];
     }
     return t <= 86400 ? t : NaN;
+  }
+  function timeMask(raw, inputType){
+    var v = String(raw || "").replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); }).replace(/[.,؛،]/g, ":");
+    var m = v.match(/^(\d{1,2}):(\d{0,2})$/);
+    if(m) return (m[1].length === 1 ? "0" + m[1] : m[1]) + ":" + m[2];   // كتب «1:» بنفسه ← «01:»
+    var d = v.replace(/\D/g, "").slice(0, 4);
+    if(d.length > 2) return d.slice(0, 2) + ":" + d.slice(2);
+    if(d.length === 2 && inputType && inputType.indexOf("delete") !== 0) return d + ":";
+    return d;
   }
   function addEditRow(){
     if(edRows.children.length >= 12) return;
@@ -908,8 +917,14 @@
     var a = document.createElement("input"), b = document.createElement("input"), sel = document.createElement("select"), x = document.createElement("button");
     [a, b].forEach(function(inp, i){
       inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off";
-      inp.placeholder = i ? "1:35" : "1:20";
-      inp.setAttribute("aria-label", i ? L("لحد", "To") : L("من", "From"));
+      inp.placeholder = "00:00"; inp.maxLength = 5; inp.dir = "ltr";
+      inp.setAttribute("aria-label", i ? L("لحد (دقيقة:ثانية)", "To (min:sec)") : L("من (دقيقة:ثانية)", "From (min:sec)"));
+      /* بتكتب أرقام بس، والنقطتين بيتحطوا لوحدهم بعد أول رقمين: 0120 ← 01:20 */
+      inp.addEventListener("input", function(e){
+        var v = timeMask(inp.value, e.inputType);
+        if(v !== inp.value) inp.value = v;
+        if(!i && /^\d{2}:\d{2}$/.test(v) && e.inputType && e.inputType.indexOf("delete") !== 0) b.focus();
+      });
     });
     CUT_TYPES.forEach(function(ct){ var o = document.createElement("option"); o.value = ct[0]; o.textContent = ct[1]; sel.appendChild(o); });
     x.type = "button"; x.className = "ed-x"; x.textContent = "✕"; x.setAttribute("aria-label", L("امسح الجزء ده", "Remove this part"));

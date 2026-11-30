@@ -43,7 +43,10 @@
   /* تعديلات ولي الأمر: جزء مستخبي */
   .seg-hide{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;pointer-events:none;
     background:#0b1f1d radial-gradient(circle at 50% 40%,#12403b 0,#0b1f1d 70%);color:#e9c46a;font-size:17px;font-weight:700;text-align:center;padding:12px}
-  .seg-hide.on{display:flex}
+  .seg-hide.on{display:flex;flex-direction:column;gap:14px}
+  .seg-hide button{display:none;pointer-events:auto;border:0;border-radius:999px;padding:12px 26px;background:#e9c46a;color:#0b1f1d;
+    font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .seg-hide.idle button{display:block}
   .vwrap{position:relative}
   .cover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
     gap:14px;background:#0b1f1d;color:#fff;text-align:center;padding:18px;z-index:5}
@@ -182,32 +185,58 @@
   var CUTS = validCuts(p && p.cut);
   var MUTE_ALL = !!(p && p.mu === 1);
   var HAS_EDITS = MUTE_ALL || CUTS.length > 0;
+  /* غطا الجزء المستخبي: لو الفيديو واقف عليه بيظهر زرار تشغيل، عشان الطفل يعرف يكمّل من غير ما يشوف الصورة */
   function segHide(parent){
     var d = document.createElement("div");
     d.className = "seg-hide";
-    d.setAttribute("aria-hidden", "true");
-    d.textContent = L("🙈 الجزء ده مستخبي", "🙈 This part is hidden");
+    var t = document.createElement("div");
+    t.textContent = L("🙈 الجزء ده مستخبي", "🙈 This part is hidden");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = L("▶ شغّل", "▶ Play");
+    d.appendChild(t); d.appendChild(b);
     parent.appendChild(d);
     return d;
   }
-  /* api: time() بالثواني، muted()، mute(true/false)، seek(t) */
+  /* api: time() بالثواني، muted()، mute(true/false)، seek(t)، playing()، play() */
   function runEdits(api, overlay){
     if(!HAS_EDITS) return;
     var forced = false;
+    function skipEnd(t){
+      var to = -1;
+      for(var i = 0; i < CUTS.length; i++){
+        var c = CUTS[i];
+        if(c[2] === 4 && t >= c[0] - 0.35 && t < c[1]) to = Math.max(to, c[1]);
+      }
+      return to;
+    }
+    if(overlay){
+      overlay.querySelector("button").addEventListener("click", function(){
+        try {
+          var to = skipEnd(api.time());
+          if(to >= 0) api.seek(to + 0.05);
+          api.play();
+        } catch(e){}
+      });
+    }
     function tick(){
       var t;
       try { t = api.time(); } catch(e){ return; }
       if(typeof t !== "number" || isNaN(t)) return;
-      var hide = false, mute = MUTE_ALL, skipTo = -1;
+      var playing = true;
+      try { playing = api.playing(); } catch(e){}
+      var hide = false, mute = MUTE_ALL;
       for(var i = 0; i < CUTS.length; i++){
         var c = CUTS[i];
-        if(t >= c[0] - 0.35 && t < c[1]){
-          if(c[2] === 4) skipTo = Math.max(skipTo, c[1]);
-          else { if(c[2] & 1) hide = true; if(c[2] & 2) mute = true; }
-        }
+        if(c[2] !== 4 && t >= c[0] - 0.35 && t < c[1]){ if(c[2] & 1) hide = true; if(c[2] & 2) mute = true; }
       }
-      if(skipTo >= 0){ hide = true; mute = true; try { api.seek(skipTo + 0.05); } catch(e){} }
-      if(overlay) overlay.classList.toggle("on", hide);
+      /* التخطي بيحصل وهو شغال بس؛ لو واقف على جزء متخطّي بنخبيه لحد ما يدوس تشغيل */
+      var to = skipEnd(t);
+      if(to >= 0){ hide = true; mute = true; if(playing){ try { api.seek(to + 0.05); } catch(e){} } }
+      if(overlay){
+        overlay.classList.toggle("on", hide);
+        overlay.classList.toggle("idle", hide && !playing);
+      }
       try {
         var m = api.muted();
         if(mute && !m){ api.mute(true); forced = true; }
@@ -225,7 +254,9 @@
       time: function(){ return v.currentTime; },
       muted: function(){ return v.muted; },
       mute: function(on){ v.muted = on; },
-      seek: function(t){ v.currentTime = t; }
+      seek: function(t){ v.currentTime = t; },
+      playing: function(){ return !v.paused && !v.ended; },
+      play: function(){ var r = v.play(); if(r && r.catch) r.catch(function(){}); }
     }, ov);
   }
   /* الفيديو في كارت: نحطه جوه غلاف عشان غطا الجزء المستخبي يبقى فوقه بالظبط */
@@ -310,7 +341,9 @@
                 time: function(){ return player.getCurrentTime(); },
                 muted: function(){ return player.isMuted(); },
                 mute: function(on){ if(on) player.mute(); else player.unMute(); },
-                seek: function(t){ player.seekTo(t, true); }
+                seek: function(t){ player.seekTo(t, true); },
+                playing: function(){ var st = player.getPlayerState(); return st === 1 || st === 3; },
+                play: function(){ player.playVideo(); }
               }, ytHide);
             }
           },
@@ -513,6 +546,10 @@
         clearTimeout(timer);
         var player = m.instance;
         fbPlayer = player;
+        fbPlaying = false;
+        player.subscribe("startedPlaying", function(){ fbPlaying = true; });
+        player.subscribe("paused", function(){ fbPlaying = false; });
+        player.subscribe("finishedPlaying", function(){ fbPlaying = false; });
         loadingOff();
         tell("ready");
         if(HAS_EDITS && !fbEdits){
@@ -522,7 +559,9 @@
             time: function(){ return fbPlayer.getCurrentPosition(); },
             muted: function(){ return fbPlayer.isMuted(); },
             mute: function(on){ if(on) fbPlayer.mute(); else fbPlayer.unmute(); },
-            seek: function(t){ fbPlayer.seek(t); }
+            seek: function(t){ fbPlayer.seek(t); },
+            playing: function(){ return fbPlaying; },
+            play: function(){ fbPlayer.play(); }
           }, segHide(box));
         }
         player.subscribe("startedPlaying", hideCover);
@@ -546,7 +585,7 @@
     var s = document.createElement("script");
     s.src = "https://connect.facebook.net/" + L("ar_AR", "en_US") + "/sdk.js";
     s.async = true;
-    var fbPlayer = null, fbEdits = false;
+    var fbPlayer = null, fbEdits = false, fbPlaying = false;
     /* إضافة فيسبوك العادية ما بتسمحش نطبّق التعديلات، فمع التعديلات ما نستخدمهاش */
     s.onerror = function(){ goNative(HAS_EDITS ? null : pluginFrame); };
     /* آخر حل: إضافة فيسبوك العادية (برضه جوه الإطار المقفول) */
