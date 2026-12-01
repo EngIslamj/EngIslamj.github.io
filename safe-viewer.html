@@ -478,6 +478,8 @@
       </details>
       <details class="edits" id="editsBox" hidden>
         <summary><span data-en="🎚️ Edit the video (optional)">🎚️ تعديلات على الفيديو (اختياري)</span><span class="ed-on" id="edOn" hidden></span></summary>
+        <p class="ed-h" data-en="✂️ Share only a part (leave empty for the whole video)">✂️ شارك جزء بس (سيبها فاضية للفيديو كله)</p>
+        <div class="ed-row" id="edRange"></div>
         <label class="ed-mute"><input type="checkbox" id="edMute"> <span data-en="🔇 Mute the whole video">🔇 اكتم صوت الفيديو كله</span></label>
         <p class="ed-h" data-en="🙈 Parts to hide, mute or skip (minute:second)">🙈 أجزاء تتخبّى أو تتكتم أو تتعدّى (دقيقة:ثانية)</p>
         <div id="edRows"></div>
@@ -701,15 +703,20 @@
     if(c0 && p.l === "en") c0.l = "en";
     if(c0 && editable(c0)){
       if(p.mu === 1) c0.mu = 1;
+      if(p.rg !== undefined){
+        var ra = Array.isArray(p.rg) && p.rg.length === 2 ? [Number(p.rg[0]), Number(p.rg[1])] : null;
+        if(!ra || !(ra[0] >= 0 && ra[1] > ra[0] && ra[1] <= 86400)) return null;
+        c0.rg = ra;
+      }
       var cuts = cleanCuts(p.cut);
       if(cuts === null) return null;          // تعديلات بايظة = رابط مش موثوق
       if(cuts.length) c0.cut = cuts;
-    } else if(c0 && (p.mu !== undefined || p.cut !== undefined)) return null;
+    } else if(c0 && (p.mu !== undefined || p.cut !== undefined || p.rg !== undefined)) return null;
     return c0;
   }
   /* التعديلات (كتم وتعمية) بتشتغل بس مع يوتيوب (فيديو واحد) وفيسبوك وتليجرام */
   function editable(p){ return (p.s === "yt" && !!p.id && !p.list) || p.s === "fb" || p.s === "tg"; }
-  function hasEdits(p){ return !!p && (p.mu === 1 || (Array.isArray(p.cut) && p.cut.length > 0)); }
+  function hasEdits(p){ return !!p && (p.mu === 1 || !!p.rg || (Array.isArray(p.cut) && p.cut.length > 0)); }
   function cleanCuts(c){
     if(c === undefined) return [];
     if(!Array.isArray(c) || c.length > 12) return null;
@@ -995,6 +1002,28 @@
     if(d.length === 2 && inputType && inputType.indexOf("delete") !== 0) return d + ":";
     return d;
   }
+  function timePair(a, b){
+    [a, b].forEach(function(inp, i){
+      inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off";
+      inp.placeholder = "00:00"; inp.maxLength = 5; inp.dir = "ltr";
+      inp.setAttribute("aria-label", i ? L("لحد (دقيقة:ثانية)", "To (min:sec)") : L("من (دقيقة:ثانية)", "From (min:sec)"));
+      inp.addEventListener("input", function(e){
+        var v = timeMask(inp.value, e.inputType);
+        if(v !== inp.value) inp.value = v;
+        if(!i && /^\d{2}:\d{2}$/.test(v) && e.inputType && e.inputType.indexOf("delete") !== 0) b.focus();
+        editsChanged();
+      });
+    });
+  }
+  /* صف «شارك جزء بس» */
+  var edRange = document.getElementById("edRange");
+  var rgA = document.createElement("input"), rgB = document.createElement("input");
+  (function(){
+    var s1 = document.createElement("span"); s1.textContent = L("من", "From");
+    var s2 = document.createElement("span"); s2.textContent = L("لحد", "to");
+    edRange.appendChild(s1); edRange.appendChild(rgA); edRange.appendChild(s2); edRange.appendChild(rgB);
+    timePair(rgA, rgB);
+  })();
   function addEditRow(){
     if(edRows.children.length >= 12) return;
     var row = document.createElement("div");
@@ -1032,7 +1061,15 @@
       ins[1].classList.toggle("bad", !empty && !!ins[1].value.trim() && !ok);
       if(ok) cuts.push([a, b, Number(row.querySelector("select").value)]);
     });
-    return {mu: edMute.checked, cut: cuts};
+    /* الجزء المسموح: الاتنين فاضيين = الفيديو كله؛ «من» بس = لحد الآخر */
+    var ra = parseTime(rgA.value), rb = parseTime(rgB.value), rg = null;
+    var aEmpty = !rgA.value.trim(), bEmpty = !rgB.value.trim();
+    if(!aEmpty && !isNaN(ra) && bEmpty) rg = [ra, 86400];
+    else if(!isNaN(ra) && !isNaN(rb) && rb > ra) rg = [ra, rb];
+    else if(aEmpty && !bEmpty && !isNaN(rb) && rb > 0) rg = [0, rb];
+    rgA.classList.toggle("bad", !aEmpty && isNaN(ra));
+    rgB.classList.toggle("bad", !bEmpty && (isNaN(rb) || (!isNaN(ra) && rb <= ra)));
+    return {mu: edMute.checked, cut: cuts, rg: rg};
   }
   var editsTimer = null;
   function editsChanged(){
@@ -1047,7 +1084,7 @@
     basePayload = payload;
     saveFor = null; saveBox.open = false; saveBtns.innerHTML = ""; saveNote.textContent = "";
     /* رابط جديد = تعديلات جديدة */
-    edMute.checked = false; edRows.innerHTML = ""; editsBox.open = false;
+    edMute.checked = false; edRows.innerHTML = ""; editsBox.open = false; rgA.value = ""; rgB.value = ""; rgA.classList.remove("bad"); rgB.classList.remove("bad");
     editsBox.hidden = !editable(payload);
     publishLink(true);
   }
@@ -1060,7 +1097,8 @@
       var ed = readEdits();
       if(ed.mu) payload.mu = 1;
       if(ed.cut.length) payload.cut = ed.cut;
-      var n = (ed.mu ? 1 : 0) + ed.cut.length;
+      if(ed.rg) payload.rg = ed.rg;
+      var n = (ed.mu ? 1 : 0) + ed.cut.length + (ed.rg ? 1 : 0);
       edOn.hidden = !n;
       edOn.textContent = n ? "✓ " + (ed.mu && !ed.cut.length ? L("الصوت مكتوم", "muted") : L("في تعديلات", "edited")) : "";
     }

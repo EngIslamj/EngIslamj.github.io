@@ -184,12 +184,20 @@
   }
   var CUTS = validCuts(p && p.cut);
   var MUTE_ALL = !!(p && p.mu === 1);
-  var HAS_EDITS = MUTE_ALL || CUTS.length > 0;
+  /* مشاركة جزء بس: [من، لحد] بالثواني */
+  var RANGE = (function(r){
+    if(!Array.isArray(r) || r.length !== 2) return null;
+    var a = Number(r[0]), b = Number(r[1]);
+    return (a >= 0 && b > a && b <= 86400) ? [a, b] : null;
+  })(p && p.rg);
+  var HAS_EDITS = MUTE_ALL || CUTS.length > 0 || !!RANGE;
+  var RANGE_ENDED = false;
   /* غطا الجزء المستخبي: لو الفيديو واقف عليه بيظهر زرار تشغيل، عشان الطفل يعرف يكمّل من غير ما يشوف الصورة */
   function segHide(parent){
     var d = document.createElement("div");
     d.className = "seg-hide";
     var t = document.createElement("div");
+    t.className = "seg-t";
     t.textContent = L("🙈 الجزء ده مستخبي", "🙈 This part is hidden");
     var b = document.createElement("button");
     b.type = "button";
@@ -213,6 +221,7 @@
     if(overlay){
       overlay.querySelector("button").addEventListener("click", function(){
         try {
+          if(RANGE && (RANGE_ENDED || api.time() >= RANGE[1] - 0.2 || api.time() < RANGE[0] - 0.5)){ RANGE_ENDED = false; api.seek(RANGE[0]); }
           var to = skipEnd(api.time());
           if(to >= 0) api.seek(to + 0.05);
           api.play();
@@ -233,9 +242,22 @@
       /* التخطي بيحصل وهو شغال بس؛ لو واقف على جزء متخطّي بنخبيه لحد ما يدوس تشغيل */
       var to = skipEnd(t);
       if(to >= 0){ hide = true; mute = true; if(playing){ try { api.seek(to + 0.05); } catch(e){} } }
+      /* الجزء المسموح بس: قبله نقفز لأوله، وعند آخره نوقف */
+      if(RANGE){
+        if(RANGE_ENDED && playing && t >= RANGE[1] - 0.3){ RANGE_ENDED = false; try { api.seek(RANGE[0]); } catch(e){} return; }
+        if(playing && t < RANGE[0] - 0.5){ try { api.seek(RANGE[0]); } catch(e){} }
+        if(t >= RANGE[1] && !RANGE_ENDED){ RANGE_ENDED = true; try { api.pause(); } catch(e){} }
+        if(RANGE_ENDED && t < RANGE[1] - 0.3) RANGE_ENDED = false;
+      }
       if(overlay){
-        overlay.classList.toggle("on", hide);
-        overlay.classList.toggle("idle", hide && !playing);
+        var showEnd = RANGE_ENDED;
+        overlay.classList.toggle("on", hide || showEnd);
+        overlay.classList.toggle("idle", (hide && !playing) || showEnd);
+        var tx = overlay.querySelector(".seg-t"), bt = overlay.querySelector("button");
+        var wantT = showEnd ? L("خلص الجزء ده 👏", "That's the end of this part 👏") : L("🙈 الجزء ده مستخبي", "🙈 This part is hidden");
+        var wantB = showEnd ? L("↻ شوفه تاني", "↻ Watch again") : L("▶ شغّل", "▶ Play");
+        if(tx.textContent !== wantT) tx.textContent = wantT;
+        if(bt.textContent !== wantB) bt.textContent = wantB;
       }
       try {
         var m = api.muted();
@@ -256,8 +278,14 @@
       mute: function(on){ v.muted = on; },
       seek: function(t){ v.currentTime = t; },
       playing: function(){ return !v.paused && !v.ended; },
-      play: function(){ var r = v.play(); if(r && r.catch) r.catch(function(){}); }
+      play: function(){ var r = v.play(); if(r && r.catch) r.catch(function(){}); },
+      pause: function(){ v.pause(); }
     }, ov);
+    if(RANGE){
+      var toStart = function(){ if(v.currentTime < RANGE[0] - 0.5) try { v.currentTime = RANGE[0]; } catch(e){} };
+      v.addEventListener("loadedmetadata", toStart);
+      if(v.readyState >= 1) toStart();
+    }
   }
   /* الفيديو في كارت: نحطه جوه غلاف عشان غطا الجزء المستخبي يبقى فوقه بالظبط */
   function wrapVideo(v){
@@ -291,7 +319,7 @@
   function playYouTube(){
     ratio = p.vert ? 16/9 : 9/16;
     layout();
-    var start = Math.max(0, Math.min(86400, parseInt(p.st, 10) || 0));
+    var start = RANGE ? Math.floor(RANGE[0]) : Math.max(0, Math.min(86400, parseInt(p.st, 10) || 0));
     var list = validList(p.list) ? p.list : "";
     var src = "https://www.youtube-nocookie.com/embed/" + (p.id ? p.id : "videoseries") +
               "?rel=0&modestbranding=1&playsinline=1&color=white&fs=0&iv_load_policy=3" +
@@ -343,7 +371,8 @@
                 mute: function(on){ if(on) player.mute(); else player.unMute(); },
                 seek: function(t){ player.seekTo(t, true); },
                 playing: function(){ var st = player.getPlayerState(); return st === 1 || st === 3; },
-                play: function(){ player.playVideo(); }
+                play: function(){ player.playVideo(); },
+                pause: function(){ player.pauseVideo(); }
               }, ytHide);
             }
           },
@@ -352,6 +381,7 @@
               if(list && !isLastInList()) return;   // لسه فيه فيديو بعده في القايمة
               showCover(L("خلص الفيديو 👏", "All done 👏"), "", L("شوفه تاني ↻", "Watch again ↻"), restart);
             } else if(e.data === 2){                // متوقف
+              if(RANGE_ENDED) return;               // آخر الجزء المسموح: غطا التعديلات هو اللي بيظهر
               showCover(L("الفيديو واقف", "Paused"), "", L("كمّل ▶", "Play ▶"), function(){ player.playVideo(); });
             } else if(e.data === 1){
               hideCover();
@@ -421,7 +451,7 @@
       });
       v.addEventListener("playing", hideCover);
       v.addEventListener("pause", function(){
-        if(v.ended || v.seeking) return;
+        if(v.ended || v.seeking || RANGE_ENDED) return;
         showCover(L("الفيديو واقف", "Paused"), "", L("كمّل ▶", "Play ▶"), function(){ v.play(); });
       });
       v.addEventListener("ended", function(){
@@ -561,7 +591,8 @@
             mute: function(on){ if(on) fbPlayer.mute(); else fbPlayer.unmute(); },
             seek: function(t){ fbPlayer.seek(t); },
             playing: function(){ return fbPlaying; },
-            play: function(){ fbPlayer.play(); }
+            play: function(){ fbPlayer.play(); },
+            pause: function(){ fbPlayer.pause(); }
           }, segHide(box));
         }
         player.subscribe("startedPlaying", hideCover);
