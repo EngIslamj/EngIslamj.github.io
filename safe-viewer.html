@@ -109,15 +109,6 @@
   }
   .new-btn:hover{border-color:var(--teal);background:#e2edeb}
   .new-btn.wide{display:block;width:100%;max-width:none;margin-top:10px;padding:12px;font-size:15px}
-  .btn.try{
-    margin-top:0;
-    margin-bottom:12px;
-    font-size:18px;
-    padding:15px;
-    background:linear-gradient(135deg,#0f766e,#14a394);
-    box-shadow:0 8px 20px rgba(15,118,110,.30);
-  }
-  .btn.try:hover{background:linear-gradient(135deg,#0b5a54,#0f766e)}
   .btn.share{background:#0b5a54}
   .install-box{margin-top:18px}
   .share-now{background:#eef8f3;border:1.5px solid #cfe9dc;border-radius:16px;padding:14px;margin-bottom:14px;text-align:center}
@@ -191,8 +182,26 @@
     max-height:110px;
     overflow:auto;
   }
-  .result .row{display:flex;gap:10px;margin-top:12px}
-  .result .row .btn{margin-top:0;font-size:15px;padding:12px}
+  .res-h{margin-bottom:8px;font-size:15px;font-weight:700;color:var(--teal-dark)}
+  .result .row{display:flex;gap:10px;margin-top:10px}
+  .result .row .btn{margin-top:0;font-size:16px;padding:13px}
+  .result .row .btn.share{flex:2.2}
+  .result .row .btn.secondary{flex:1}
+  /* أدوات إضافية: كلها مقفولة بشكل افتراضي وتحت بعض بنفس الشكل */
+  .tools{margin-top:16px;border-top:1px solid #ece4d6;padding-top:6px}
+  .tool{margin-top:6px;border:1px solid #ece4d6;border-radius:12px;background:#fffdf9}
+  .tool[open]{border-color:#d9c9a6;background:#fffcf5}
+  .tool>summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 14px;font-size:15px;font-weight:700;color:#3d3833;cursor:pointer;list-style:none}
+  .tool>summary::-webkit-details-marker{display:none}
+  .tool>summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-right:2px solid #a8a29e;border-bottom:2px solid #a8a29e;
+    transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+  .tool[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+  @media (prefers-reduced-motion: reduce){.tool>summary::after{transition:none}}
+  .tool>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:12px}
+  .tool-body{padding:0 14px 14px}
+  .try-link{display:block;margin:12px auto 0;border:0;background:none;color:var(--teal-dark);font:inherit;font-size:15px;font-weight:700;
+    padding:8px 12px;border-radius:10px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9cc8c2}
+  .try-link:hover{background:#eef4f3}
   .copied{
     text-align:center;
     color:var(--teal);
@@ -207,6 +216,7 @@
   }
   .orn-div-sep{margin:24px auto 10px}
   .hint-list{list-style:none;margin:10px 0 0;display:grid;gap:4px}
+  body.has-result .hint-list{display:none}
   .hint-list li{font-size:13px;color:var(--muted);line-height:1.7}
   .hint-list b{display:inline-block;min-width:66px;margin-inline-end:6px;font-size:12px;font-weight:700;text-align:center;
     border-radius:999px;padding:0 8px;background:#f2efe9;color:#5b524b}
@@ -227,24 +237,37 @@
     color:var(--teal-dark);
   }
   /* تعديلات على الفيديو */
-  .edits{margin-top:14px;padding:10px 12px;border:1px dashed #d8c9a8;border-radius:12px;background:#fffdf8}
-  .edits summary{font-size:14.5px}
-  .ed-mute{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14.5px;font-weight:700;color:#3d3833;cursor:pointer}
-  .ed-mute input{width:19px;height:19px;accent-color:var(--teal)}
-  .ed-h{margin-top:12px;font-size:14px;font-weight:700;color:#3d3833}
-  .ed-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;color:var(--muted)}
-  .ed-row input{width:68px;padding:8px 6px;border:1.5px solid #d6d1c7;border-radius:9px;font:inherit;font-size:15px;text-align:center;direction:ltr;background:#fff}
+  .ed-sec{padding:12px 0;border-top:1px solid #f0e9dc}
+  .ed-sec:first-child{border-top:0;padding-top:2px}
+  .ed-sec h3{font-size:14.5px;font-weight:700;color:#3d3833;margin:0 0 8px;font-family:inherit}
+  .ed-hint{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .ed-hint:empty{display:none}
+  .ed-switch{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#3d3833;cursor:pointer}
+  .ed-switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .ed-switch .sw{position:relative;flex:none;width:42px;height:24px;border-radius:999px;background:#d6d1c7;transition:background .15s}
+  .ed-switch .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .15s}
+  .ed-switch input:checked+.sw{background:var(--teal)}
+  .ed-switch input:checked+.sw::after{inset-inline-start:21px}
+  .ed-switch input:focus-visible+.sw{outline:2px solid var(--teal);outline-offset:2px}
+  .ed-cols{display:grid;grid-template-columns:64px 64px minmax(0,150px) 28px;gap:6px;font-size:12px;color:var(--muted);padding-inline-start:2px}
+  .ed-cols:has(+ #edRows:empty){display:none}
+  .ed-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13.5px;color:var(--muted)}
+  #edRows .ed-row{display:grid;grid-template-columns:64px 64px minmax(0,150px) 28px;flex-wrap:nowrap}
+  #edRows .ed-row span{display:none}
+  .ed-row input{width:64px;padding:8px 4px;border:1.5px solid #d6d1c7;border-radius:9px;font:inherit;font-size:15px;text-align:center;direction:ltr;background:#fff}
   .ed-row input.bad{border-color:#c2410c;background:#fff4ed}
-  .ed-row select{padding:8px 6px;border:1.5px solid #d6d1c7;border-radius:9px;font:inherit;font-size:14px;background:#fff;color:#3d3833}
+  .ed-row select{min-width:0;width:100%;padding:8px 6px;border:1.5px solid #d6d1c7;border-radius:9px;font:inherit;font-size:14px;background:#fff;color:#3d3833}
   .ed-row .ed-x{border:0;background:transparent;color:#a8a29e;font-size:18px;cursor:pointer;padding:4px 6px}
+  .ed-live{margin-top:4px;padding:10px 12px;border-radius:10px;background:#f2f8f6;font-size:12.5px;color:#2f5f59;line-height:1.7}
   .ed-add{margin-top:10px;border:1.5px solid var(--teal);background:#fff;color:var(--teal-dark);border-radius:10px;padding:7px 12px;
     font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-  .ed-note{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.7}
-  .save-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .save-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .save-btns:empty{display:none}
   .save-btns a,.save-btns button{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;border:1.5px solid var(--teal);
     background:#fff;color:var(--teal-dark);font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
   .save-btns .ext{border-color:#d6d1c7;color:#57534e}
-  .ed-on{display:inline-block;margin-inline-start:6px;font-size:12px;color:#b45309}
+  .ed-on{display:inline-block;padding:2px 9px;border-radius:999px;background:#fdf3e1;font-size:12px;font-weight:700;color:#92590b}
   details ul{margin-block:10px 0;margin-inline:22px 0;font-size:14px;color:var(--muted)}
   details li{margin-bottom:6px}
 
@@ -464,28 +487,44 @@
         <p class="share-now-msg" data-en="✅ Your safe link is ready and copied">✅ الرابط الآمن جاهز واتنسخ</p>
         <button class="btn share-big" id="shareNowBtn" type="button" data-en="📤 Send it now">📤 ابعته دلوقتي</button>
       </div>
-      <button class="btn try" id="tryBtn" type="button" data-en="▶ Try the link">▶ جرّب الرابط</button>
+      <p class="res-h" data-en="✅ Your safe link is ready">✅ رابطك الآمن جاهز</p>
       <div class="link-box orn-sheen" id="safeLink"></div>
       <div class="row">
-        <button class="btn secondary" id="copyBtn" type="button" data-en="Copy link">انسخ الرابط</button>
-        <button class="btn share" id="waBtn" type="button" data-en="📤 Share">📤 مشاركة</button>
+        <button class="btn share" id="waBtn" type="button" data-en="📤 Send to your kids">📤 ابعته لولادك</button>
+        <button class="btn secondary" id="copyBtn" type="button" data-en="Copy">انسخ</button>
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite"></p>
-      <details class="edits save-box" id="saveBox">
-        <summary data-en="💾 Save to your device (video, photos, text)">💾 احفظ على جهازك (فيديو، صور، نص)</summary>
-        <div class="save-btns" id="saveBtns"></div>
-        <p class="ed-note" id="saveNote"></p>
-      </details>
-      <details class="edits" id="editsBox" hidden>
-        <summary><span data-en="🎚️ Edit the video (optional)">🎚️ تعديلات على الفيديو (اختياري)</span><span class="ed-on" id="edOn" hidden></span></summary>
-        <p class="ed-h" data-en="✂️ Share only a part (leave empty for the whole video)">✂️ شارك جزء بس (سيبها فاضية للفيديو كله)</p>
-        <div class="ed-row" id="edRange"></div>
-        <label class="ed-mute"><input type="checkbox" id="edMute"> <span data-en="🔇 Mute the whole video">🔇 اكتم صوت الفيديو كله</span></label>
-        <p class="ed-h" data-en="🙈 Parts to hide, mute or skip (minute:second)">🙈 أجزاء تتخبّى أو تتكتم أو تتعدّى (دقيقة:ثانية)</p>
-        <div id="edRows"></div>
-        <button type="button" class="ed-add" id="edAdd" data-en="+ Add a part">+ أضف جزء</button>
-        <p class="ed-note" data-en="Edits are saved inside the link, so every change here makes a new link. Send it when you're done. Tip: use “Try the link” to find the exact seconds.">التعديلات بتتحفظ جوه الرابط، فأي تغيير هنا بيعمل رابط جديد. ابعته بعد ما تخلص. نصيحة: افتح «جرّب الرابط» عشان تعرف الثواني بالظبط.</p>
-      </details>
+
+      <div class="tools">
+        <details class="tool" id="editsBox" hidden>
+          <summary><span class="tool-t" data-en="🎚️ Edit the video before sending">🎚️ عدّل الفيديو قبل ما تبعته</span><span class="ed-on" id="edOn" hidden></span></summary>
+          <div class="tool-body">
+            <section class="ed-sec">
+              <h3 data-en="✂️ Part to show">✂️ الجزء اللي هيتعرض</h3>
+              <div class="ed-row ed-range" id="edRange"></div>
+              <p class="ed-hint" data-en="Leave it empty to show the whole video.">سيبه فاضي لو عايز الفيديو كله.</p>
+            </section>
+            <section class="ed-sec">
+              <label class="ed-switch"><input type="checkbox" id="edMute" role="switch"><span class="sw" aria-hidden="true"></span><span data-en="🔇 Mute the whole video">🔇 اكتم صوت الفيديو كله</span></label>
+            </section>
+            <section class="ed-sec">
+              <h3 data-en="🙈 Hide, mute or skip parts">🙈 أجزاء تتخبّى أو تتكتم أو تتعدّى</h3>
+              <div class="ed-cols" aria-hidden="true"><span data-en="From">من</span><span data-en="To">لحد</span><span data-en="Action">العمل</span></div>
+              <div id="edRows"></div>
+              <button type="button" class="ed-add" id="edAdd" data-en="+ Add a part">+ أضف جزء</button>
+            </section>
+            <p class="ed-live" data-en="The link above updates by itself with every change. Use “Try the link” to find the exact seconds.">الرابط اللي فوق بيتحدّث لوحده مع كل تعديل. ولو عايز تعرف الثواني بالظبط، استخدم «جرّب الرابط».</p>
+          </div>
+        </details>
+        <details class="tool" id="saveBox">
+          <summary><span class="tool-t" data-en="💾 Save to your device">💾 احفظ على جهازك</span></summary>
+          <div class="tool-body">
+            <div class="save-btns" id="saveBtns"></div>
+            <p class="ed-hint" id="saveNote"></p>
+          </div>
+        </details>
+        <button class="try-link" id="tryBtn" type="button" data-en="▶ Try the link yourself">▶ جرّب الرابط بنفسك</button>
+      </div>
     </div>
 
     <div class="install-box" id="installBox" hidden>
@@ -844,7 +883,7 @@
   function showError(code){
     errorBox.textContent = MESSAGES[code] || MESSAGES.bad;
     errorBox.style.display = "block";
-    resultBox.style.display = "none";
+    resultBox.style.display = "none"; document.body.classList.remove("has-result");
   }
 
   /* ---------- وضع الإنشاء ---------- */
@@ -867,7 +906,7 @@
     var payload = parseLink(raw);
     var seq = ++makeSeq;
     if(payload.err === "fb-share"){
-      resultBox.style.display = "none";
+      resultBox.style.display = "none"; document.body.classList.remove("has-result");
       setMaking(true, L("بحوّل الرابط المختصر...", "Expanding the short link..."));
       resolveShare(raw).then(function(full){
         if(seq !== makeSeq) return;
@@ -1098,9 +1137,14 @@
       if(ed.mu) payload.mu = 1;
       if(ed.cut.length) payload.cut = ed.cut;
       if(ed.rg) payload.rg = ed.rg;
-      var n = (ed.mu ? 1 : 0) + ed.cut.length + (ed.rg ? 1 : 0);
-      edOn.hidden = !n;
-      edOn.textContent = n ? "✓ " + (ed.mu && !ed.cut.length ? L("الصوت مكتوم", "muted") : L("في تعديلات", "edited")) : "";
+      /* ملخص التعديلات جنب العنوان، عشان تبان حتى والصندوق مقفول */
+      var fmt = function(x){ x = Math.round(x); var m = Math.floor(x / 60), sec = x % 60; return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec; };
+      var parts = [];
+      if(ed.rg) parts.push("✂️ " + (ed.rg[1] >= 86400 ? L("من ", "from ") + fmt(ed.rg[0]) : fmt(ed.rg[0]) + "-" + fmt(ed.rg[1])));
+      if(ed.mu) parts.push(L("🔇 مكتوم", "🔇 muted"));
+      if(ed.cut.length) parts.push("🙈 " + ed.cut.length);
+      edOn.hidden = !parts.length;
+      edOn.textContent = parts.join(L("، ", ", "));
     }
     /* ولي أمر بيستخدم الإنجليزي: صفحة الطفل تطلع بالإنجليزي كمان */
     if(window.SV_LANG === "en") payload.l = "en"; else delete payload.l;
@@ -1120,7 +1164,7 @@
       copiedMsg.textContent = "";
       return;
     }
-    resultBox.style.display = "block";
+    resultBox.style.display = "block"; document.body.classList.add("has-result");
     /* تنويه إن الرابط الآمن اتعمل: الكارت بيلمع لحظة */
     resultBox.classList.remove("fresh"); void resultBox.offsetWidth; resultBox.classList.add("fresh");
     copiedMsg.textContent = "";
@@ -1191,11 +1235,11 @@
     clearTimeout(autoTimer);
     if(!urlInput.value.trim()){
       makeSeq++; setMaking(false);
-      resultBox.style.display = "none"; errorBox.style.display = "none";
+      resultBox.style.display = "none"; document.body.classList.remove("has-result"); errorBox.style.display = "none";
       return;
     }
     errorBox.style.display = "none";      // الرسالة والرابط القديمين كانوا للرابط اللي قبله
-    resultBox.style.display = "none";
+    resultBox.style.display = "none"; document.body.classList.remove("has-result");
     var pasted = e && e.inputType === "insertFromPaste";
     autoTimer = setTimeout(function(){ makeSeq++; setMaking(false); makeSafeLink(); }, pasted ? 30 : 900);
   });
@@ -1224,7 +1268,7 @@
     clearTimeout(autoTimer);
     setMaking(false);
     urlInput.value = "";
-    resultBox.style.display = "none";
+    resultBox.style.display = "none"; document.body.classList.remove("has-result");
     errorBox.style.display = "none";
     if(navigator.clipboard && navigator.clipboard.readText){
       var pasteSeq = makeSeq;
