@@ -425,14 +425,48 @@
     font-size:13px;
     padding:8px 16px 12px;
   }
-  /* الخط اللطيف للعناوين والأزرار */
-  h1,h2,label,summary,.btn,.new-btn,.fs-btn,.fs-exit,.v-title,.v-cover .msg,.v-cover button,.bad-link h2,.copied{
-    font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif;
-  }
+  /* ===== نظام الخطوط والأزرار =====
+     ريم كوفي فن (الخط اللطيف) للعناوين الكبيرة وعنوان صفحة الطفل بس.
+     ريدكس برو لكل الكلام والأزرار والخانات: أوضح في المقاسات الصغيرة.
+     المقاسات: 12.5 ملاحظات / 14 ثانوي / 15.5 عناوين صغيرة وأزرار صغيرة / 17 زرار أساسي / 30 العنوان */
+  h1,h2,.v-title,.v-cover .msg,.bad-link h2{font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif}
   h1{font-size:30px;font-weight:700}
-  .btn{font-weight:700}
+  label,summary,.btn,.new-btn,.fs-btn,.fs-exit,.v-cover button,.copied,.tips-link,.try-link,.res-h,.ed-sec h3,.ed-switch,.ed-add,.save-btns a,.save-btns button{
+    font-family:"Readex Pro",Tahoma,sans-serif;
+  }
+  label{font-size:15.5px;font-weight:600;color:var(--ink);margin-bottom:8px}
+  .sub{font-size:15.5px;line-height:1.85}
+  /* الأزرار: ٣ مستويات بس */
+  .btn{min-height:52px;padding:12px 16px;border-radius:14px;font-size:17px;font-weight:600;letter-spacing:0;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,transform .08s}
+  .btn:active{transform:scale(.985)}
+  .btn:focus-visible,.new-btn:focus-visible,.try-link:focus-visible,.ed-add:focus-visible,.save-btns a:focus-visible,.save-btns button:focus-visible{
+    outline:3px solid rgba(15,118,110,.35);outline-offset:2px}
+  .btn.share,.btn.share-big{background:var(--teal);box-shadow:0 6px 16px rgba(15,118,110,.22)}
+  .btn.share:hover,.btn.share-big:hover{background:var(--teal-dark)}
+  .btn.secondary{background:#fff;color:var(--teal-dark);border:1.5px solid #b9d6d1;box-shadow:none}
+  .btn.secondary:hover{background:#f0f7f5;border-color:var(--teal)}
+  .result .row .btn{font-size:17px;padding:12px}
+  .new-btn{max-width:none;white-space:nowrap;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;
+    background:#fff;border:1.5px solid #b9d6d1;color:var(--teal-dark)}
+  .new-btn:hover{background:#f0f7f5;border-color:var(--teal)}
+  .url-input{font-size:16px;min-height:52px}
+  .res-h{font-size:15.5px;font-weight:600}
+  .copied{font-size:14px;font-weight:600}
+  .tool>summary{font-size:15.5px;font-weight:600;color:var(--ink)}
+  .ed-sec h3{font-size:15px;font-weight:600}
+  .ed-switch{font-size:15px;font-weight:600}
+  .ed-add,.save-btns a,.save-btns button{min-height:40px;font-size:14px;font-weight:600;border-radius:10px}
+  .try-link{font-size:15px;font-weight:600}
+  .tips-link{font-size:14.5px;font-weight:600}
+  details:not(.tool)>summary{font-size:14.5px;font-weight:600;color:var(--teal-dark)}
+  .hint-list li{font-size:13.5px}
+  .result .link-box{font-size:14px;line-height:1.6}
+  .v-cover button{font-weight:600}
+  .ed-on[hidden]{display:none}
+  .result .link-box{font-size:13.5px}
 </style>
-<link rel="stylesheet" href="assets/side.css?v=4">
+<link rel="stylesheet" href="assets/side.css?v=5">
 <link rel="stylesheet" href="assets/orn.css?v=7">
 </head>
 <body>
@@ -468,7 +502,7 @@
     <div class="input-row">
       <input class="url-input" id="urlInput" type="url" inputmode="url"
              autocomplete="off" spellcheck="false">
-      <button class="new-btn" id="resetBtn" type="button" title="امسح الرابط القديم والزق الرابط اللي في الحافظة" data-en-title="Clear the old link and paste the one you copied" data-en="📋 Paste new link">📋 لصق رابط جديد</button>
+      <button class="new-btn" id="resetBtn" type="button" aria-label="الصق رابط جديد من الحافظة" data-en-aria-label="Paste a new link from the clipboard" title="امسح الرابط القديم والزق الرابط اللي في الحافظة" data-en-title="Clear the old link and paste the one you copied" data-en="📋 Paste">📋 لصق</button>
     </div>
     <ul class="hint-list" aria-label="الروابط اللي العارض بيقبلها" data-en-aria-label="Links the viewer accepts">
       <li data-en-html="&lt;b class=&quot;yt&quot;&gt;YouTube&lt;/b&gt; video, Short, live or playlist; the start time is kept"><b class="yt">يوتيوب</b> فيديو أو شورت أو لايف أو قايمة تشغيل، ووقت البداية بيتحفظ</li>
@@ -490,7 +524,7 @@
       <p class="res-h" data-en="✅ Your safe link is ready">✅ رابطك الآمن جاهز</p>
       <div class="link-box orn-sheen" id="safeLink"></div>
       <div class="row">
-        <button class="btn share" id="waBtn" type="button" data-en="📤 Send to your kids">📤 ابعته لولادك</button>
+        <button class="btn share" id="waBtn" type="button" data-en="📤 Send to kids">📤 ابعته لولادك</button>
         <button class="btn secondary" id="copyBtn" type="button" data-en="Copy">انسخ</button>
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite"></p>

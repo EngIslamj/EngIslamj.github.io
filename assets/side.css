@@ -2,7 +2,7 @@
 .sv-side{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:8px}
 .sv-side button{
   display:flex;align-items:center;gap:6px;border:none;cursor:pointer;
-  background:#0f766e;color:#fff;font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif;font-weight:700;font-size:14px;
+  background:#0f766e;color:#fff;font-family:"Readex Pro",Tahoma,sans-serif;font-weight:600;font-size:14px;
   padding:10px 14px 10px 12px;border-radius:0 14px 14px 0;box-shadow:0 6px 16px rgba(15,118,110,.28);
   transition:transform .15s, background .15s;
 }
@@ -35,14 +35,14 @@ body.viewing .sv-side{display:none}
 .sv-dlg .bd{padding:16px 18px 20px;font-family:"Readex Pro",Tahoma,sans-serif;font-size:15px;line-height:1.8}
 .sv-opt{border:1.5px solid #e9e4de;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .sv-opt.mine{border-color:#0f766e;background:#f3faf8}
-.sv-opt h4{font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif;font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.sv-opt h4{font-family:"Readex Pro",Tahoma,sans-serif;font-weight:600;font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
 .sv-opt .tag{font-size:12px;background:#0f766e;color:#fff;border-radius:20px;padding:0 8px;font-family:"Readex Pro",sans-serif}
 .sv-opt p{margin:0 0 8px;color:#6f6760;font-size:14px}
 .sv-opt ol{margin-block:6px 8px;margin-inline:22px 0;color:#6f6760;font-size:14px}
 .sv-act{display:inline-block;border:none;border-radius:12px;background:#0f766e;color:#fff;text-decoration:none;cursor:pointer;
-  font-family:"Reem Kufi Fun","Readex Pro",Tahoma,sans-serif;font-weight:700;font-size:15px;padding:9px 16px}
+  font-family:"Readex Pro",Tahoma,sans-serif;font-weight:600;font-size:15px;padding:9px 16px}
 .sv-act:hover{background:#0b5a54}
-.sv-form label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px;font-family:"Reem Kufi Fun","Readex Pro",sans-serif}
+.sv-form label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px;font-family:"Readex Pro",sans-serif}
 .sv-chips{display:flex;gap:8px;flex-wrap:wrap}
 .sv-chips label{margin:0;font-weight:400;cursor:pointer}
 .sv-chips input{position:absolute;opacity:0;pointer-events:none}
