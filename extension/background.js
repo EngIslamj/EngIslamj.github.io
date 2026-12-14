@@ -1,7 +1,7 @@
-// العارض الآمن - إضافة كروم
-// زرار في شريط الإضافات + قايمة كليك يمين: بيفتح العارض والرابط جاهز، والعارض بيعمل الرابط الآمن على طول.
+// العارض الآمن - إضافة كروم (v1.5.0)
+// قايمة كليك يمين + نافذة منبثقة سريعة من شريط الإضافات لنسخ الرابط الآمن بضغطة واحدة.
 // الإضافة ما بتحفظش أي حاجة. لما تدوس بس (صلاحية activeTab)، بتاخد رابط الصفحة،
-// ولو الصفحة دي الرئيسية (فيسبوك مثلًا) بتدوّر فيها على رابط الفيديو أو المنشور اللي قدامك.
+// ولو الصفحة دي الرئيسية (فيسبوك أو تليجرام مثلًا) بتدوّر فيها على رابط الفيديو أو المنشور اللي قدامك.
 
 importScripts("finder.js");
 
@@ -11,8 +11,8 @@ const SUPPORTED = [
   "*://*.youtube.com/*", "*://youtu.be/*", "*://*.youtube-nocookie.com/*",
   "*://*.facebook.com/*", "*://fb.watch/*",
   "*://*.x.com/*", "*://x.com/*", "*://*.twitter.com/*", "*://twitter.com/*", "*://t.co/*",
-  "*://*.instagram.com/*", "*://instagram.com/*",
-  "*://t.me/*", "*://telegram.me/*"
+  "*://*.instagram.com/*", "*://instagram.com/*", "*://instagr.am/*",
+  "*://t.me/*", "*://telegram.me/*", "*://telegram.dog/*"
 ];
 
 function openViewer(url, fromPage) {
@@ -59,7 +59,7 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   // روابط مختصرة (youtu.be و fb.watch وروابط المشاركة): العارض بيحوّلها بنفسه
-  const SHORT = /^https?:\/\/(youtu\.be|fb\.watch|t\.co)\/|^https?:\/\/[^\/]*(facebook|instagram)\.com\/(share|s)\//i;
+  const SHORT = /^https?:\/\/(youtu\.be|fb\.watch|t\.co|instagr\.am)\/|^https?:\/\/[^\/]*(facebook|instagram)\.com\/(share|s)\//i;
   if (info.menuItemId === "safe-link" && (findSafeTarget("check", info.linkUrl) || SHORT.test(info.linkUrl || ""))) {
     openViewer(info.linkUrl);
     return;
@@ -67,10 +67,4 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   // كليك يمين على الفيديو نفسه، أو على رابط مش واضح: بنجيب رابط المنشور اللي الماوس كان عليه
   const p = await pickUrl(tab, "context");
   openViewer(p.found ? p.url : (info.linkUrl || p.url), !p.found);
-});
-
-// زرار الإضافة: الفيديو أو المنشور الظاهر في الشاشة
-chrome.action.onClicked.addListener(async (tab) => {
-  const p = await pickUrl(tab, "toolbar");
-  openViewer(p.url, !p.found);
 });

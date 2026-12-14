@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>العارض الآمن</title>
+<style>
+  :root{
+    --bg:#f6f3ef;
+    --card:#ffffff;
+    --ink:#241f1c;
+    --muted:#6f6760;
+    --line:#e8e2da;
+    --teal:#0f766e;
+    --teal-dark:#0b5a54;
+    --teal-soft:#eef6f4;
+    --gold:#b8863b;
+    --gold-soft:#fbf6ea;
+    --red:#c92a2a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    width:344px;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    padding:12px;
+    line-height:1.6;
+  }
+  .card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 8px 24px rgba(36,31,28,.07);
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    inset:5px;
+    border:1px solid rgba(184,134,59,.32);
+    border-radius:12px;
+    pointer-events:none;
+  }
+  .head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:1px solid #f0eae0;
+  }
+  .head img{
+    width:36px;height:36px;
+    border-radius:10px;
+    box-shadow:0 3px 10px rgba(15,118,110,.22);
+    flex:0 0 auto;
+  }
+  .head-t{flex:1;min-width:0}
+  .head h1{font-size:16px;font-weight:700;color:var(--ink);line-height:1.25}
+  .head p{font-size:11.5px;color:var(--muted)}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11.5px;font-weight:700;
+    padding:2px 9px;border-radius:999px;
+    background:var(--teal-soft);color:var(--teal-dark);
+    margin-bottom:8px;
+  }
+  .badge.yt{background:#fdecec;color:#b42318}
+  .badge.fb{background:#e8f0fe;color:#1d4ed8}
+  .badge.ig{background:#fbeaf3;color:#a3236b}
+  .badge.tw{background:#ececec;color:#1f1f1f}
+  .badge.tg{background:#e5f4fc;color:#0b6fa4}
+
+  .status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .ready-lbl{font-size:13px;font-weight:700;color:var(--teal-dark)}
+  .short-pill{font-size:11px;color:#8a611f;background:var(--gold-soft);border:1px solid #e8d5a8;border-radius:999px;padding:1px 8px}
+  .short-pill[hidden]{display:none}
+
+  .link-box{
+    direction:ltr;text-align:left;
+    background:var(--teal-soft);
+    border:1.5px solid #cfe0dd;
+    border-radius:10px;
+    padding:9px 11px;
+    font-size:12px;
+    color:var(--teal-dark);
+    word-break:break-all;
+    max-height:72px;
+    overflow:auto;
+    margin-bottom:10px;
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;border:none;border-radius:11px;
+    padding:10px 12px;font-family:inherit;font-size:14px;font-weight:700;
+    cursor:pointer;transition:background .15s,transform .08s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.22)}
+  .btn.primary:hover{background:var(--teal-dark)}
+  .btn.secondary{
+    margin-top:8px;
+    background:#fff;color:var(--teal-dark);
+    border:1.5px solid #cfe0dd;font-size:13px;padding:8px 12px;
+  }
+  .btn.secondary:hover{background:var(--teal-soft);border-color:var(--teal)}
+
+  .empty-box{text-align:center;padding:4px 2px}
+  .empty-box h2{font-size:14.5px;color:var(--ink);margin-bottom:4px}
+  .empty-box p{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .quick-row{display:flex;gap:6px;margin-bottom:8px}
+  .quick-row input{
+    flex:1;min-width:0;direction:ltr;text-align:left;
+    padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;
+    font-family:inherit;font-size:12.5px;background:#fbfaf8;color:var(--ink);
+  }
+  .quick-row input:focus{outline:none;border-color:var(--teal)}
+  .quick-row button{
+    flex:0 0 auto;border:none;border-radius:10px;
+    background:var(--teal);color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;
+    padding:0 12px;cursor:pointer;
+  }
+  .quick-row button:hover{background:var(--teal-dark)}
+  .err{
+    display:none;margin-bottom:8px;padding:7px 10px;border-radius:9px;
+    background:#fdf0f0;border:1px solid #f3caca;color:var(--red);font-size:12px;text-align:start;
+  }
+  .err.show{display:block}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <img src="icons/icon-48.png" alt="">
+      <div class="head-t">
+        <h1 id="tName">العارض الآمن</h1>
+        <p id="tTag">يفتح لأطفالك المحتوى ده وبس</p>
+      </div>
+    </div>
+
+    <div id="readyView" hidden>
+      <div class="badge" id="platBadge"></div>
+      <div class="status-row">
+        <span class="ready-lbl" id="tReady">✅ الرابط الآمن جاهز</span>
+        <span class="short-pill" id="shortPill" hidden>جاري تقصير الرابط...</span>
+      </div>
+      <div class="link-box" id="linkBox"></div>
+      <button class="btn primary" id="copyBtn" type="button">📋 انسخ الرابط الآمن</button>
+      <button class="btn secondary" id="editBtn" type="button">🎚️ عدّل الفيديو أو شاركه</button>
+    </div>
+
+    <div id="emptyView" class="empty-box" hidden>
+      <h2 id="tNoTitle">مفيش فيديو واضح هنا</h2>
+      <p id="tNoDesc">اعمل كليك يمين على أي فيديو أو منشور واختار «🛡️ اعمل رابط آمن»، أو الزق الرابط تحت:</p>
+      <div class="err" id="errBox"></div>
+      <div class="quick-row">
+        <input id="manualInput" type="url" autocomplete="off" spellcheck="false" placeholder="https://...">
+        <button id="manualBtn" type="button">اعمل الرابط</button>
+      </div>
+      <button class="btn secondary" id="openSiteBtn" type="button">افتح العارض الآمن</button>
+    </div>
+  </div>
+
+  <script src="finder.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

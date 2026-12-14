@@ -465,6 +465,174 @@
   .v-cover button{font-weight:600}
   .ed-on[hidden]{display:none}
   .result .link-box{font-size:13.5px}
+
+  /* ===== تحسينات التصميم v2: واجهة أهدأ وأجمل وأسهل ===== */
+  .card{
+    max-width:560px;
+    padding:34px 26px 28px;
+    border-radius:22px;
+    box-shadow:0 16px 42px rgba(36,31,28,.08), 0 2px 6px rgba(36,31,28,.03);
+  }
+  .sub{max-width:44ch;margin:0 auto 22px;font-size:15px;line-height:1.85;color:#5e5650}
+
+  /* كبسولة إدخال الرابط الموحدة */
+  .input-row{
+    display:flex;gap:8px;align-items:stretch;
+    padding:5px;border-radius:16px;
+    background:#f9f7f3;border:1.5px solid #e4ddd3;
+    transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .input-row:focus-within{
+    background:#fff;border-color:var(--teal);
+    box-shadow:0 0 0 4px rgba(15,118,110,.12);
+  }
+  .input-row .url-input{
+    border:none;background:transparent;box-shadow:none !important;
+    min-height:46px;padding:10px 12px;font-size:15.5px;
+  }
+  .input-row .new-btn{
+    border-radius:12px;min-height:46px;padding:0 16px;
+    background:#fff;border:1.5px solid #cfe0dd;
+    box-shadow:0 2px 6px rgba(15,118,110,.07);
+  }
+  .input-row .new-btn:hover{background:#eef6f4;border-color:var(--teal)}
+
+  /* شريط المنصات المختصر والأنيق */
+  .plat-strip{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:7px;
+    list-style:none;margin:14px 0 0;padding:0;
+  }
+  body.has-result .plat-strip{display:none}
+  .plat-strip li{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12.5px;font-weight:600;
+    padding:4px 11px;border-radius:999px;
+    border:1px solid transparent;
+  }
+  .plat-strip li.yt{background:#fdf2f2;color:#b42318;border-color:#f9d8d8}
+  .plat-strip li.fb{background:#eff4ff;color:#1d4ed8;border-color:#d6e4ff}
+  .plat-strip li.ig{background:#fdf0f7;color:#a3236b;border-color:#f6d4e7}
+  .plat-strip li.tw{background:#f3f3f3;color:#1f1f1f;border-color:#e2e2e2}
+  .plat-strip li.tg{background:#eef8fe;color:#0b6fa4;border-color:#cfeafa}
+  .plat-note{
+    text-align:center;font-size:12.5px;color:var(--muted);
+    margin-top:8px;
+  }
+  body.has-result .plat-note{display:none}
+
+  /* بطاقة النتيجة المميزة */
+  .result{
+    margin-top:20px;
+    padding:16px;
+    border-radius:18px;
+    background:#f4faf8;
+    border:1.5px solid #cbe3de;
+  }
+  .res-top{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    margin-bottom:10px;
+  }
+  .res-top .res-h{margin:0;display:flex;align-items:center;gap:6px}
+  .res-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .res-badge{
+    display:inline-flex;align-items:center;font-size:12px;font-weight:700;
+    padding:2px 10px;border-radius:999px;background:#fff;color:var(--teal-dark);
+    border:1px solid #cfe0dd;
+  }
+  .res-badge.yt{background:#fdf2f2;color:#b42318;border-color:#f9d8d8}
+  .res-badge.fb{background:#eff4ff;color:#1d4ed8;border-color:#d6e4ff}
+  .res-badge.ig{background:#fdf0f7;color:#a3236b;border-color:#f6d4e7}
+  .res-badge.tw{background:#f3f3f3;color:#1f1f1f;border-color:#e2e2e2}
+  .res-badge.tg{background:#eef8fe;color:#0b6fa4;border-color:#cfeafa}
+  .short-state{
+    font-size:11.5px;font-weight:600;color:#8a611f;
+    background:#fbf6ea;border:1px solid #e8d5a8;border-radius:999px;padding:2px 9px;
+  }
+  .short-state[hidden]{display:none}
+  .link-toggle{
+    border:none;background:none;color:var(--teal-dark);
+    font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;padding:2px 4px;
+  }
+  .link-toggle[hidden]{display:none}
+  .result .link-box{background:#fff;border-color:#c6dfda}
+  .result .row{display:flex;gap:8px;margin-top:12px}
+  .result .row .btn.share{flex:2.2}
+  .result .row .btn.secondary{flex:1}
+  .result .row .btn.qr-btn{flex:0 0 auto;width:auto;min-width:54px;padding:12px 14px;font-size:16px}
+
+  /* صندوق QR المحلي */
+  .qr-panel{
+    margin-top:12px;padding:14px;border-radius:14px;
+    background:#fff;border:1px solid #d5e6e2;text-align:center;
+  }
+  .qr-panel[hidden]{display:none}
+  .qr-panel canvas{
+    display:block;margin:0 auto;width:196px;height:196px;
+    border-radius:10px;image-rendering:pixelated;background:#fff;
+    padding:8px;border:1px solid #ece6dc;
+  }
+  .qr-panel p{margin-top:8px;font-size:12.5px;color:var(--muted)}
+
+  /* حقول العنوان وحد الإعادة داخل عدّل الفيديو */
+  .ed-text{
+    width:100%;padding:10px 12px;border:1.5px solid #d6d1c7;border-radius:10px;
+    font:inherit;font-size:14.5px;background:#fff;color:var(--ink);
+  }
+  .ed-text:focus{outline:none;border-color:var(--teal)}
+  .ed-pills{display:flex;flex-wrap:wrap;gap:7px}
+  .ed-pills label{margin:0;cursor:pointer;font-weight:600}
+  .ed-pills input{position:absolute;opacity:0;pointer-events:none}
+  .ed-pills span{
+    display:inline-block;padding:6px 12px;border-radius:999px;
+    border:1.5px solid #d6d1c7;background:#fff;font-size:13.5px;color:#4a443e;
+    transition:all .15s;
+  }
+  .ed-pills input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff}
+  .ed-pills input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+
+  /* توسيع خانات الوقت لدعم الساعات hh:mm:ss */
+  .ed-cols{grid-template-columns:80px 80px minmax(0,1fr) 28px}
+  #edRows .ed-row{grid-template-columns:80px 80px minmax(0,1fr) 28px}
+  .ed-row input{width:80px;font-size:14px}
+
+  /* سجل الروابط المحلي (مكتبة العائلة) */
+  .hist-box{margin-top:16px}
+  .hist-box[hidden]{display:none}
+  .hist-list{list-style:none;display:grid;gap:8px;margin-top:4px}
+  .hist-item{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 11px;border-radius:12px;
+    background:#fff;border:1px solid #ebe4d8;
+  }
+  .hist-info{flex:1;min-width:0}
+  .hist-title{
+    font-size:13.5px;font-weight:600;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .hist-sub{font-size:11.5px;color:var(--muted);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[dir=ltr] .hist-sub{text-align:left}
+  .hist-acts{display:flex;gap:5px;flex:0 0 auto}
+  .hist-acts button{
+    border:1px solid #cfe0dd;background:#f3faf8;color:var(--teal-dark);
+    border-radius:8px;padding:5px 9px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
+  }
+  .hist-acts button:hover{background:#e2f0ed;border-color:var(--teal)}
+  .hist-foot{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    margin-top:10px;padding-top:8px;border-top:1px solid #f0e9dc;font-size:12.5px;color:var(--muted);
+  }
+  .hist-clear{
+    border:none;background:none;color:var(--red);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+  }
+  @media (max-width:460px){
+    .card{padding:26px 16px 22px}
+    .result .row{flex-wrap:wrap}
+    .result .row .btn.share{flex:1 1 100%}
+    .ed-cols,#edRows .ed-row{grid-template-columns:70px 70px minmax(0,1fr) 26px}
+    .ed-row input{width:70px;font-size:13.5px}
+  }
+
 </style>
 <link rel="stylesheet" href="assets/side.css?v=5">
 <link rel="stylesheet" href="assets/orn.css?v=7">
@@ -504,13 +672,14 @@
              autocomplete="off" spellcheck="false">
       <button class="new-btn" id="resetBtn" type="button" aria-label="الصق رابط جديد من الحافظة" data-en-aria-label="Paste a new link from the clipboard" title="امسح الرابط القديم والزق الرابط اللي في الحافظة" data-en-title="Clear the old link and paste the one you copied" data-en="📋 Paste">📋 لصق</button>
     </div>
-    <ul class="hint-list" aria-label="الروابط اللي العارض بيقبلها" data-en-aria-label="Links the viewer accepts">
-      <li data-en-html="&lt;b class=&quot;yt&quot;&gt;YouTube&lt;/b&gt; video, Short, live or playlist; the start time is kept"><b class="yt">يوتيوب</b> فيديو أو شورت أو لايف أو قايمة تشغيل، ووقت البداية بيتحفظ</li>
-      <li data-en-html="&lt;b class=&quot;fb&quot;&gt;Facebook&lt;/b&gt; public video, reel or post"><b class="fb">فيسبوك</b> فيديو أو ريلز أو منشور عام</li>
-      <li data-en-html="&lt;b class=&quot;ig&quot;&gt;Instagram&lt;/b&gt; public reel or post"><b class="ig">إنستجرام</b> ريلز أو منشور عام</li>
-      <li data-en-html="&lt;b class=&quot;tw&quot;&gt;X&lt;/b&gt; a post with a video or photos"><b class="tw">إكس</b> تغريدة فيها فيديو أو صور</li>
-      <li data-en-html="&lt;b class=&quot;tg&quot;&gt;Telegram&lt;/b&gt; a post from a public channel"><b class="tg">تليجرام</b> منشور من قناة عامة</li>
+    <ul class="plat-strip" aria-label="المنصات المدعومة" data-en-aria-label="Supported platforms">
+      <li class="yt" title="فيديو، شورت، لايف، أو قائمة تشغيل" data-en="YouTube">يوتيوب</li>
+      <li class="fb" title="فيديو، ريلز، أو منشور عام" data-en="Facebook">فيسبوك</li>
+      <li class="ig" title="ريلز أو منشور عام" data-en="Instagram">إنستجرام</li>
+      <li class="tw" title="تغريدة فيها فيديو أو صور" data-en="X">إكس</li>
+      <li class="tg" title="منشور من قناة عامة" data-en="Telegram">تليجرام</li>
     </ul>
+    <p class="plat-note" data-en="Accepts public videos, reels, posts, shorts and playlists (keeps start time).">يقبل الفيديوهات والريلز والمنشورات العامة وقوائم التشغيل (ويحفظ وقت البداية).</p>
 
     <p class="making" id="makeStatus" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span> بعمل الرابط الآمن...</p>
 
@@ -521,31 +690,58 @@
         <p class="share-now-msg" data-en="✅ Your safe link is ready and copied">✅ الرابط الآمن جاهز واتنسخ</p>
         <button class="btn share-big" id="shareNowBtn" type="button" data-en="📤 Send it now">📤 ابعته دلوقتي</button>
       </div>
-      <p class="res-h" data-en="✅ Your safe link is ready">✅ رابطك الآمن جاهز</p>
+      <div class="res-top">
+        <p class="res-h" data-en="✅ Your safe link is ready">✅ رابطك الآمن جاهز</p>
+        <div class="res-meta">
+          <span class="res-badge" id="resBadge" hidden></span>
+          <span class="short-state" id="shortState" hidden></span>
+          <button class="link-toggle" id="linkToggle" type="button" hidden></button>
+        </div>
+      </div>
       <div class="link-box orn-sheen" id="safeLink"></div>
       <div class="row">
         <button class="btn share" id="waBtn" type="button" data-en="📤 Send to kids">📤 ابعته لولادك</button>
-        <button class="btn secondary" id="copyBtn" type="button" data-en="Copy">انسخ</button>
+        <button class="btn secondary" id="copyBtn" type="button" data-en="📋 Copy">📋 انسخ</button>
+        <button class="btn secondary qr-btn" id="qrBtn" type="button" aria-expanded="false" aria-controls="qrPanel" title="اعرض رمز QR للتابلت أو التلفزيون" data-en-title="Show QR code for a tablet or TV">📱 QR</button>
+      </div>
+      <div class="qr-panel" id="qrPanel" hidden>
+        <canvas id="qrCanvas" width="196" height="196" aria-label="رمز QR للرابط الآمن" data-en-aria-label="QR code for the safe link"></canvas>
+        <p data-en="Scan from your child's tablet or TV to open right away.">امسح الرمز من تابلت طفلك أو التلفزيون ليفتح المحتوى فورًا.</p>
       </div>
       <p class="copied" id="copiedMsg" role="status" aria-live="polite"></p>
 
       <div class="tools">
         <details class="tool" id="editsBox" hidden>
-          <summary><span class="tool-t" data-en="🎚️ Edit the video before sending">🎚️ عدّل الفيديو قبل ما تبعته</span><span class="ed-on" id="edOn" hidden></span></summary>
+          <summary><span class="tool-t" data-en="🎚️ Edit before sending">🎚️ عدّل قبل ما تبعته</span><span class="ed-on" id="edOn" hidden></span></summary>
           <div class="tool-body">
             <section class="ed-sec">
+              <h3 data-en="✏️ Custom title for your child">✏️ عنوان لطيف للطفل (اختياري)</h3>
+              <input type="text" class="ed-text" id="edTitle" maxlength="60" autocomplete="off" placeholder="مثال: قصة سيدنا يونس 🌙" data-en-placeholder="e.g. Bedtime story 🌙">
+              <p class="ed-hint" data-en="Appears in the top bar for your child. Avoid full personal names if sharing publicly.">يظهر في الشريط العلوي للطفل. تجنّب كتابة أسماء شخصية كاملة لو هتشارك الرابط علنًا.</p>
+            </section>
+            <section class="ed-sec" id="edTimeSec">
               <h3 data-en="✂️ Part to show">✂️ الجزء اللي هيتعرض</h3>
               <div class="ed-row ed-range" id="edRange"></div>
-              <p class="ed-hint" data-en="Leave it empty to show the whole video.">سيبه فاضي لو عايز الفيديو كله.</p>
+              <p class="ed-hint" data-en="Supports mm:ss or h:mm:ss. Leave empty to show the whole video.">يدعم دقيقة:ثانية أو ساعة:دقيقة:ثانية. سيبه فاضي لو عايز الفيديو كله.</p>
             </section>
-            <section class="ed-sec">
+            <section class="ed-sec" id="edMuteSec">
               <label class="ed-switch"><input type="checkbox" id="edMute" role="switch"><span class="sw" aria-hidden="true"></span><span data-en="🔇 Mute the whole video">🔇 اكتم صوت الفيديو كله</span></label>
             </section>
-            <section class="ed-sec">
+            <section class="ed-sec" id="edCutsSec">
               <h3 data-en="🙈 Hide, mute or skip parts">🙈 أجزاء تتخبّى أو تتكتم أو تتعدّى</h3>
               <div class="ed-cols" aria-hidden="true"><span data-en="From">من</span><span data-en="To">لحد</span><span data-en="Action">العمل</span></div>
               <div id="edRows"></div>
               <button type="button" class="ed-add" id="edAdd" data-en="+ Add a part">+ أضف جزء</button>
+            </section>
+            <section class="ed-sec" id="edReplaySec">
+              <h3 data-en="🔁 Gentle play limit">🔁 منبّه عدد مرات المشاهدة</h3>
+              <div class="ed-pills" id="edReplay">
+                <label><input type="radio" name="edRp" value="0" checked><span data-en="Unlimited">مفتوح</span></label>
+                <label><input type="radio" name="edRp" value="1"><span data-en="Once">مرة واحدة</span></label>
+                <label><input type="radio" name="edRp" value="2"><span data-en="Twice">مرتين</span></label>
+                <label><input type="radio" name="edRp" value="3"><span data-en="3 times">3 مرات</span></label>
+              </div>
+              <p class="ed-hint" data-en="A gentle “All done!” screen for young kids after finishing (not an OS lock).">شاشة تشجيعية لطيفة «أحسنت! خلص وقت المشاهدة» للأطفال الصغار بعد الانتهاء.</p>
             </section>
             <p class="ed-live" data-en="The link above updates by itself with every change. Use “Try the link” to find the exact seconds.">الرابط اللي فوق بيتحدّث لوحده مع كل تعديل. ولو عايز تعرف الثواني بالظبط، استخدم «جرّب الرابط».</p>
           </div>
@@ -592,7 +788,17 @@
       </ul>
     </details>
     <a class="tips-link" href="parents.html" data-en="🛡️ Extra protection for your kids' devices: screen time and ad blocking →">🛡️ حماية زيادة لأجهزة ولادك: التحكم في الوقت ومنع الإعلانات ←</a>
-    <p class="trust" data-en="🔒 Free, no sign-up. The safe link is made on your device and we never store it.">🔒 مجاني ومن غير تسجيل، والرابط الآمن بيتعمل على جهازك وما بنحفظوش.</p>
+    <details class="tool hist-box" id="histBox" hidden>
+      <summary><span class="tool-t" data-en="🕘 Recent links on this device">🕘 آخر روابطك على الجهاز ده</span><span class="ed-on" id="histCount"></span></summary>
+      <div class="tool-body">
+        <ul class="hist-list" id="histList"></ul>
+        <div class="hist-foot">
+          <label class="ed-switch" style="font-size:12.5px;font-weight:600"><input type="checkbox" id="histToggle" role="switch" checked><span class="sw" aria-hidden="true"></span><span data-en="Save recent links here">احفظ آخر الروابط هنا</span></label>
+          <button type="button" class="hist-clear" id="histClear" data-en="Clear all">مسح السجل</button>
+        </div>
+      </div>
+    </details>
+    <p class="trust" data-en="🔒 Free, no sign-up. Direct links never leave your device; short links store only the anonymous video code.">🔒 مجاني ومن غير تسجيل. الرابط المباشر لا يغادر جهازك، والرابط المختصر يحفظ رمز العرض فقط دون أي بيانات عنك.</p>
   </div>
 </div>
 
@@ -614,9 +820,12 @@
   if(window.SVI18N) SVI18N.apply();   // الترجمة قبل ما السكربت يقرا أي نص من الصفحة
   var L = window.L || function(ar){ return ar; };
 
-  /* ---------- ترميز الرابط الآمن ---------- */
+  /* ---------- ترميز الرابط الآمن (آمن للعربي والإيموجي ومتوافق مع atob في كل الصفحات) ---------- */
   function encodePayload(p){
-    return btoa(JSON.stringify(p)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    var ascii = JSON.stringify(p).replace(/[\u007F-\uFFFF]/g, function(ch){
+      return "\\u" + ("0000" + ch.charCodeAt(0).toString(16)).slice(-4);
+    });
+    return btoa(ascii).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   }
   function decodePayload(s){
     s = s.replace(/-/g,"+").replace(/_/g,"/");
@@ -774,7 +983,13 @@
     if(!p || typeof p !== "object" || p.v !== 1) return null;
     var c0 = cleanPayloadCore(p);
     if(c0 && p.l === "en") c0.l = "en";
+    if(c0 && typeof p.t === "string"){
+      var tt = p.t.trim().slice(0, 60);
+      if(tt) c0.t = tt;
+    }
     if(c0 && editable(c0)){
+      var rp = parseInt(p.rp, 10);
+      if(rp >= 1 && rp <= 3) c0.rp = rp;
       if(p.mu === 1) c0.mu = 1;
       if(p.rg !== undefined){
         var ra = Array.isArray(p.rg) && p.rg.length === 2 ? [Number(p.rg[0]), Number(p.rg[1])] : null;
@@ -1066,11 +1281,20 @@
     }
     return t <= 86400 ? t : NaN;
   }
+  function fmtClock(sec){
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    var mm = (m < 10 ? "0" : "") + m, ss = (s < 10 ? "0" : "") + s;
+    return h > 0 ? h + ":" + mm + ":" + ss : mm + ":" + ss;
+  }
   function timeMask(raw, inputType){
     var v = String(raw || "").replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); }).replace(/[.,؛،]/g, ":");
+    /* يدعم الساعات (1:05:30) والدقائق (05:30) */
+    if(/^\d{1,2}:\d{1,2}:\d{0,2}$/.test(v)) return v;
     var m = v.match(/^(\d{1,2}):(\d{0,2})$/);
-    if(m) return (m[1].length === 1 ? "0" + m[1] : m[1]) + ":" + m[2];   // كتب «1:» بنفسه ← «01:»
-    var d = v.replace(/\D/g, "").slice(0, 4);
+    if(m) return (m[1].length === 1 ? "0" + m[1] : m[1]) + ":" + m[2];
+    var d = v.replace(/\D/g, "").slice(0, 6);
+    if(d.length > 4) return d.slice(0, d.length - 4) + ":" + d.slice(-4, -2) + ":" + d.slice(-2);
     if(d.length > 2) return d.slice(0, 2) + ":" + d.slice(2);
     if(d.length === 2 && inputType && inputType.indexOf("delete") !== 0) return d + ":";
     return d;
@@ -1078,11 +1302,12 @@
   function timePair(a, b){
     [a, b].forEach(function(inp, i){
       inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off";
-      inp.placeholder = "00:00"; inp.maxLength = 5; inp.dir = "ltr";
-      inp.setAttribute("aria-label", i ? L("لحد (دقيقة:ثانية)", "To (min:sec)") : L("من (دقيقة:ثانية)", "From (min:sec)"));
+      inp.placeholder = "00:00"; inp.maxLength = 8; inp.dir = "ltr";
+      inp.setAttribute("aria-label", i ? L("لحد (دقيقة:ثانية أو ساعة:دقيقة:ثانية)", "To (mm:ss or h:mm:ss)") : L("من (دقيقة:ثانية أو ساعة:دقيقة:ثانية)", "From (mm:ss or h:mm:ss)"));
       inp.addEventListener("input", function(e){
         var v = timeMask(inp.value, e.inputType);
         if(v !== inp.value) inp.value = v;
+        /* بعد ما يكمّل دقيقة:ثانية بننقله لخانة «لحد» (الساعات تتكتب بالنقطتين يدوي: 1:20:30) */
         if(!i && /^\d{2}:\d{2}$/.test(v) && e.inputType && e.inputType.indexOf("delete") !== 0) b.focus();
         editsChanged();
       });
@@ -1097,16 +1322,15 @@
     edRange.appendChild(s1); edRange.appendChild(rgA); edRange.appendChild(s2); edRange.appendChild(rgB);
     timePair(rgA, rgB);
   })();
-  function addEditRow(){
+  function addEditRow(initCut){
     if(edRows.children.length >= 12) return;
     var row = document.createElement("div");
     row.className = "ed-row";
     var a = document.createElement("input"), b = document.createElement("input"), sel = document.createElement("select"), x = document.createElement("button");
     [a, b].forEach(function(inp, i){
       inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off";
-      inp.placeholder = "00:00"; inp.maxLength = 5; inp.dir = "ltr";
-      inp.setAttribute("aria-label", i ? L("لحد (دقيقة:ثانية)", "To (min:sec)") : L("من (دقيقة:ثانية)", "From (min:sec)"));
-      /* بتكتب أرقام بس، والنقطتين بيتحطوا لوحدهم بعد أول رقمين: 0120 ← 01:20 */
+      inp.placeholder = "00:00"; inp.maxLength = 8; inp.dir = "ltr";
+      inp.setAttribute("aria-label", i ? L("لحد (دقيقة:ثانية أو ساعة:دقيقة:ثانية)", "To (mm:ss or h:mm:ss)") : L("من (دقيقة:ثانية أو ساعة:دقيقة:ثانية)", "From (mm:ss or h:mm:ss)"));
       inp.addEventListener("input", function(e){
         var v = timeMask(inp.value, e.inputType);
         if(v !== inp.value) inp.value = v;
@@ -1114,6 +1338,11 @@
       });
     });
     CUT_TYPES.forEach(function(ct){ var o = document.createElement("option"); o.value = ct[0]; o.textContent = ct[1]; sel.appendChild(o); });
+    if(initCut){
+      a.value = fmtClock(initCut[0]);
+      b.value = fmtClock(initCut[1]);
+      sel.value = String(initCut[2]);
+    }
     x.type = "button"; x.className = "ed-x"; x.textContent = "✕"; x.setAttribute("aria-label", L("امسح الجزء ده", "Remove this part"));
     x.addEventListener("click", function(){ row.parentNode.removeChild(row); editsChanged(); });
     var s1 = document.createElement("span"); s1.textContent = L("من", "From");
@@ -1122,7 +1351,7 @@
     [a, b].forEach(function(inp){ inp.addEventListener("input", editsChanged); });
     sel.addEventListener("change", editsChanged);
     edRows.appendChild(row);
-    a.focus();
+    if(!initCut) a.focus();
   }
   function readEdits(){
     var cuts = [];
@@ -1152,13 +1381,83 @@
   edMute.addEventListener("change", editsChanged);
   document.getElementById("edAdd").addEventListener("click", function(){ addEditRow(); });
 
+  var edTitle = document.getElementById("edTitle");
+  var edTimeSec = document.getElementById("edTimeSec");
+  var edMuteSec = document.getElementById("edMuteSec");
+  var edCutsSec = document.getElementById("edCutsSec");
+  var edReplaySec = document.getElementById("edReplaySec");
+  var resBadge = document.getElementById("resBadge");
+  var shortState = document.getElementById("shortState");
+  var linkToggle = document.getElementById("linkToggle");
+  var qrBtn = document.getElementById("qrBtn");
+  var qrPanel = document.getElementById("qrPanel");
+  var qrCanvas = document.getElementById("qrCanvas");
+  var currentDirectLink = "";
+  var currentShortLink = "";
+  var preferDirect = false;
+
+  edTitle.addEventListener("input", editsChanged);
+  document.querySelectorAll('input[name="edRp"]').forEach(function(r){ r.addEventListener("change", editsChanged); });
+
+  function getReplayLimit(){
+    var c = document.querySelector('input[name="edRp"]:checked');
+    return c ? parseInt(c.value, 10) || 0 : 0;
+  }
+  function setReplayLimit(v){
+    var el = document.querySelector('input[name="edRp"][value="' + (v || 0) + '"]') || document.querySelector('input[name="edRp"][value="0"]');
+    if(el) el.checked = true;
+  }
+
+  function platLabel(p){
+    if(p.s === "yt") return p.list && !p.id ? L("يوتيوب • قائمة", "YouTube • Playlist") : (p.vert ? L("يوتيوب • شورتس", "YouTube • Shorts") : L("يوتيوب • فيديو", "YouTube • Video"));
+    if(p.s === "fb") return p.k === "video" ? L("فيسبوك • فيديو", "Facebook • Video") : L("فيسبوك • منشور", "Facebook • Post");
+    if(p.s === "ig") return p.k === "reel" ? L("إنستجرام • ريلز", "Instagram • Reel") : L("إنستجرام • منشور", "Instagram • Post");
+    if(p.s === "tw") return L("إكس • تغريدة", "X • Post");
+    if(p.s === "tg") return L("تليجرام • منشور", "Telegram • Post");
+    return "";
+  }
+
+  function syncDisplayedLink(){
+    var useShort = !preferDirect && !!currentShortLink;
+    currentSafeLink = useShort ? currentShortLink : currentDirectLink;
+    safeLinkEl.textContent = currentSafeLink;
+    if(currentShortLink){
+      linkToggle.hidden = false;
+      linkToggle.textContent = preferDirect ? L("استخدم المختصر", "Use short link") : L("الرابط المباشر", "Direct link");
+    } else {
+      linkToggle.hidden = true;
+    }
+    if(!qrPanel.hidden) drawQR(qrCanvas, currentSafeLink);
+  }
+  linkToggle.addEventListener("click", function(){
+    preferDirect = !preferDirect;
+    syncDisplayedLink();
+  });
+
   function finishSafeLink(payload){
     if(payload.err){ showError(payload.err); return; }
-    basePayload = payload;
+    basePayload = JSON.parse(JSON.stringify(payload));
     saveFor = null; saveBox.open = false; saveBtns.innerHTML = ""; saveNote.textContent = "";
-    /* رابط جديد = تعديلات جديدة */
-    edMute.checked = false; edRows.innerHTML = ""; editsBox.open = false; rgA.value = ""; rgB.value = ""; rgA.classList.remove("bad"); rgB.classList.remove("bad");
-    editsBox.hidden = !editable(payload);
+    /* استرجاع أي تعديلات كانت موجودة لو ولي الأمر لصق رابط آمن قديم بدل مسحها */
+    edTitle.value = payload.t || "";
+    edMute.checked = payload.mu === 1;
+    edRows.innerHTML = "";
+    rgA.value = ""; rgB.value = ""; rgA.classList.remove("bad"); rgB.classList.remove("bad");
+    if(Array.isArray(payload.rg) && payload.rg.length === 2){
+      if(payload.rg[0] > 0) rgA.value = fmtClock(payload.rg[0]);
+      if(payload.rg[1] < 86400) rgB.value = fmtClock(payload.rg[1]);
+    }
+    if(Array.isArray(payload.cut)) payload.cut.forEach(function(c){ addEditRow(c); });
+    setReplayLimit(payload.rp || 0);
+    var canEditVideo = editable(payload);
+    edTimeSec.hidden = !canEditVideo;
+    edMuteSec.hidden = !canEditVideo;
+    edCutsSec.hidden = !canEditVideo;
+    edReplaySec.hidden = !canEditVideo;
+    editsBox.hidden = false;
+    editsBox.open = !!(payload.t || hasEdits(payload) || payload.rp);
+    qrPanel.hidden = true; qrBtn.setAttribute("aria-expanded", "false");
+    preferDirect = false;
     publishLink(true);
   }
 
@@ -1166,32 +1465,50 @@
   function publishLink(fresh){
     if(!basePayload) return;
     var payload = JSON.parse(JSON.stringify(basePayload));
+    delete payload.t; delete payload.mu; delete payload.cut; delete payload.rg; delete payload.rp;
+    var parts = [];
+    var customT = edTitle.value.trim().slice(0, 60);
+    if(customT){ payload.t = customT; parts.push("✏️"); }
     if(editable(payload)){
       var ed = readEdits();
       if(ed.mu) payload.mu = 1;
       if(ed.cut.length) payload.cut = ed.cut;
       if(ed.rg) payload.rg = ed.rg;
-      /* ملخص التعديلات جنب العنوان، عشان تبان حتى والصندوق مقفول */
-      var fmt = function(x){ x = Math.round(x); var m = Math.floor(x / 60), sec = x % 60; return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec; };
-      var parts = [];
-      if(ed.rg) parts.push("✂️ " + (ed.rg[1] >= 86400 ? L("من ", "from ") + fmt(ed.rg[0]) : fmt(ed.rg[0]) + "-" + fmt(ed.rg[1])));
+      var rp = getReplayLimit();
+      if(rp >= 1 && rp <= 3){ payload.rp = rp; parts.push("🔁 " + rp); }
+      if(ed.rg) parts.push("✂️ " + (ed.rg[1] >= 86400 ? L("من ", "from ") + fmtClock(ed.rg[0]) : fmtClock(ed.rg[0]) + "-" + fmtClock(ed.rg[1])));
       if(ed.mu) parts.push(L("🔇 مكتوم", "🔇 muted"));
       if(ed.cut.length) parts.push("🙈 " + ed.cut.length);
-      edOn.hidden = !parts.length;
-      edOn.textContent = parts.join(L("، ", ", "));
     }
+    edOn.hidden = !parts.length;
+    edOn.textContent = parts.join(L("، ", ", "));
+
+    resBadge.className = "res-badge " + payload.s;
+    resBadge.textContent = platLabel(payload);
+    resBadge.hidden = false;
+
     /* ولي أمر بيستخدم الإنجليزي: صفحة الطفل تطلع بالإنجليزي كمان */
     if(window.SV_LANG === "en") payload.l = "en"; else delete payload.l;
     var enc;
     try { enc = encodePayload(payload); } catch(e){ showError("bad"); return; }
     var seq = ++publishSeq;
-    currentSafeLink = baseUrl() + "#" + enc;
-    safeLinkEl.textContent = currentSafeLink;
+    currentDirectLink = baseUrl() + "#" + enc;
+    currentShortLink = "";
+    syncDisplayedLink();
+    shortState.hidden = false;
+    shortState.textContent = L("جاري الاختصار...", "Shortening...");
     shortFor(enc).then(function(u){
-      if(seq !== publishSeq || !u) return;
-      currentSafeLink = u;
-      safeLinkEl.textContent = u;
-      if(fresh && sharedFlow) copySharedNow();
+      if(seq !== publishSeq) return;
+      if(u){
+        currentShortLink = u;
+        shortState.textContent = L("✨ رابط مختصر", "✨ Short link");
+        syncDisplayedLink();
+        saveHistoryItem(payload, u, currentDirectLink);
+        if(fresh && sharedFlow) copySharedNow();
+      } else {
+        shortState.hidden = true;
+        saveHistoryItem(payload, "", currentDirectLink);
+      }
     });
     if(!fresh){
       resultBox.classList.remove("fresh"); void resultBox.offsetWidth; resultBox.classList.add("fresh");
@@ -1199,10 +1516,8 @@
       return;
     }
     resultBox.style.display = "block"; document.body.classList.add("has-result");
-    /* تنويه إن الرابط الآمن اتعمل: الكارت بيلمع لحظة */
     resultBox.classList.remove("fresh"); void resultBox.offsetWidth; resultBox.classList.add("fresh");
     copiedMsg.textContent = "";
-    /* جاي من قايمة «مشاركة»: ننسخ الرابط لوحده ونجهّز زرار «ابعته دلوقتي» (فتح القايمة لازم دوسة من المستخدم) */
     var sn = document.getElementById("shareNow");
     sn.hidden = !sharedFlow;
     if(sharedFlow){
@@ -1211,6 +1526,235 @@
       document.getElementById("shareNowBtn").focus({preventScroll: true});
     }
   }
+
+  /* ---------- رمز QR محلي بالكامل (صفر طلبات خارجية، QR Model 2 قياسي) ---------- */
+  qrBtn.addEventListener("click", function(){
+    var open = qrPanel.hidden;
+    qrPanel.hidden = !open;
+    qrBtn.setAttribute("aria-expanded", String(open));
+    if(open && currentSafeLink) drawQR(qrCanvas, currentSafeLink);
+  });
+
+  var QR = (function(){
+    var EXP = new Array(512), LOG = new Array(256);
+    for(var i = 0, x = 1; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if(x & 256) x ^= 285; }
+    for(var i2 = 255; i2 < 512; i2++) EXP[i2] = EXP[i2 - 255];
+    function gfMul(a, b){ return (a && b) ? EXP[LOG[a] + LOG[b]] : 0; }
+    function polyMul(p, q){
+      var r = new Array(p.length + q.length - 1).fill(0);
+      for(var i = 0; i < p.length; i++) for(var j = 0; j < q.length; j++) r[i + j] ^= gfMul(p[i], q[j]);
+      return r;
+    }
+    function rsGen(deg){
+      var g = [1];
+      for(var i = 0; i < deg; i++) g = polyMul(g, [1, EXP[i]]);
+      return g;
+    }
+    function rsRem(data, ecLen){
+      var g = rsGen(ecLen), res = data.slice().concat(new Array(ecLen).fill(0));
+      for(var i = 0; i < data.length; i++){
+        var coef = res[i];
+        if(coef) for(var j = 0; j < g.length; j++) res[i + j] ^= gfMul(g[j], coef);
+      }
+      return res.slice(data.length);
+    }
+    /* جدول سعة ECC-L للإصدارات 1..10: [dataCodewords, ecPerBlock, numBlocks, alignPos] */
+    var VER = [
+      null,
+      [19, 7, 1, []],
+      [34, 10, 1, [6, 18]],
+      [55, 15, 1, [6, 22]],
+      [80, 20, 1, [6, 26]],
+      [108, 26, 1, [6, 30]],
+      [136, 18, 2, [6, 34]],
+      [156, 20, 2, [6, 22, 38]],
+      [194, 24, 2, [6, 24, 42]],
+      [232, 30, 2, [6, 26, 46]],
+      [274, 18, 4, [6, 28, 50]]
+    ];
+    function utf8Bytes(str){
+      var out = [];
+      for(var i = 0; i < str.length; i++){
+        var c = str.charCodeAt(i);
+        if(c < 128) out.push(c);
+        else if(c < 2048){ out.push(192 | (c >> 6), 128 | (c & 63)); }
+        else { out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63)); }
+      }
+      return out;
+    }
+    function make(text){
+      var bytes = utf8Bytes(text);
+      var v = 1;
+      for(; v < VER.length; v++){
+        var cap = VER[v][0] - (v >= 10 ? 3 : 2);
+        if(bytes.length <= cap) break;
+      }
+      if(v >= VER.length) return null;
+      var info = VER[v], totalData = info[0], ecPer = info[1], blocks = info[2], aligns = info[3];
+      var bits = [];
+      function pushBits(val, len){ for(var b = len - 1; b >= 0; b--) bits.push((val >> b) & 1); }
+      pushBits(4, 4); // Byte mode
+      pushBits(bytes.length, v >= 10 ? 16 : 8);
+      for(var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+      var maxBits = totalData * 8;
+      for(var t = 0; t < 4 && bits.length < maxBits; t++) bits.push(0);
+      while(bits.length % 8) bits.push(0);
+      var cw = [];
+      for(var bi = 0; bi < bits.length; bi += 8){
+        var bVal = 0; for(var k = 0; k < 8; k++) bVal = (bVal << 1) | bits[bi + k]; cw.push(bVal);
+      }
+      var pad = [236, 17], pi = 0;
+      while(cw.length < totalData) cw.push(pad[pi++ & 1]);
+
+      var shortLen = Math.floor(totalData / blocks), longBlocks = totalData % blocks;
+      var dBlocks = [], eBlocks = [], off = 0;
+      for(var bl = 0; bl < blocks; bl++){
+        var len = shortLen + (bl >= blocks - longBlocks ? 1 : 0);
+        var slice = cw.slice(off, off + len); off += len;
+        dBlocks.push(slice); eBlocks.push(rsRem(slice, ecPer));
+      }
+      var finalBytes = [];
+      for(var ci = 0; ci < shortLen + 1; ci++) for(var b2 = 0; b2 < blocks; b2++) if(ci < dBlocks[b2].length) finalBytes.push(dBlocks[b2][ci]);
+      for(var ei = 0; ei < ecPer; ei++) for(var b3 = 0; b3 < blocks; b3++) finalBytes.push(eBlocks[b3][ei]);
+
+      var n = v * 4 + 17;
+      var mat = Array.from({length: n}, function(){ return new Int8Array(n); });
+      var fn = Array.from({length: n}, function(){ return new Uint8Array(n); });
+      function setFn(r, c, val){ if(r >= 0 && r < n && c >= 0 && c < n){ mat[r][c] = val ? 1 : 0; fn[r][c] = 1; } }
+      function finder(r0, c0){
+        for(var dr = -1; dr <= 7; dr++) for(var dc = -1; dc <= 7; dc++){
+          var on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFn(r0 + dr, c0 + dc, on);
+        }
+      }
+      finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+      for(var a = 0; a < aligns.length; a++) for(var b = 0; b < aligns.length; b++){
+        var ar = aligns[a], ac = aligns[b];
+        if(fn[ar][ac]) continue;
+        for(var dr = -2; dr <= 2; dr++) for(var dc = -2; dc <= 2; dc++)
+          setFn(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+      }
+      for(var ti = 8; ti < n - 8; ti++){ setFn(6, ti, (ti & 1) === 0); setFn(ti, 6, (ti & 1) === 0); }
+      setFn(n - 8, 8, 1);
+      for(var fi = 0; fi < 9; fi++){ if(fi !== 6){ setFn(8, fi, 0); setFn(fi, 8, 0); } }
+      for(var fj = 0; fj < 8; fj++){ setFn(8, n - 1 - fj, 0); setFn(n - 1 - fj, 8, 0); }
+      if(v >= 7){
+        var rem = v;
+        for(var vi = 0; vi < 12; vi++) rem = (rem << 1) ^ ((rem >> 11) * 0x1F25);
+        var vBits = (v << 12) | rem;
+        for(var vk = 0; vk < 18; vk++){
+          var bit = (vBits >> vk) & 1;
+          var r = Math.floor(vk / 3), c = n - 11 + (vk % 3);
+          setFn(r, c, bit); setFn(c, r, bit);
+        }
+      }
+      /* وضع البيانات + قناع mask 0: (r + c) % 2 === 0 */
+      var bitIdx = 0, up = true;
+      for(var col = n - 1; col >= 1; col -= 2){
+        if(col === 6) col--;
+        for(var rowStep = 0; rowStep < n; rowStep++){
+          var r = up ? (n - 1 - rowStep) : rowStep;
+          for(var dc = 0; dc < 2; dc++){
+            var c = col - dc;
+            if(fn[r][c]) continue;
+            var bit = 0;
+            if(bitIdx < finalBytes.length * 8) bit = (finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+            bitIdx++;
+            mat[r][c] = bit ^ (((r + c) & 1) === 0 ? 1 : 0);
+          }
+        }
+        up = !up;
+      }
+      /* Format bits for ECC-L (01) + Mask 0 (000) => 01000 => BCH => 0x77C4 */
+      var fmt = 0x77C4;
+      for(var k1 = 0; k1 < 6; k1++) mat[8][k1] = (fmt >> (14 - k1)) & 1;
+      mat[8][7] = (fmt >> 8) & 1; mat[8][8] = (fmt >> 7) & 1; mat[7][8] = (fmt >> 6) & 1;
+      for(var k2 = 9; k2 < 15; k2++) mat[14 - k2][8] = (fmt >> (14 - k2)) & 1;
+      for(var k3 = 0; k3 < 8; k3++) mat[n - 1 - k3][8] = (fmt >> k3) & 1;
+      for(var k4 = 8; k4 < 15; k4++) mat[8][n - 15 + k4] = (fmt >> k4) & 1;
+      return {n: n, mat: mat};
+    }
+    return {make: make};
+  })();
+
+  function drawQR(canvas, text){
+    var qr = QR.make(text);
+    if(!qr){ qrPanel.hidden = true; return; }
+    var ctx = canvas.getContext("2d");
+    var size = canvas.width, quiet = 2, cells = qr.n + quiet * 2;
+    var scale = Math.floor(size / cells), offset = Math.floor((size - scale * cells) / 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#0b5a54";
+    for(var r = 0; r < qr.n; r++){
+      for(var c = 0; c < qr.n; c++){
+        if(qr.mat[r][c]) ctx.fillRect(offset + (c + quiet) * scale, offset + (r + quiet) * scale, scale, scale);
+      }
+    }
+  }
+
+  /* ---------- سجل آخر الروابط محليًا (على جهاز ولي الأمر فقط) ---------- */
+  var HIST_KEY = "sv-recent-v1", HIST_OFF_KEY = "sv-recent-off";
+  var histBox = document.getElementById("histBox");
+  var histList = document.getElementById("histList");
+  var histCount = document.getElementById("histCount");
+  var histToggle = document.getElementById("histToggle");
+  var histClear = document.getElementById("histClear");
+
+  function histEnabled(){ try { return localStorage.getItem(HIST_OFF_KEY) !== "1"; } catch(e){ return false; } }
+  function loadHist(){ try { var a = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function saveHist(arr){ try { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 12))); } catch(e){} }
+
+  function renderHistory(){
+    histToggle.checked = histEnabled();
+    var arr = loadHist();
+    histBox.hidden = !arr.length;
+    histCount.textContent = String(arr.length);
+    histList.innerHTML = "";
+    arr.forEach(function(item){
+      var li = document.createElement("li"); li.className = "hist-item";
+      var info = document.createElement("div"); info.className = "hist-info";
+      var t = document.createElement("div"); t.className = "hist-title"; t.textContent = item.label || L("رابط آمن", "Safe link");
+      var s = document.createElement("div"); s.className = "hist-sub"; s.textContent = item.short || item.direct;
+      info.appendChild(t); info.appendChild(s);
+      var acts = document.createElement("div"); acts.className = "hist-acts";
+      var bCopy = document.createElement("button"); bCopy.type = "button"; bCopy.textContent = L("نسخ", "Copy");
+      bCopy.addEventListener("click", function(){
+        var link = item.short || item.direct;
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(link).then(function(){
+            bCopy.textContent = "✅"; setTimeout(function(){ bCopy.textContent = L("نسخ", "Copy"); }, 1500);
+          }).catch(function(){});
+        }
+      });
+      var bEdit = document.createElement("button"); bEdit.type = "button"; bEdit.textContent = L("تعديل", "Edit");
+      bEdit.addEventListener("click", function(){
+        urlInput.value = item.direct;
+        sharedFlow = false;
+        makeSafeLink();
+        window.scrollTo({top: 0, behavior: "smooth"});
+      });
+      acts.appendChild(bCopy); acts.appendChild(bEdit);
+      li.appendChild(info); li.appendChild(acts);
+      histList.appendChild(li);
+    });
+  }
+  function saveHistoryItem(payload, shortUrl, directUrl){
+    if(!histEnabled()) return;
+    var arr = loadHist().filter(function(x){ return x.direct !== directUrl && (!shortUrl || x.short !== shortUrl); });
+    var label = payload.t ? payload.t + " (" + platLabel(payload) + ")" : platLabel(payload);
+    arr.unshift({label: label, short: shortUrl || "", direct: directUrl, ts: Date.now()});
+    saveHist(arr);
+    renderHistory();
+  }
+  histToggle.addEventListener("change", function(){
+    try { localStorage.setItem(HIST_OFF_KEY, histToggle.checked ? "0" : "1"); } catch(e){}
+  });
+  histClear.addEventListener("click", function(){
+    try { localStorage.removeItem(HIST_KEY); } catch(e){}
+    renderHistory();
+  });
+  renderHistory();
   function copySharedNow(){
     var ready = function(){ document.querySelector(".share-now-msg").textContent = L("✅ الرابط الآمن جاهز", "✅ Your safe link is ready"); };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(currentSafeLink).catch(ready);
@@ -1457,9 +2001,14 @@
     layoutFn = null; twFrame = null; igFrame = null; isoFrame = null; isoDocWrap = null; isoRatioFn = null;
   }
 
+  var vTitleEl = document.querySelector(".v-header .v-title");
+  var DEFAULT_VTITLE = vTitleEl ? vTitleEl.textContent : "";
+  var playCount = 0;
   function renderViewer(payload){
     teardown();
     currentPayload = payload;
+    playCount = 0;
+    if(vTitleEl) vTitleEl.textContent = payload.t || DEFAULT_VTITLE;
     document.body.classList.add("viewing");   // الأزرار الجانبية ما تظهرش للطفل
     generator.style.display = "none";
     viewer.style.display = "flex";
@@ -1664,6 +2213,15 @@
     return {
       show: function(isEnd){
         ended = isEnd;
+        if(isEnd && currentPayload && currentPayload.rp){
+          playCount++;
+          if(playCount >= currentPayload.rp){
+            msg.textContent = L("أحسنت! خلص وقت المشاهدة 👏🌟", "Great job! Watch time is done 👏🌟");
+            btn.hidden = true;
+            cover.classList.add("show");
+            return;
+          }
+        }
         msg.textContent = isEnd ? L("خلص الفيديو 👏", "All done 👏") : L("الفيديو واقف", "Paused");
         btn.textContent = isEnd ? L("شوفه تاني ↻", "Watch again ↻") : L("كمّل ▶", "Play ▶");
         btn.hidden = false;

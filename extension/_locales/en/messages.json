@@ -3,7 +3,7 @@
     "message": "Safe Viewer"
   },
   "desc": {
-    "message": "Make a safe link to a YouTube, Facebook, Instagram, X or Telegram video in one click; it opens only that content for your kids."
+    "message": "Make a safe link to a YouTube, Facebook, Instagram, X or Telegram video or post in one click; it opens only that content for your kids."
   },
   "action": {
     "message": "Make a safe link for this page"
@@ -13,5 +13,44 @@
   },
   "menuPage": {
     "message": "🛡️ Make a safe link for this video or post"
+  },
+  "tagline": {
+    "message": "Opens only this content for your kids"
+  },
+  "ready": {
+    "message": "Your safe link is ready"
+  },
+  "shortening": {
+    "message": "Shortening link..."
+  },
+  "copyBtn": {
+    "message": "📋 Copy safe link"
+  },
+  "copiedBtn": {
+    "message": "✅ Copied!"
+  },
+  "editBtn": {
+    "message": "🎚️ Edit video or share"
+  },
+  "openViewerBtn": {
+    "message": "Open Safe Viewer"
+  },
+  "noTargetTitle": {
+    "message": "No clear video or post here"
+  },
+  "noTargetDesc": {
+    "message": "Right-click any video or post and pick “🛡️ Make a safe link”, or paste a link below:"
+  },
+  "pastePlaceholder": {
+    "message": "Paste a YouTube, Facebook, Instagram, X or Telegram link..."
+  },
+  "makeBtn": {
+    "message": "Make link"
+  },
+  "unsupported": {
+    "message": "This link isn't from a supported site or isn't a single video/post."
+  },
+  "shortNeedsSite": {
+    "message": "Short share link — open in Safe Viewer to expand it automatically."
   }
 }

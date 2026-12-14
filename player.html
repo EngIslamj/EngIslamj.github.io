@@ -190,8 +190,19 @@
     var a = Number(r[0]), b = Number(r[1]);
     return (a >= 0 && b > a && b <= 86400) ? [a, b] : null;
   })(p && p.rg);
-  var HAS_EDITS = MUTE_ALL || CUTS.length > 0 || !!RANGE;
+  var HAS_EDITS = MUTE_ALL || CUTS.length > 0 || !!RANGE || !!(p && (p.rp === 1 || p.rp === 2 || p.rp === 3));
   var RANGE_ENDED = false;
+  /* منبّه عدد مرات المشاهدة: بعد العدد ده بتظهر شاشة «أحسنت» من غير زرار إعادة */
+  var PLAY_LIMIT = (p && (p.rp === 1 || p.rp === 2 || p.rp === 3)) ? p.rp : 0;
+  var finishedCount = 0, LIMIT_DONE = false;
+  var DONE_TXT = L("أحسنت! خلص وقت المشاهدة 👏🌟", "Great job! Watch time is done 👏🌟");
+  function countFinish(){
+    if(!PLAY_LIMIT) return false;
+    finishedCount++;
+    if(finishedCount >= PLAY_LIMIT) LIMIT_DONE = true;
+    return LIMIT_DONE;
+  }
+  function showDone(){ showCover(DONE_TXT, "", "", null); }
   /* غطا الجزء المستخبي: لو الفيديو واقف عليه بيظهر زرار تشغيل، عشان الطفل يعرف يكمّل من غير ما يشوف الصورة */
   function segHide(parent){
     var d = document.createElement("div");
@@ -244,9 +255,10 @@
       if(to >= 0){ hide = true; mute = true; if(playing){ try { api.seek(to + 0.05); } catch(e){} } }
       /* الجزء المسموح بس: قبله نقفز لأوله، وعند آخره نوقف */
       if(RANGE){
-        if(RANGE_ENDED && playing && t >= RANGE[1] - 0.3){ RANGE_ENDED = false; try { api.seek(RANGE[0]); } catch(e){} return; }
+        if(LIMIT_DONE && playing){ try { api.pause(); } catch(e){} }
+        if(RANGE_ENDED && playing && !LIMIT_DONE && t >= RANGE[1] - 0.3){ RANGE_ENDED = false; try { api.seek(RANGE[0]); } catch(e){} return; }
         if(playing && t < RANGE[0] - 0.5){ try { api.seek(RANGE[0]); } catch(e){} }
-        if(t >= RANGE[1] && !RANGE_ENDED){ RANGE_ENDED = true; try { api.pause(); } catch(e){} }
+        if(t >= RANGE[1] && !RANGE_ENDED){ RANGE_ENDED = true; try { api.pause(); } catch(e){} countFinish(); }
         if(RANGE_ENDED && t < RANGE[1] - 0.3) RANGE_ENDED = false;
       }
       if(overlay){
@@ -254,7 +266,8 @@
         overlay.classList.toggle("on", hide || showEnd);
         overlay.classList.toggle("idle", (hide && !playing) || showEnd);
         var tx = overlay.querySelector(".seg-t"), bt = overlay.querySelector("button");
-        var wantT = showEnd ? L("خلص الجزء ده 👏", "That's the end of this part 👏") : L("🙈 الجزء ده مستخبي", "🙈 This part is hidden");
+        if(LIMIT_DONE && RANGE_ENDED) overlay.classList.remove("idle");   // خلص العدد: من غير زرار
+        var wantT = showEnd ? (LIMIT_DONE ? DONE_TXT : L("خلص الجزء ده 👏", "That's the end of this part 👏")) : L("🙈 الجزء ده مستخبي", "🙈 This part is hidden");
         var wantB = showEnd ? L("↻ شوفه تاني", "↻ Watch again") : L("▶ شغّل", "▶ Play");
         if(tx.textContent !== wantT) tx.textContent = wantT;
         if(bt.textContent !== wantB) bt.textContent = wantB;
@@ -294,6 +307,15 @@
     w.className = "vwrap";
     w.appendChild(v);
     editsForVideo(v, w);
+    if(PLAY_LIMIT){
+      var done = document.createElement("div");
+      done.className = "seg-hide";
+      done.textContent = DONE_TXT;
+      w.appendChild(done);
+      var lock = function(){ done.classList.add("on"); try { v.pause(); } catch(e){} };
+      v.addEventListener("ended", function(){ if(countFinish() || LIMIT_DONE) lock(); });
+      v.addEventListener("play", function(){ if(LIMIT_DONE) lock(); });
+    }
     return w;
   }
 
@@ -379,11 +401,13 @@
           onStateChange: function(e){
             if(e.data === 0){                       // انتهى
               if(list && !isLastInList()) return;   // لسه فيه فيديو بعده في القايمة
+              if(countFinish() || LIMIT_DONE){ showDone(); return; }
               showCover(L("خلص الفيديو 👏", "All done 👏"), "", L("شوفه تاني ↻", "Watch again ↻"), restart);
             } else if(e.data === 2){                // متوقف
-              if(RANGE_ENDED) return;               // آخر الجزء المسموح: غطا التعديلات هو اللي بيظهر
+              if(RANGE_ENDED || LIMIT_DONE) return; // آخر الجزء المسموح أو خلص العدد: الغطا اللي ظاهر يفضل
               showCover(L("الفيديو واقف", "Paused"), "", L("كمّل ▶", "Play ▶"), function(){ player.playVideo(); });
             } else if(e.data === 1){
+              if(LIMIT_DONE){ try { player.pauseVideo(); } catch(err){} showDone(); return; }
               hideCover();
             }
           },
@@ -449,12 +473,13 @@
         if(!triedSd && d.sd && /^https:\/\/[a-z0-9.-]+\.fbcdn\.net\//i.test(d.sd)){ triedSd = true; v.src = d.sd; return; }
         showCover(L("الفيديو ده مش متاح", "This video isn't available"), L("جرّب تاني بعد شوية.", "Try again in a little while."), "", null);
       });
-      v.addEventListener("playing", hideCover);
+      v.addEventListener("playing", function(){ if(LIMIT_DONE){ v.pause(); showDone(); return; } hideCover(); });
       v.addEventListener("pause", function(){
-        if(v.ended || v.seeking || RANGE_ENDED) return;
+        if(v.ended || v.seeking || RANGE_ENDED || LIMIT_DONE) return;
         showCover(L("الفيديو واقف", "Paused"), "", L("كمّل ▶", "Play ▶"), function(){ v.play(); });
       });
       v.addEventListener("ended", function(){
+        if(countFinish() || LIMIT_DONE){ showDone(); return; }
         showCover(L("خلص الفيديو 👏", "All done 👏"), "", L("شوفه تاني ↻", "Watch again ↻"), function(){ v.currentTime = 0; v.play(); });
       });
       v.src = d.src;
@@ -595,8 +620,9 @@
             pause: function(){ fbPlayer.pause(); }
           }, segHide(box));
         }
-        player.subscribe("startedPlaying", hideCover);
+        player.subscribe("startedPlaying", function(){ if(LIMIT_DONE){ try { player.pause(); } catch(e){} showDone(); return; } hideCover(); });
         player.subscribe("finishedPlaying", function(){
+          if(countFinish() || LIMIT_DONE){ showDone(); return; }
           showCover(L("خلص الفيديو 👏", "All done 👏"), "", L("شوفه تاني ↻", "Watch again ↻"), function(){ player.seek(0); player.play(); });
         });
         player.subscribe("error", function(){

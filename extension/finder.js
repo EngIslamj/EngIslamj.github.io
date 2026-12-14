@@ -1,21 +1,28 @@
 // العارض الآمن - بيدوّر في الصفحة على رابط الفيديو أو المنشور اللي المستخدم بيبص عليه.
 // الدالة دي بتتحقن في الصفحة لحظة الضغط بس (صلاحية activeTab)، وبترجّع رابط واحد أو "" ومش بتغيّر حاجة.
-// نفس الملف بيتحمّل في الخلفية (importScripts): findSafeTarget("check", url) بترجّع url لو هو نفسه رابط فيديو أو منشور.
+// نفس الملف بيتحمّل في الخلفية والـ Popup: findSafeTarget("check", url) بترجّع url لو هو نفسه رابط فيديو أو منشور.
 function findSafeTarget(mode, testUrl) {
   var here;
   try { here = new URL(mode === "check" ? testUrl : location.href); } catch (e) { return ""; }
-  var host = here.hostname.replace(/^(www|m|web|mobile)\./, "");
+  var normHost = function (h) {
+    return String(h || "").toLowerCase().replace(/^(www|m|web|mobile|music|mbasic)\./, "");
+  };
+  var host = normHost(here.hostname);
   var PATTERNS = {
     "facebook.com": [
-      /\/reel\/\d+/, /\/videos\/(?:[^\/?#]+\/)?\d+/, /\/watch\/?\?(?:.*&)?v=\d+/, /\/video\.php\?(?:.*&)?v=\d+/,
-      /\/(?:posts|permalink)\/[^\/?#]+/, /\/(?:permalink|story)\.php\?(?:.*&)?story_fbid=/, /pfbid/, /\/photo(?:\.php)?\/?\?(?:.*&)?fbid=/
+      /\/reel\/\d+/, /\/videos\/(?:[^\/?#]+\/)?\d+/, /\/watch(?:\/live)?\/?\?(?:.*&)?v=\d+/, /\/video\.php\?(?:.*&)?v=\d+/,
+      /\/(?:posts|permalink|photos)\/[^\/?#]+/, /\/(?:permalink|story)\.php\?(?:.*&)?story_fbid=/, /pfbid/, /\/photo(?:\.php)?\/?\?(?:.*&)?fbid=/
     ],
-    "youtube.com": [/\/watch\?(?:.*&)?v=[\w-]{6,}/, /\/shorts\/[\w-]{6,}/, /\/live\/[\w-]{6,}/],
-    "x.com": [/\/[A-Za-z0-9_]{1,30}\/status\/\d{5,}/],
-    "twitter.com": [/\/[A-Za-z0-9_]{1,30}\/status\/\d{5,}/],
-    "instagram.com": [/\/(?:p|reel|reels|tv)\/[\w-]{5,}/],
-    "t.me": [/^\/(?:s\/)?[A-Za-z]\w{3,31}\/\d+/],
-    "telegram.me": [/^\/(?:s\/)?[A-Za-z]\w{3,31}\/\d+/]
+    "youtube.com": [/\/watch\/?\?(?:.*&)?v=[\w-]{6,}/, /\/shorts\/[\w-]{6,}/, /\/live\/[\w-]{6,}/, /\/playlist\/?\?(?:.*&)?list=(?!RD)[\w-]{10,}/],
+    "youtu.be": [/^\/[\w-]{6,}/],
+    "youtube-nocookie.com": [/\/embed\/[\w-]{6,}/],
+    "x.com": [/\/(?:[A-Za-z0-9_]{1,30}|i(?:\/web)?)\/status(?:es)?\/\d{5,}/],
+    "twitter.com": [/\/(?:[A-Za-z0-9_]{1,30}|i(?:\/web)?)\/status(?:es)?\/\d{5,}/],
+    "instagram.com": [/\/(?:[A-Za-z0-9_.]{1,30}\/)?(?:p|reel|reels|tv)\/[\w-]{5,}/],
+    "instagr.am": [/\/(?:p|reel|reels|tv)\/[\w-]{5,}/],
+    "t.me": [/^\/(?:s\/)?[A-Za-z][A-Za-z0-9_]{3,31}\/[1-9]\d{0,9}\/?$/],
+    "telegram.me": [/^\/(?:s\/)?[A-Za-z][A-Za-z0-9_]{3,31}\/[1-9]\d{0,9}\/?$/],
+    "telegram.dog": [/^\/(?:s\/)?[A-Za-z][A-Za-z0-9_]{3,31}\/[1-9]\d{0,9}\/?$/]
   };
   var pats = PATTERNS[host];
   if (!pats) return "";
@@ -35,14 +42,14 @@ function findSafeTarget(mode, testUrl) {
       var h = abs(links[i]);
       if (!h || h.indexOf("/hashtag/") >= 0) continue;
       var u; try { u = new URL(h); } catch (e) { continue; }
-      if (u.hostname.replace(/^(www|m|web|mobile)\./, "") !== host) continue;
+      if (normHost(u.hostname) !== host) continue;
       var s = score(u.pathname + u.search);
       if (s && s < bestS) { best = h; bestS = s; }
     }
     return best;
   }
-  // المنشور الواحد في فيسبوك وإكس وإنستجرام = article، وفي يوتيوب = بطاقة الفيديو
-  var BOUNDARY = "[role=article],[aria-posinset],article,ytd-rich-item-renderer,ytd-video-renderer," +
+  // المنشور الواحد في فيسبوك وإكس وإنستجرام = article، وفي تليجرام = .tgme_widget_message، وفي يوتيوب = بطاقة الفيديو
+  var BOUNDARY = "[role=article],[aria-posinset],article,.tgme_widget_message,ytd-rich-item-renderer,ytd-video-renderer," +
                  "ytd-compact-video-renderer,ytd-reel-item-renderer,ytd-playlist-video-renderer,ytm-shorts-lockup-view-model";
   function fromElement(el) {
     for (var k = 0; el && k < 60; k++, el = el.parentElement) {
@@ -62,7 +69,7 @@ function findSafeTarget(mode, testUrl) {
       if (r) return r;
     }
   }
-  // 2) المنشور الظاهر أكتر حاجة في الشاشة (فيسبوك وإكس وإنستجرام)، ولو فيه فيديو بنفضّل رابطه
+  // 2) المنشور الظاهر أكتر حاجة في الشاشة (فيسبوك وإكس وإنستجرام وتليجرام)، ولو فيه فيديو بنفضّل رابطه
   var vw = window.innerWidth, vh = window.innerHeight;
   function visible(el) {
     var b = el.getBoundingClientRect();
